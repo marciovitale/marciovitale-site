@@ -1,0 +1,737 @@
+{
+ "source": "Geometria_Caotica_ByVitale_Flipbook.html",
+ "collection": "geometria-caotica",
+ "note": "Extraído do flipbook enviado pelo autor em 2026-12-20. Descrições são leitura curatorial do flipbook, não intenção declarada do artista. Sem técnica, data, dimensões ou preço.",
+ "records": [
+  {
+   "id": 1,
+   "title": "Registro 01",
+   "section": "Acervo complementar",
+   "description": "Ramificações e formas suspensas sobre fundo rosa.",
+   "family": "Conexões e sistemas",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 2,
+   "title": "Registro 02",
+   "section": "Acervo complementar",
+   "description": "Triângulos amarelos e linhas ramificadas sobre fundo vermelho.",
+   "family": "Conexões e sistemas",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 3,
+   "title": "Registro 03",
+   "section": "Acervo complementar",
+   "description": "Formas retangulares, nuvens e uma linha de pulsação.",
+   "family": "Conexões e sistemas",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 4,
+   "title": "Registro 04",
+   "section": "Acervo complementar",
+   "description": "Linhas suspensas e formas onduladas azuis em campo laranja.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 5,
+   "title": "Registro 05",
+   "section": "Acervo complementar",
+   "description": "Figura de peixe amarelo entre bolhas e linhas onduladas.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 6,
+   "title": "Anatomia das Conexões",
+   "section": "II · Anatomia das conexões",
+   "description": "Formas amarelas, entre círculos e massas orgânicas, articulam-se por linhas finas sobre um campo azul-escuro. A variação de escala e as ligações vermelhas organizam uma rede que parece permanecer em movimento.",
+   "family": "Conexões e sistemas",
+   "featured": true,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 7,
+   "title": "Registro 07",
+   "section": "Acervo complementar",
+   "description": "Planos retangulares em sobreposição e círculo vermelho.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 1536,
+   "h": 2048
+  },
+  {
+   "id": 8,
+   "title": "Registro 08",
+   "section": "Acervo complementar",
+   "description": "Peixe triangular vermelho e cinza diante de linhas onduladas.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 9,
+   "title": "Organismo Sistêmico",
+   "section": "II · Anatomia das conexões",
+   "description": "Uma estrutura amarela se ramifica sobre o azul. A linha produz ligações, curvas e terminações circulares, oscilando entre circuito, organismo e desenho abstrato.",
+   "family": "Conexões e sistemas",
+   "featured": true,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 10,
+   "title": "Registro 10",
+   "section": "Acervo complementar",
+   "description": "Objeto central segmentado em vermelho e laranja.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 11,
+   "title": "Registro 11",
+   "section": "Acervo complementar",
+   "description": "Planos translúcidos, círculos e quadrados sobrepostos.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 12,
+   "title": "Campo de Propagação",
+   "section": "III · O caos organizado",
+   "description": "Um núcleo concêntrico contrasta com a expansão lateral de linhas e pontos. A direção dos traços produz uma leitura de impulso e propagação, sem estabelecer uma narrativa obrigatória.",
+   "family": "Conexões e sistemas",
+   "featured": true,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 13,
+   "title": "Registro 13",
+   "section": "Acervo complementar",
+   "description": "Grade irregular de quadrados multicoloridos.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 14,
+   "title": "Registro 14",
+   "section": "Acervo complementar",
+   "description": "Cubo aberto com inscrição de simetria.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 15,
+   "title": "Registro 15",
+   "section": "Acervo complementar",
+   "description": "Planos escalonados e forma curva alaranjada.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 16,
+   "title": "Registro 16",
+   "section": "Acervo complementar",
+   "description": "Retrato de poodle com lettering colorido.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 17,
+   "title": "Registro 17",
+   "section": "Acervo complementar",
+   "description": "Xícara fumegante e repetição de grãos de café.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 18,
+   "title": "Registro 18",
+   "section": "Acervo complementar",
+   "description": "Seringa e inscrição ANTÍDOTO.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 19,
+   "title": "Registro 19",
+   "section": "Acervo complementar",
+   "description": "Lettering VIBE HYPE NICE em três cores.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 20,
+   "title": "Frequências Cromáticas",
+   "section": "I · A gramática da ordem",
+   "description": "Grupos de linhas paralelas, coloridas e pontuadas, ocupam direções distintas. A repetição cria uma gramática visual; as mudanças de orientação impedem a estabilidade de uma grade rígida.",
+   "family": "Conexões e sistemas",
+   "featured": true,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 21,
+   "title": "Registro 21",
+   "section": "Acervo complementar",
+   "description": "Faixas verticais de cor sob a inscrição THE COLOURS.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 22,
+   "title": "Arquitetura Modular",
+   "section": "I · A gramática da ordem",
+   "description": "Blocos amarelos e alaranjados articulam-se por pequenas ligações sobre fundo vermelho. A repetição de módulos é perturbada pela irregularidade das bordas e pelos intervalos entre formas.",
+   "family": "Abstração geométrica",
+   "featured": true,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 23,
+   "title": "Registro 23",
+   "section": "Acervo complementar",
+   "description": "Lettering GET LUCKY sobre fundo lilás.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 24,
+   "title": "Registro 24",
+   "section": "Acervo complementar",
+   "description": "Inscrição NEON COLOURS entre olhos e linhas verticais.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 25,
+   "title": "Geometria Suturada",
+   "section": "II · Anatomia das conexões",
+   "description": "Planos de cor e segmentos retangulares são unidos por laços e marcas semelhantes a costuras. A composição aproxima a lógica da montagem de uma linguagem de desenho livre.",
+   "family": "Conexões e sistemas",
+   "featured": true,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 26,
+   "title": "Registro 26",
+   "section": "Acervo complementar",
+   "description": "Disco dividido em segmentos e pequenas articulações.",
+   "family": "Conexões e sistemas",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 27,
+   "title": "Registro 27",
+   "section": "Acervo complementar",
+   "description": "Planos cúbicos em perspectiva com sombra negra.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 28,
+   "title": "Registro 28",
+   "section": "Acervo complementar",
+   "description": "Formas radiais semelhantes a flores em campo violeta.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 29,
+   "title": "Identidade Circuitada",
+   "section": "II · Anatomia das conexões",
+   "description": "O desenho de um rosto surge de linhas verdes e brancas, interrompidas por grandes círculos vermelhos. A figuração convive com um vocabulário visual semelhante a um circuito.",
+   "family": "Figuração e cultura pop",
+   "featured": true,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 30,
+   "title": "Registro 30",
+   "section": "Acervo complementar",
+   "description": "Lettering sobre amor e carinho.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 31,
+   "title": "Registro 31",
+   "section": "Acervo complementar",
+   "description": "Raio amarelo e inscrição STRATEGY & ENERGY.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 32,
+   "title": "Registro 32",
+   "section": "Acervo complementar",
+   "description": "Mosaico de triângulos contrastantes com inscrição MOSAIC.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 33,
+   "title": "Registro 33",
+   "section": "Acervo complementar",
+   "description": "Figura de ave com bico e plumagem em laranja e amarelo.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 34,
+   "title": "Registro 34",
+   "section": "Acervo complementar",
+   "description": "Barras escuras, corrente, cadeado e figura ao fundo.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 35,
+   "title": "Registro 35",
+   "section": "Acervo complementar",
+   "description": "Aranha central e linhas de teia.",
+   "family": "Conexões e sistemas",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 36,
+   "title": "Registro 36",
+   "section": "Acervo complementar",
+   "description": "Figura de menina articulada por fios e uma tesoura.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 37,
+   "title": "Registro 37",
+   "section": "Acervo complementar",
+   "description": "Pontuação ampliada e texto sobre a dúvida.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 38,
+   "title": "Registro 38",
+   "section": "Acervo complementar",
+   "description": "Duas figuras orgânicas evocando seres marinhos.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 39,
+   "title": "Registro 39",
+   "section": "Acervo complementar",
+   "description": "Rosto branco reduzido a traços sobre azul.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 40,
+   "title": "Registro 40",
+   "section": "Acervo complementar",
+   "description": "Silhueta branca texturizada e inscrição SHADOW.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 41,
+   "title": "Registro 41",
+   "section": "Acervo complementar",
+   "description": "Personagem com inscrição de homenagem a Angeli.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 42,
+   "title": "Registro 42",
+   "section": "Acervo complementar",
+   "description": "Edifícios em perspectiva com inscrições coloridas.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 43,
+   "title": "Registro 43",
+   "section": "Acervo complementar",
+   "description": "Lettering VIDA LIVRE KAÓTIKA.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 44,
+   "title": "Registro 44",
+   "section": "Acervo complementar",
+   "description": "Lettering AMOR em formas orgânicas.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 45,
+   "title": "Registro 45",
+   "section": "Acervo complementar",
+   "description": "Inscrição sobre o quadrado individual em campo rosa.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 46,
+   "title": "Registro 46",
+   "section": "Acervo complementar",
+   "description": "Coração vermelho, setas e lettering.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 47,
+   "title": "Registro 47",
+   "section": "Acervo complementar",
+   "description": "Módulos coloridos com frisos triangulares.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 48,
+   "title": "Código Cromático",
+   "section": "I · A gramática da ordem",
+   "description": "Linhas horizontais de cores distintas são interrompidas em pontos variados e encontram pequenas estruturas verticais. A economia formal dá destaque ao ritmo e à diferença.",
+   "family": "Conexões e sistemas",
+   "featured": true,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 49,
+   "title": "Registro 49",
+   "section": "Acervo complementar",
+   "description": "Grade de planos azuis e módulos vermelhos e amarelos.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 50,
+   "title": "Registro 50",
+   "section": "Acervo complementar",
+   "description": "Linha de pulsação entre inscrições sobre nascer e morrer.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 51,
+   "title": "Registro 51",
+   "section": "Acervo complementar",
+   "description": "Numerais 1972 sobrepostos a letras.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 52,
+   "title": "Registro 52",
+   "section": "Acervo complementar",
+   "description": "Óculos escuros e inscrição POP CULTURE.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 53,
+   "title": "Registro 53",
+   "section": "Acervo complementar",
+   "description": "Estrutura prismática multicolorida com referência aos anos 80.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 54,
+   "title": "Registro 54",
+   "section": "Acervo complementar",
+   "description": "Forma angulosa semelhante a um raio.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 55,
+   "title": "Registro 55",
+   "section": "Acervo complementar",
+   "description": "Círculos e retângulos sobrepostos sobre campo vermelho.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 56,
+   "title": "Registro 56",
+   "section": "Acervo complementar",
+   "description": "Contraste entre as inscrições CLARO e ESCURO.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2048,
+   "h": 1536
+  },
+  {
+   "id": 57,
+   "title": "Registro 57",
+   "section": "Acervo complementar",
+   "description": "Figura de leão com contornos e hachuras.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2224,
+   "h": 1668
+  },
+  {
+   "id": 58,
+   "title": "Registro 58",
+   "section": "Acervo complementar",
+   "description": "Cabeça roxa estilizada com olho e dentes azuis.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2224,
+   "h": 1668
+  },
+  {
+   "id": 59,
+   "title": "Labirinto das Conexões",
+   "section": "III · O caos organizado",
+   "description": "Trajetos ortogonais em vermelho, amarelo, azul, verde, roxo e preto se cruzam em um campo claro. Cada percurso mantém sua individualidade enquanto contribui para uma trama coletiva.",
+   "family": "Conexões e sistemas",
+   "featured": true,
+   "w": 2224,
+   "h": 1668
+  },
+  {
+   "id": 60,
+   "title": "Registro 60",
+   "section": "Acervo complementar",
+   "description": "Figura ramificada com terminações circulares alaranjadas.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2224,
+   "h": 1668
+  },
+  {
+   "id": 61,
+   "title": "Registro 61",
+   "section": "Acervo complementar",
+   "description": "Perfil amarelo integrado a planos cinzentos.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2224,
+   "h": 1668
+  },
+  {
+   "id": 62,
+   "title": "Simetria Instável",
+   "section": "III · O caos organizado",
+   "description": "Estruturas angulares parcialmente espelhadas convivem com círculos negros e diagonais pontilhadas. A redução cromática evidencia a tensão entre alinhamento e deslocamento.",
+   "family": "Conexões e sistemas",
+   "featured": true,
+   "w": 2224,
+   "h": 1668
+  },
+  {
+   "id": 63,
+   "title": "Registro 63",
+   "section": "Acervo complementar",
+   "description": "Forma amarela contornada em preto e elemento circular vermelho.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2224,
+   "h": 1668
+  },
+  {
+   "id": 64,
+   "title": "Registro 64",
+   "section": "Acervo complementar",
+   "description": "Enquadramento aproximado de um rosto com óculos escuros.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2732,
+   "h": 2048
+  },
+  {
+   "id": 65,
+   "title": "Registro 65",
+   "section": "Acervo complementar",
+   "description": "Planos claros articulados por um cordão amarelo.",
+   "family": "Conexões e sistemas",
+   "featured": false,
+   "w": 2732,
+   "h": 2048
+  },
+  {
+   "id": 66,
+   "title": "Sem Sentido",
+   "section": "III · O caos organizado",
+   "description": "Linhas e setas negras se acumulam em uma silhueta triangular sobre fundo amarelo. A inscrição presente na imagem tensiona a ideia de direção com a possibilidade de não haver um destino.",
+   "family": "Conexões e sistemas",
+   "featured": true,
+   "w": 2732,
+   "h": 2048
+  },
+  {
+   "id": 67,
+   "title": "Registro 67",
+   "section": "Acervo complementar",
+   "description": "Planos coloridos e formas curvas em campo laranja.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2732,
+   "h": 2048
+  },
+  {
+   "id": 68,
+   "title": "Arquitetura Impossível",
+   "section": "IV · A geometria do impossível",
+   "description": "Uma fita prismática amarela se dobra e muda de direção diante do fundo laranja. A continuidade aparente das faces cria uma estrutura espacial de leitura ambígua.",
+   "family": "Abstração geométrica",
+   "featured": true,
+   "w": 2732,
+   "h": 2048
+  },
+  {
+   "id": 69,
+   "title": "Registro 69",
+   "section": "Acervo complementar",
+   "description": "Estrutura cinzenta curva, atravessada por elementos negros.",
+   "family": "Conexões e sistemas",
+   "featured": false,
+   "w": 2732,
+   "h": 2048
+  },
+  {
+   "id": 70,
+   "title": "Registro 70",
+   "section": "Acervo complementar",
+   "description": "Espiga de milho estilizada sob nuvens.",
+   "family": "Figuração e cultura pop",
+   "featured": false,
+   "w": 2732,
+   "h": 2048
+  },
+  {
+   "id": 71,
+   "title": "Registro 71",
+   "section": "Acervo complementar",
+   "description": "Grade de círculos, com indicações de início e fim.",
+   "family": "Lettering e arte conceitual",
+   "featured": false,
+   "w": 2732,
+   "h": 2048
+  },
+  {
+   "id": 72,
+   "title": "Registro 72",
+   "section": "Acervo complementar",
+   "description": "Cubo central, linhas radiais e inscrição THE CUBE.",
+   "family": "Abstração geométrica",
+   "featured": false,
+   "w": 2732,
+   "h": 2048
+  },
+  {
+   "id": 73,
+   "title": "Dobraduras do Caos",
+   "section": "IV · A geometria do impossível",
+   "description": "Planos amarelos e alaranjados se dobram em uma trajetória irregular, contornada em preto. A alternância entre faces e vazios conduz o olhar por um percurso descontínuo.",
+   "family": "Abstração geométrica",
+   "featured": true,
+   "w": 2732,
+   "h": 2048
+  }
+ ]
+}

@@ -43,3 +43,11 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 ## Conhecido
 - Páginas "não encontrado" dentro de rotas com streaming respondem HTTP 200 com `noindex` (comportamento do Next com Suspense); o conteúdo não é exposto.
 - Cron em plano Hobby roda 1×/dia (ver `docs/deploy.md`).
+
+## Importação Geometria Caótica (flipbook, 2026-12-20)
+
+- Fonte: `Geometria_Caotica_ByVitale_Flipbook.html` enviado pelo autor. Dados em `content-import/geometria-caotica/` (catalog.json + 73 imagens de exibição em webp, ~2048 px). Pasta privada no repositório, fora de `public/`.
+- `pnpm import:catalog` (roda no `vercel-build`, idempotente por `import_source`): 73 obras em RASCUNHO, não públicas, direitos `pending`, assets com `approved=false`. 13 com título curatorial (núcleos I–IV), 60 como "Registro NN" (Acervo complementar).
+- Não preenchido por falta de fonte: técnica, data, suporte, dimensões, preço. A descrição do flipbook entra em `narrative_short` e é marcada como leitura curatorial em `artwork_facts`.
+- Divergência: página 62 "Simetria Instável" está no núcleo III (O caos organizado) no flipbook e em "A gramática da ordem" em `scripts/import-art.ts`. O importador seguiu o flipbook; confirmar com o autor.
+- Publicação e destaque dependem de aprovação explícita do autor.
