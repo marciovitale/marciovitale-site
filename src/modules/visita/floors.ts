@@ -1,6 +1,7 @@
 import "server-only";
 import { listFeaturedArtworks, type PublicArtwork } from "@/modules/art/queries";
 import { listPublished } from "@/modules/content/queries";
+import { listAlbums } from "@/modules/music/albums";
 import { listUpcomingEvents } from "@/modules/events/service";
 import type { Floor, FloorRef, Side, WallItem } from "./types";
 
@@ -23,6 +24,8 @@ const plaque = (f: (typeof FLOORS)[number]): WallItem => ({ kind: "plaque", side
 
 /** Até 14 obras cabem no corredor (paredes alternadas, sem sobreposição). */
 const FEATURED_MAX = 14;
+/** Capas quadradas de 300 px: até 10 álbuns sem sobreposição. */
+const ALBUMS_MAX = 10;
 const stepFor = (n: number) => (n > 1 ? Math.min(400, Math.floor((3450 - 650) / (n - 1))) : 400);
 
 function artItem(a: PublicArtwork, i: number, all: PublicArtwork[]): WallItem {
@@ -72,13 +75,19 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
       else items.push({ kind: "link", side: "L", d: 800, title: "Em breve", sub: "a seleção de destaques está sendo preparada · ver acervo", href: "/galeria", dark: true });
       break;
     }
-    case "musica":
-      items.push(
-        { kind: "spotify", side: "R", d: 1100, artistId: SPOTIFY_ARTIST_ID, url: SPOTIFY_URL },
-        { kind: "link", side: "L", d: 900, title: "Discografia", sub: "lançamentos, créditos e letras", href: "/musica-composicao", dark: true },
-        { kind: "link", side: "L", d: 1900, title: "Ouvir no Spotify", sub: "perfil de artista", href: SPOTIFY_URL },
-      );
+    case "musica": {
+      items.push({ kind: "link", side: "L", d: 700, title: "Discografia", sub: "lançamentos, créditos e letras", href: "/musica-composicao", dark: true });
+      const albums = await listAlbums(ALBUMS_MAX);
+      const walls: WallItem[] = albums.length
+        ? albums.map((a, i) => ({ kind: "album", side: alt(i + 1), d: 0, title: a.title, albumId: a.spotifyId, url: a.spotifyUrl, cover: a.cover, lyricsHtml: a.lyricsHtml, href: a.href }))
+        : process.env.VERCEL_ENV !== "production"
+          ? [1, 2, 3, 4].map((n, i) => ({ kind: "album", side: alt(i + 1), d: 0, title: `Espaço para álbum ${n}`, albumId: null, url: SPOTIFY_URL, cover: null, lyricsHtml: "", href: null }))
+          : [];
+      const step = walls.length > 1 ? Math.min(420, Math.floor((3000 - 1050) / (walls.length - 1))) : 420;
+      walls.forEach((w, i) => items.push({ ...w, d: 1050 + i * step }));
+      items.push({ kind: "spotify", side: walls.length % 2 ? "L" : "R", d: 3350, artistId: SPOTIFY_ARTIST_ID, url: SPOTIFY_URL });
       break;
+    }
     case "palavras": {
       const [books, poems] = await Promise.all([listPublished({ vertical: "autor-escritor", limit: 3 }), listPublished({ vertical: "pensamentos-poesias", limit: 3 })]);
       items.push(

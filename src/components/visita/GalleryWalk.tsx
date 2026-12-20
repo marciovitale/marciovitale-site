@@ -16,7 +16,15 @@ const PANEL = 200;
 
 const place = (x: number, y: number, z: number, r = ""): CSSProperties => ({ transform: `translate3d(${x}px,${y}px,${z}px) ${r} translate(-50%,-50%)` });
 
-type Overlay = null | { kind: "list" } | { kind: "video"; src: string; title: string } | { kind: "spotify"; artistId: string; url: string };
+type AlbumItem = Extract<WallItem, { kind: "album" }>;
+type Overlay =
+  | null
+  | { kind: "list" }
+  | { kind: "video"; src: string; title: string }
+  | { kind: "spotify"; artistId: string; url: string }
+  | { kind: "album"; album: AlbumItem };
+
+const ARTIST_URL = "https://open.spotify.com/artist/4GgEMaqd6EhejgwumQU7JT";
 
 export function GalleryWalk({ floor, floors }: { floor: Floor; floors: FloorRef[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -198,7 +206,7 @@ export function GalleryWalk({ floor, floors }: { floor: Floor; floors: FloorRef[
             const x = it.side === "L" ? -HW + 2 : HW - 2;
             return (
               <div key={i} data-x={x} data-d={it.d} data-k="item" style={place(x, -30, -it.d, it.side === "L" ? "rotateY(90deg)" : "rotateY(-90deg)")}>
-                <Item it={it} onVideo={(src, title) => open({ kind: "video", src, title })} onSpotify={(artistId, url) => open({ kind: "spotify", artistId, url })} />
+                <Item it={it} onVideo={(src, title) => open({ kind: "video", src, title })} onSpotify={(artistId, url) => open({ kind: "spotify", artistId, url })} onAlbum={(album) => open({ kind: "album", album })} />
               </div>
             );
           })}
@@ -268,6 +276,7 @@ export function GalleryWalk({ floor, floors }: { floor: Floor; floors: FloorRef[
                   <p className="mt-2 text-sm"><a className="underline" href={overlay.url} target="_blank" rel="noopener noreferrer">Abrir no Spotify</a></p>
                 </>
               )}
+              {overlay.kind === "album" && <AlbumPanel album={overlay.album} />}
               <button type="button" className="gw-x" onClick={close} autoFocus>Fechar</button>
             </div>
           </div>
@@ -282,11 +291,12 @@ function label(it: WallItem): string {
     case "art": return it.title;
     case "tv": return `Vídeo: ${it.title}`;
     case "spotify": return "Player do Spotify";
+    case "album": return `Álbum: ${it.title}`;
     default: return it.title;
   }
 }
 
-function Item({ it, onVideo, onSpotify }: { it: WallItem; onVideo: (src: string, title: string) => void; onSpotify: (id: string, url: string) => void }) {
+function Item({ it, onVideo, onSpotify, onAlbum }: { it: WallItem; onVideo: (src: string, title: string) => void; onSpotify: (id: string, url: string) => void; onAlbum: (a: AlbumItem) => void }) {
   if (it.kind === "plaque") return <div className="gw-plaque"><b>{it.title}</b><span>{it.sub}</span></div>;
   if (it.kind === "link")
     return <Link href={it.href} className={`gw-card${it.dark ? " dark" : ""}`}><b>{it.title}</b>{it.sub && <span>{it.sub}</span>}</Link>;
@@ -299,6 +309,16 @@ function Item({ it, onVideo, onSpotify }: { it: WallItem; onVideo: (src: string,
       </div>
     );
   if (it.kind === "tv") return <Tv it={it} onVideo={onVideo} />;
+  if (it.kind === "album")
+    return (
+      <div className="gw-spot">
+        <button type="button" className="gw-album" onClick={() => onAlbum(it)} aria-label={`${it.title}: ouvir, ver letras, seguir e compartilhar`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- capa dentro de cena 3D, tamanho fixo */}
+          {it.cover ? <img src={it.cover} alt={`Capa de ${it.title}`} loading="lazy" decoding="async" draggable={false} /> : <i aria-hidden="true" />}
+        </button>
+        <div className="gw-lab"><b>{it.title}</b>{it.albumId ? "ouvir · letras · compartilhar" : "prévia · cadastre o álbum no CMS"}</div>
+      </div>
+    );
   const frame = (
     <span className="gw-art" style={{ width: it.w, height: it.h }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- imagem dentro de cena 3D, tamanho fixo */}
@@ -331,5 +351,53 @@ function Tv({ it, onVideo }: { it: Extract<WallItem, { kind: "tv" }>; onVideo: (
         <Link href={it.cta.href}>{it.cta.label}</Link>
       </div>
     </div>
+  );
+}
+
+function AlbumPanel({ album }: { album: AlbumItem }) {
+  const [tab, setTab] = useState<"ouvir" | "letra">("ouvir");
+  const [shared, setShared] = useState("");
+  const share = async () => {
+    const url = new URL(album.href ?? "/musica-composicao", window.location.origin).toString();
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: album.title, text: `${album.title}, de Marcio Vitale`, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setShared("Link copiado.");
+    } catch {
+      setShared(url);
+    }
+  };
+  if (!album.albumId)
+    return (
+      <>
+        <h2 id="gw-ov-t">{album.title}</h2>
+        <p>Espaço reservado na prévia. Cadastre o álbum em Conteúdo, tipo Música, com o link do Spotify em &quot;Link externo&quot; e as letras no corpo do texto.</p>
+      </>
+    );
+  return (
+    <>
+      <h2 id="gw-ov-t">{album.title}</h2>
+      <div className="gw-tabs" role="tablist" aria-label="Álbum">
+        <button type="button" role="tab" aria-selected={tab === "ouvir"} onClick={() => setTab("ouvir")}>Ouvir</button>
+        <button type="button" role="tab" aria-selected={tab === "letra"} onClick={() => setTab("letra")}>Letras</button>
+      </div>
+      {tab === "ouvir" ? (
+        <iframe title={`Player do Spotify: ${album.title}`} src={`https://open.spotify.com/embed/album/${album.albumId}?utm_source=generator&theme=0`} height="380" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" />
+      ) : album.lyricsHtml ? (
+        <div className="gw-lyrics prose-mv" dangerouslySetInnerHTML={{ __html: album.lyricsHtml }} />
+      ) : (
+        <p>As letras deste álbum ainda não foram publicadas.</p>
+      )}
+      <div className="gw-acts">
+        <a href={ARTIST_URL} target="_blank" rel="noopener noreferrer">Seguir no Spotify</a>
+        <button type="button" onClick={share}>Compartilhar</button>
+        <a className="sec" href={album.url} target="_blank" rel="noopener noreferrer">Abrir álbum no Spotify</a>
+        {album.href && <Link className="sec" href={album.href}>Página do álbum</Link>}
+      </div>
+      {shared && <p className="mt-2 text-sm" role="status">{shared}</p>}
+    </>
   );
 }

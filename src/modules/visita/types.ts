@@ -16,7 +16,19 @@ export type WallItem =
     }
   | { kind: "link"; side: Side; d: number; title: string; sub: string; href: string; dark?: boolean }
   | { kind: "tv"; side: Side; d: number; title: string; loop: string; full: string; poster: string; cta: { href: string; label: string } }
-  | { kind: "spotify"; side: Side; d: number; artistId: string; url: string };
+  | { kind: "spotify"; side: Side; d: number; artistId: string; url: string }
+  | {
+      kind: "album";
+      side: Side;
+      d: number;
+      title: string;
+      /** null = espaço reservado (prévia sem álbuns cadastrados). */
+      albumId: string | null;
+      url: string;
+      cover: string | null;
+      lyricsHtml: string;
+      href: string | null;
+    };
 
 export type Floor = {
   slug: string;

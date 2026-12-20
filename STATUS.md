@@ -51,3 +51,10 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Não preenchido por falta de fonte: técnica, data, suporte, dimensões, preço. A descrição do flipbook entra em `narrative_short` e é marcada como leitura curatorial em `artwork_facts`.
 - Divergência: página 62 "Simetria Instável" está no núcleo III (O caos organizado) no flipbook e em "A gramática da ordem" em `scripts/import-art.ts`. O importador seguiu o flipbook; confirmar com o autor.
 - Publicação e destaque dependem de aprovação explícita do autor.
+
+## Pavimento da música: um quadro por álbum (2026-12-20)
+
+- Fonte: conteúdos publicados do tipo "music" em Música & Composição. Link do álbum no Spotify em "Link externo"; letras no corpo (Markdown, quebras preservadas).
+- Capa e título oficial pelo oEmbed público do Spotify (`src/modules/music/albums.ts`, cache de dias). CSP libera `i.scdn.co` para as capas.
+- Clique na capa: player do álbum (embed oficial), aba de letras, Seguir no Spotify (perfil do artista), Compartilhar (Web Share ou copiar link da página do álbum).
+- Sem álbuns cadastrados: prévia mostra 4 espaços reservados; produção mostra só o player do artista.
