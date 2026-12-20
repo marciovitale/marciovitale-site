@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import QRCode from "qrcode";
 import { currentSession } from "@/lib/auth/session";
 import { newTotpSecret, totpUri } from "@/lib/crypto";
@@ -8,6 +9,7 @@ import { CodeForm } from "../CodeForm";
 export const metadata = { title: "Configurar autenticação", robots: { index: false } };
 
 async function Enroll() {
+  await connection(); // sempre por requisição: segredo TOTP novo a cada visita
   const s = await currentSession();
   if (!s) redirect("/cms/login");
   if (s.totpEnabled) redirect("/cms/mfa");

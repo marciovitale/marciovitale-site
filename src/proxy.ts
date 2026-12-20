@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const isPublicCms = pathname === "/cms/login";
+  const isPublicCms = pathname === "/cms/login" || pathname === "/cms/primeiro-acesso";
   if (pathname.startsWith("/cms") && !isPublicCms && !req.cookies.has("mv_session")) {
     return NextResponse.redirect(new URL("/cms/login", req.url));
   }
