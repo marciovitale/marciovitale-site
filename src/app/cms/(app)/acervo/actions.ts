@@ -109,9 +109,16 @@ export async function statusAction(id: string, _: ActionState, fd: FormData): Pr
       const status = str(fd, "status") as "draft" | "cataloged" | "reviewed" | "published" | "archived";
       const rights = str(fd, "rightsStatus") as "pending" | "cleared" | "restricted";
       const isPublic = bool(fd, "isPublic");
-      if ((isPublic || status === "published") && !can(u.roles, "art:publish")) throw new Error("Publicar obras exige papel PUBLISHER ou OWNER.");
-      await db.update(schema.artworks).set({ status, rightsStatus: rights, isPublic, updatedAt: new Date() }).where(eq(schema.artworks.id, id));
-      await audit({ actorId: u.userId, action: "artwork.status", entityType: "artwork", entityId: id, diff: { status, rights, isPublic } });
+      const featured = bool(fd, "featured");
+      const featuredPosition = Math.max(0, Math.min(999, Number(str(fd, "featuredPosition") || 0) || 0));
+      const showcase = bool(fd, "showcase");
+      if (showcase) {
+        const [sku] = await db.select({ id: schema.skus.id }).from(schema.skus).where(eq(schema.skus.artworkId, id)).limit(1);
+        if (sku) throw new Error("Obra com oferta cadastrada não pode ir para o totem: remova a oferta antes.");
+      }
+      if ((isPublic || status === "published" || featured) && !can(u.roles, "art:publish")) throw new Error("Publicar ou destacar obras exige papel PUBLISHER ou OWNER.");
+      await db.update(schema.artworks).set({ status, rightsStatus: rights, isPublic, featured, featuredPosition, showcase, updatedAt: new Date() }).where(eq(schema.artworks.id, id));
+      await audit({ actorId: u.userId, action: "artwork.status", entityType: "artwork", entityId: id, diff: { status, rights, isPublic, featured, featuredPosition, showcase } });
       await syncSearch(id);
     });
     invalidate("art");
@@ -197,6 +204,7 @@ export async function createSkuAction(id: string, _: ActionState, fd: FormData):
   try {
     await guarded("commerce:price", async (u) => {
       const [a] = await db.select().from(schema.artworks).where(eq(schema.artworks.id, id));
+      if (a.showcase) throw new Error("Esta obra está marcada como só apreciação (totem) e não pode ser vendida.");
       await db.transaction(async (tx) => {
         const [sku] = await tx
           .insert(schema.skus)

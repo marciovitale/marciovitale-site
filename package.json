@@ -13,12 +13,15 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "owner:create": "tsx --env-file-if-exists=.env --conditions=react-server scripts/create-owner.ts",
     "seed": "tsx --env-file-if-exists=.env --conditions=react-server scripts/seed.ts",
+    "import:catalog": "tsx --env-file-if-exists=.env --conditions=react-server scripts/import-catalog.ts",
+    "audio:generate": "tsx --env-file-if-exists=.env --conditions=react-server scripts/generate-audio.ts",
     "import:art": "tsx --env-file-if-exists=.env --conditions=react-server scripts/import-art.ts",
     "narration:generate": "tsx --env-file-if-exists=.env --conditions=react-server scripts/narrate.ts",
     "test:e2e": "playwright test",
-    "vercel-build": "pnpm db:migrate && pnpm seed && pnpm narration:generate && next build"
+    "vercel-build": "pnpm db:migrate && pnpm seed && pnpm import:catalog && pnpm narration:generate && pnpm audio:generate && next build"
   },
   "dependencies": {
+    "@react-three/fiber": "9.8.2",
     "@vercel/blob": "^3.0.0",
     "drizzle-orm": "^0.45.4",
     "image-size": "^2.4.0",
@@ -31,6 +34,7 @@
     "sanitize-html": "^2.19.0",
     "server-only": "^0.0.1",
     "stripe": "^23.4.0",
+    "three": "0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -42,6 +46,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.2",
+    "@types/three": "^0.187.0",
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",

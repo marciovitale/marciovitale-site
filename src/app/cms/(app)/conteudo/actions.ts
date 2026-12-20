@@ -18,6 +18,11 @@ function draftFrom(fd: FormData) {
     meta.externalUrl = ext;
     meta.externalLabel = optStr(fd, "externalLabel", 80);
   }
+  const cover = optStr(fd, "coverUrl", 500);
+  if (cover) {
+    if (!cover.startsWith("https://i.scdn.co/")) throw new Error("Capa: use o endereço da imagem do Spotify (https://i.scdn.co/…)");
+    meta.coverUrl = cover;
+  }
   if (bool(fd, "showInFooter")) meta.showInFooter = true;
   const section = optStr(fd, "section", 40);
   if (section) {

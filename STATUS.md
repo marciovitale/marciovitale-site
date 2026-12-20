@@ -20,6 +20,14 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Scripts: `db:migrate`, `seed` (tudo rascunho), `owner:create` (sem senha padrão), `import:art` (dry-run + commit privado).
 - CI: `.github/workflows/ci.yml` (lint → typecheck → testes → build → e2e).
 
+## Galeria virtual (/visita) — em preview, aguardando aprovação final
+- Aprovado pelo autor em 2026-12-20 para implementar em preview (não em produção).
+- Rotas `/visita` (térreo) e `/visita/[pavimento]`: destaques, musica, palavras, gestao, terraco. Caminhada em CSS 3D: rolar anda no trilho; arrastar, bordas da tela, setas ou bússola giram 360º; "Olhar para trás"; visita guiada em lista; movimento reduzido sem amortecimento e giro em passos de 90º.
+- 1º pavimento mostra **somente** obras públicas com `artworks.featured = true` (ordem por `featured_position`). Fora de produção, sem destaques, mostra molduras rotuladas "prévia"; em produção mostra "Em breve" + link ao acervo.
+- CMS: ficha da obra → Status → "Obra em destaque" e "Ordem no destaque" (exige PUBLISHER/OWNER). Migração `0002_artwork_featured`.
+- 4º pavimento: vídeos AI2 Prospect Hunter (marca autorizada pelo autor) em `public/media/ai2/` — loop de 15 s sem som + versão com som ao clicar. CTA aponta para `/gestao-lideranca` até haver URL oficial da AI2.
+- 2º pavimento: player oficial do Spotify (artista `4GgEMaqd6EhejgwumQU7JT`) carregado só ao clicar; CSP `frame-src https://open.spotify.com`.
+- Pendente: marcar destaques no CMS; URL do site da AI2; capas de álbuns individuais (hoje via embed do artista).
 ## Páginas do CMS e narração (2026-12-20)
 - Toda Página publicada no CMS tem endereço próprio `/<slug>` (ex.: `/pratica-artistica`). No formulário: "Mostrar no rodapé" e "Mostrar como destaque na seção" (Sobre ou uma das verticais). O editor mostra "Onde aparece no site".
 - Botão "Ouvir" em páginas, conteúdos das verticais, apresentação das verticais, obras e coleções. Usa o áudio da ElevenLabs quando existe; senão, a voz do navegador (pt-BR).
@@ -40,3 +48,31 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 ## Conhecido
 - Páginas "não encontrado" dentro de rotas com streaming respondem HTTP 200 com `noindex` (comportamento do Next com Suspense); o conteúdo não é exposto.
 - Cron em plano Hobby roda 1×/dia (ver `docs/deploy.md`).
+
+## Importação Geometria Caótica (flipbook, 2026-12-20)
+
+- Fonte: `Geometria_Caotica_ByVitale_Flipbook.html` enviado pelo autor. Dados em `content-import/geometria-caotica/` (catalog.json + 73 imagens de exibição em webp, ~2048 px). Pasta privada no repositório, fora de `public/`.
+- `pnpm import:catalog` (roda no `vercel-build`, idempotente por `import_source`): 73 obras em RASCUNHO, não públicas, direitos `pending`, assets com `approved=false`. 13 com título curatorial (núcleos I–IV), 60 como "Registro NN" (Acervo complementar).
+- Não preenchido por falta de fonte: técnica, data, suporte, dimensões, preço. A descrição do flipbook entra em `narrative_short` e é marcada como leitura curatorial em `artwork_facts`.
+- Divergência: página 62 "Simetria Instável" está no núcleo III (O caos organizado) no flipbook e em "A gramática da ordem" em `scripts/import-art.ts`. O importador seguiu o flipbook; confirmar com o autor.
+- Publicação e destaque dependem de aprovação explícita do autor.
+
+## Pavimento da música: um quadro por álbum (2026-12-20)
+
+- Fonte: conteúdos publicados do tipo "music" em Música & Composição. Link do álbum no Spotify em "Link externo"; letras no corpo (Markdown, quebras preservadas).
+- Capa e título oficial pelo oEmbed público do Spotify (`src/modules/music/albums.ts`, cache de dias). CSP libera `i.scdn.co` para as capas.
+- Clique na capa: player do álbum (embed oficial), aba de letras, Seguir no Spotify (perfil do artista), Compartilhar (Web Share ou copiar link da página do álbum).
+- Sem álbuns cadastrados: prévia mostra 4 espaços reservados; produção mostra só o player do artista.
+
+## Galeria virtual v2 em WebGL (2026-12-20, preview)
+
+- Motor: three.js + @react-three/fiber (`src/components/visita/GalleryScene.tsx`, `scene/World.tsx`, `scene/layout.ts`). Carregado só no navegador; sem WebGL, aviso e lista abaixo.
+- Palco fixo na altura da tela: a roda do mouse avança de parada em parada sem rolar a página; arrastar gira 360º.
+- Navegação estilo Street View: setas no chão e clique na obra levam a câmera até a frente da peça.
+- Elevador na entrada de cada andar: portas abrem, câmera entra, portas fecham, chega no outro andar e sai.
+- Ambientação por andar (`AMBIENCE`): cores, luminárias, bancos, sofás, estantes, plantas; pedestais, vitrines e totens com rótulo "espaço para…" só na prévia.
+- Obra: holograma projetado da parede (modo holograma ou cores reais), painel lateral no próprio andar, audiodescrição com voz provisória do navegador (campo `audio` pronto para MP3 gravado/ElevenLabs).
+- Esculturas: uma abstrata por andar, gerada a partir do nome do pavimento (sempre a mesma), girando devagar sobre pedestal iluminado (decisão do autor 2026-12-20).
+- Totens premium: obras marcadas "Só apreciação" no CMS (`artworks.showcase`, migração 0003) aparecem no salão final do 1º pavimento em totem de acrílico com base preta, filete dourado e luz no topo; mesmo holograma e painel, com selo "não está à venda". O CMS impede oferta/SKU em obra de totem e impede marcar totem em obra com oferta. Saem da parede de destaques.
+- Audiodescrição: `pnpm audio:generate` (no vercel-build) gera MP3 com a ElevenLabs a partir do texto curatorial (anunciado como leitura curatorial), vozes Carla, Rafaella e Isabela alternadas por andar e Christine para textos longos (`src/modules/visita/voices.ts`; `ELEVENLABS_VOICE_ID` força uma voz única), modelo `eleven_multilingual_v2`; sobe ao Blob e liga à obra como mídia `audio_description`. Sem a chave, não faz nada e o site usa a voz do navegador. Limite de 25 por build; nunca derruba o build. Também gera as boas-vindas faladas de cada andar (botão "Ouvir boas-vindas", sem autoplay).
+- Pendente do autor: ELEVENLABS_API_KEY no Vercel (e a voz Carla na biblioteca da conta), lista de produtos dos displays (links, obra relacionada, se é afiliado), quais obras vão para os totens, aprovação da ambientação e do estilo do holograma.

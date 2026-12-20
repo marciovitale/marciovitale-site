@@ -8,7 +8,7 @@ const SECTION_OPTIONS = [
 ] as const;
 
 export function ContentFields({ v, type }: { type?: string; v?: { title?: string; summary?: string | null; bodyMd?: string; seoTitle?: string | null; seoDescription?: string | null; tags?: string[]; meta?: unknown } }) {
-  const meta = (v?.meta ?? {}) as { externalUrl?: string; externalLabel?: string; showInFooter?: boolean; section?: string };
+  const meta = (v?.meta ?? {}) as { externalUrl?: string; externalLabel?: string; coverUrl?: string; showInFooter?: boolean; section?: string };
   const showPlacement = !type || type === "page";
   return (
     <div className="grid gap-4">
@@ -20,6 +20,7 @@ export function ContentFields({ v, type }: { type?: string; v?: { title?: string
         <Field label="Link externo (https)" name="externalUrl" defaultValue={meta.externalUrl} hint="Substack, Spotify, loja do livro… Só links confirmados." />
         <Field label="Rótulo do link" name="externalLabel" defaultValue={meta.externalLabel} />
       </div>
+      <Field label="Capa do álbum (opcional, imagem do Spotify)" name="coverUrl" defaultValue={meta.coverUrl} hint="Música: a capa vem do Spotify automaticamente; preencha só se ela não aparecer." />
       {showPlacement && (
         <fieldset className="grid gap-4 rounded border border-line p-4">
           <legend className="px-1 text-sm font-medium">Onde esta página aparece no site</legend>

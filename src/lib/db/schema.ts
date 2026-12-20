@@ -323,6 +323,11 @@ export const artworks = pgTable(
     colorTags: text("color_tags").array().notNull().default(sql`'{}'::text[]`),
     seoDescription: text("seo_description"),
     importSource: text("import_source"),
+    /** Destaque curatorial: só obras destacadas aparecem no 1º pavimento da galeria virtual (/visita). */
+    featured: boolean("featured").notNull().default(false),
+    featuredPosition: integer("featured_position").notNull().default(0),
+    /** Só apreciação: exibida em totem de acrílico na galeria virtual, nunca à venda. */
+    showcase: boolean("showcase").notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

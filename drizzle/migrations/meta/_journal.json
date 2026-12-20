@@ -15,6 +15,20 @@
       "when": 1797723373562,
       "tag": "0001_search_and_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797730719108,
+      "tag": "0002_artwork_featured",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797764363550,
+      "tag": "0003_artwork_showcase",
+      "breakpoints": true
     }
   ]
 }

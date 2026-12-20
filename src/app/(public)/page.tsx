@@ -73,7 +73,8 @@ export default function Home() {
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
               <a href="#universo" className="rounded bg-navy px-6 py-3 font-medium text-white">Explore meu universo</a>
-              <Link href="/galeria" className="rounded border border-navy px-6 py-3 font-medium text-navy">Visite a galeria</Link>
+              <Link href="/visita" className="rounded border border-navy px-6 py-3 font-medium text-navy">Entrar na galeria virtual</Link>
+              <Link href="/galeria" className="rounded px-6 py-3 font-medium text-navy underline underline-offset-4">Acervo completo</Link>
             </div>
           </div>
           <div className="self-end lg:col-span-4">
