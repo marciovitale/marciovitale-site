@@ -7,7 +7,8 @@ export function Footer() {
     <footer className="dark-surface mt-24 bg-navy text-dark-ink">
       <div className="mx-auto grid max-w-site gap-12 px-5 py-16 md:grid-cols-12 md:px-10">
         <div className="md:col-span-5">
-          <p className="font-display text-3xl">Marcio Vitale</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/mv-logo-wireframe-white.svg" alt="Marcio Vitale" width={125} height={110} className="h-28 w-auto" />
           <p className="mt-3 max-w-md text-dark-ink/80">Arte, música, palavras e pensamento. Diferentes formas de criar, conectar e transformar.</p>
           <div className="mt-8">
             <NewsletterForm tone="dark" />

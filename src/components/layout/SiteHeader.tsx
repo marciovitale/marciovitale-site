@@ -12,17 +12,16 @@ const SHORT: Record<string, string> = {
   "nas-redes": "Redes",
 };
 
-/**
- * Cabeçalho. Wordmark tipográfico provisório: será substituído pelo SVG oficial
- * "MV LOGO WIREFRAME NAVY BLUE.svg" em public/brand/ quando importado (sem redesenhar o logo).
- */
+/** Cabeçalho com o logo oficial (MV LOGO WIREFRAME NAVY BLUE). */
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/95 backdrop-blur">
       <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
-      <div className="mx-auto flex max-w-site items-center justify-between gap-6 px-5 py-4 md:px-10">
-        <Link href="/" className="whitespace-nowrap font-display text-2xl text-navy" aria-label="Marcio Vitale — página inicial">
-          Marcio Vitale
+      <div className="mx-auto flex max-w-site items-center justify-between gap-6 px-5 py-2 md:px-10">
+        <Link href="/" className="shrink-0" aria-label="Marcio Vitale — página inicial">
+          {/* Logo oficial (SVG do autor, viewBox recortado sem alterar o desenho). */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/mv-logo-wireframe-navy.svg" alt="Marcio Vitale" width={71} height={63} className="h-[52px] w-auto md:h-[60px]" />
         </Link>
         <nav aria-label="Principal" className="hidden lg:block">
           <ul className="flex items-center gap-5 whitespace-nowrap text-[0.95rem] xl:gap-7">

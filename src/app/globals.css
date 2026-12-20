@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 /*
- * Tokens do design system (01-PRODUTO-E-UX §3). Valores propostos, não cores oficiais
- * verificadas: substituir pela cor exata do SVG oficial quando o logo for importado.
+ * Tokens do design system (01-PRODUTO-E-UX §3). --color-navy = cor exata dos SVGs oficiais
+ * do logo (#2d2c47). Demais valores são propostos.
  */
 @theme {
-  --color-navy: #10233d;
+  --color-navy: #2d2c47;
   --color-canvas: #f8f7f3;
   --color-surface: #ffffff;
   --color-ink: #161616;

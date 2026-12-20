@@ -26,7 +26,10 @@ async function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="dark-surface bg-dark-canvas text-dark-ink md:w-60 md:shrink-0">
         <div className="p-5">
-          <Link href="/cms" className="font-display text-xl">Marcio Vitale</Link>
+          <Link href="/cms" aria-label="Painel do CMS">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/mv-logo-wireframe-white.svg" alt="Marcio Vitale" width={68} height={60} className="h-14 w-auto" />
+          </Link>
           <p className="text-xs text-dark-ink/60">CMS · {user.roles.join(", ")}</p>
         </div>
         <nav aria-label="CMS">
