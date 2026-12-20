@@ -1,0 +1,48 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Valores só de CI (não são segredos reais).
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/mvhub
+      DATABASE_URL_DIRECT: postgres://postgres:postgres@localhost:5432/mvhub
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/mvhub_test
+      AUTH_SECRET: ci-only-auth-secret-0123456789abcdef0123456789
+      TOKEN_ENCRYPTION_KEY: Y2ktb25seS10b2tlbi1rZXktMDEyMzQ1Njc4OWFiY2Q=
+      CRON_SECRET: ci-only-cron-secret
+      STRIPE_MODE: test
+      APP_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Criar bancos
+        run: |
+          psql postgres://postgres:postgres@localhost:5432/postgres -c "create database mvhub"
+          psql postgres://postgres:postgres@localhost:5432/postgres -c "create database mvhub_test"
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm db:migrate && pnpm seed
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: E2E smoke
+        run: |
+          pnpm start -p 3000 &
+          npx wait-on -t 60000 http://localhost:3000/api/health
+          pnpm test:e2e

@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+# acervo privado e uploads locais (nunca no Git)
+/private-import/
+/public/uploads-dev/
+/test-results/
+/playwright-report/

@@ -1,0 +1,90 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { listPublished, getPublished } from "@/modules/content/queries";
+import { verticalByKey, CONTENT_TYPE_LABEL, type ContentType, type VerticalKey } from "@/modules/content/verticals";
+import { renderMarkdown, readingMinutes } from "@/lib/markdown";
+import { absoluteUrl, formatDate } from "@/lib/site";
+import { Breadcrumbs, Container, EmptyState, PageHeader } from "@/components/ui/States";
+import { EditorialCard } from "@/components/editorial/Cards";
+import { publicPathFor } from "@/modules/content/paths";
+
+export async function VerticalIndex({ vertical, children }: { vertical: VerticalKey; children?: React.ReactNode }) {
+  const v = verticalByKey(vertical)!;
+  const items = await listPublished({ vertical });
+  return (
+    <Container className="py-16 md:py-24">
+      <PageHeader eyebrow={v.code} title={v.title} intro={v.description} />
+      {children}
+      {items.length > 0 ? (
+        <section aria-label="Publicações" className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+          {items.map((i) => <EditorialCard key={i.id} item={i} />)}
+        </section>
+      ) : (
+        !children && <EmptyState title="Em breve">Os primeiros conteúdos desta seção estão sendo preparados.</EmptyState>
+      )}
+    </Container>
+  );
+}
+
+export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey; slug: string }) {
+  const v = verticalByKey(vertical)!;
+  const c = await getPublished(vertical, slug);
+  if (!c) notFound();
+  const isPoem = c.type === "poem";
+  const related = (await listPublished({ vertical, limit: 4 })).filter((r) => r.id !== c.id).slice(0, 3);
+  const url = absoluteUrl(publicPathFor(c));
+  const meta = c.meta as { externalUrl?: string; externalLabel?: string; embedUrl?: string };
+  return (
+    <Container className="py-12 md:py-20">
+      <Breadcrumbs items={[{ href: v.path, label: v.title }, { label: c.title }]} />
+      <article className="mx-auto max-w-3xl">
+        <header className="mb-10">
+          <p className="text-xs uppercase tracking-widest text-muted">
+            {CONTENT_TYPE_LABEL[c.type as ContentType]}
+            {c.publishedAt && <> · <time dateTime={new Date(c.publishedAt).toISOString()}>{formatDate(c.publishedAt)}</time></>}
+            {!isPoem && <> · {readingMinutes(c.bodyMd)} min de leitura</>}
+          </p>
+          <h1 className="mt-3 text-4xl text-navy md:text-5xl">{c.title}</h1>
+          {c.summary && <p className="mt-4 text-xl text-ink/75">{c.summary}</p>}
+          <p className="mt-4 text-sm text-muted">Por Marcio Vitale</p>
+        </header>
+        <div className={isPoem ? "poem" : "prose-mv text-lg"} dangerouslySetInnerHTML={{ __html: renderMarkdown(c.bodyMd, { preserveBreaks: isPoem }) }} />
+        {meta.externalUrl?.startsWith("https://") && (
+          <p className="mt-8"><a href={meta.externalUrl} rel="noopener noreferrer" className="rounded border border-navy px-4 py-2 text-navy">{meta.externalLabel ?? "Abrir na plataforma"} ↗</a></p>
+        )}
+        {c.tags.length > 0 && (
+          <ul className="mt-10 flex flex-wrap gap-2" aria-label="Tags">
+            {c.tags.map((t) => <li key={t} className="rounded-full border border-line px-3 py-1 text-sm text-muted">{t}</li>)}
+          </ul>
+        )}
+        <aside className="mt-10 border-t border-line pt-6 text-sm">
+          <p className="mb-2 text-muted">Compartilhar</p>
+          <div className="flex flex-wrap gap-4">
+            <a className="text-navy underline" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+            <a className="text-navy underline" href={`https://wa.me/?text=${encodeURIComponent(`${c.title} ${url}`)}`} rel="noopener noreferrer" target="_blank">WhatsApp</a>
+            <a className="text-navy underline" href={`mailto:?subject=${encodeURIComponent(c.title)}&body=${encodeURIComponent(url)}`}>E-mail</a>
+          </div>
+        </aside>
+      </article>
+      {related.length > 0 && (
+        <section aria-labelledby="relacionados" className="mx-auto mt-20 max-w-5xl">
+          <h2 id="relacionados" className="mb-6 text-2xl text-navy">Leia também</h2>
+          <div className="grid gap-8 md:grid-cols-3">{related.map((r) => <EditorialCard key={r.id} item={r} />)}</div>
+        </section>
+      )}
+      <p className="mt-16 text-center"><Link href={v.path} className="text-navy underline">← {v.title}</Link></p>
+    </Container>
+  );
+}
+
+export async function contentMetadata(vertical: VerticalKey, slug: string) {
+  const c = await getPublished(vertical, slug);
+  if (!c) return { title: "Não encontrado" };
+  const path = publicPathFor(c);
+  return {
+    title: c.seoTitle ?? c.title,
+    description: c.seoDescription ?? c.summary ?? undefined,
+    alternates: { canonical: path },
+    openGraph: { type: "article", title: c.title, description: c.summary ?? undefined, url: path, publishedTime: c.publishedAt ? new Date(c.publishedAt).toISOString() : undefined },
+  };
+}

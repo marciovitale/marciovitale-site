@@ -1,0 +1,48 @@
+import Link from "next/link";
+import { VERTICALS } from "@/modules/content/verticals";
+import { NewsletterForm } from "@/components/editorial/NewsletterForm";
+
+export function Footer() {
+  return (
+    <footer className="dark-surface mt-24 bg-navy text-dark-ink">
+      <div className="mx-auto grid max-w-site gap-12 px-5 py-16 md:grid-cols-12 md:px-10">
+        <div className="md:col-span-5">
+          <p className="font-display text-3xl">Marcio Vitale</p>
+          <p className="mt-3 max-w-md text-dark-ink/80">Arte, música, palavras e pensamento. Diferentes formas de criar, conectar e transformar.</p>
+          <div className="mt-8">
+            <NewsletterForm tone="dark" />
+          </div>
+        </div>
+        <nav aria-label="Rodapé — universo" className="md:col-span-3">
+          <h2 className="mb-3 text-sm uppercase tracking-widest text-dark-ink/60">Universo</h2>
+          <ul className="space-y-2">
+            {VERTICALS.map((v) => (
+              <li key={v.key}><Link href={v.path} className="hover:underline">{v.title}</Link></li>
+            ))}
+            <li><Link href="/galeria" className="hover:underline">Galeria</Link></li>
+          </ul>
+        </nav>
+        <nav aria-label="Rodapé — informações" className="md:col-span-4">
+          <h2 className="mb-3 text-sm uppercase tracking-widest text-dark-ink/60">Informações</h2>
+          <ul className="space-y-2">
+            {[
+              ["/sobre", "Sobre"],
+              ["/eventos", "Agenda"],
+              ["/imprensa", "Imprensa"],
+              ["/contato", "Contato"],
+              ["/politica-de-vendas", "Política de vendas"],
+              ["/privacidade", "Privacidade"],
+              ["/termos", "Termos de uso"],
+              ["/acessibilidade", "Acessibilidade"],
+            ].map(([href, label]) => (
+              <li key={href}><Link href={href} className="hover:underline">{label}</Link></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <div className="border-t border-white/10">
+        <p className="mx-auto max-w-site px-5 py-6 text-sm text-dark-ink/60 md:px-10">© Marcio Vitale. Obras, textos e músicas protegidos por direitos autorais. ByVitale é assinatura artística de Marcio Vitale.</p>
+      </div>
+    </footer>
+  );
+}

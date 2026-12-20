@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Marcio Vitale — Creative & Knowledge Hub
 
-## Getting Started
+Portal pessoal, editorial, galeria comercial e Social Hub de Marcio Vitale (pt-BR).
+Especificação completa em [`docs/spec/`](docs/spec/). Estado real da implementação em [`STATUS.md`](STATUS.md).
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router, Cache Components) + TypeScript · Drizzle ORM · Postgres (Neon em produção) ·
+Vercel (hospedagem, Cron, Blob) · Stripe Checkout (somente modo teste) · Vitest + Playwright.
+
+## Rodar localmente
+
+Pré-requisitos: Node 22, pnpm 10, Postgres 16 local (ou um branch Neon de dev). Para importar PDFs: poppler-utils
+(`pdfinfo`, `pdftoppm`, `pdfdetach`) — no Mac: `brew install poppler`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env          # preencha DATABASE_URL, AUTH_SECRET, TOKEN_ENCRYPTION_KEY
+pnpm db:migrate               # aplica drizzle/migrations
+pnpm seed                     # textos-base, coleções e obras como RASCUNHO (nada público)
+pnpm owner:create -- --email voce@dominio.com --name "Marcio Vitale"
+pnpm dev                      # http://localhost:3000  ·  CMS em /cms (MFA obrigatório no 1º login)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Comandos
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Comando | O que faz |
+|---|---|
+| `pnpm test` | unitários + integração (Postgres real em `mvhub_test`, inclui 100 compras concorrentes do mesmo 1/1) |
+| `pnpm test:e2e` | smoke Playwright desktop + mobile contra `pnpm start` (`CHROME_PATH` opcional) |
+| `pnpm lint` / `pnpm typecheck` / `pnpm build` | qualidade e build de produção |
+| `pnpm db:generate` | gera migration a partir de `src/lib/db/schema.ts` |
+| `pnpm import:art` | importação do acervo em **dry-run** a partir de `private-import/` (ver abaixo) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Importar o acervo
 
-## Learn More
+1. Coloque os arquivos em `private-import/` (fica fora do Git): `Série_Geometria_Caótica_…pdf`, `Abstrato-Absurdo.pdf`, `image(2).webp`, etc.
+2. `pnpm import:art` → gera em `private-import/manifests/` o manifest JSON+CSV e um contact sheet HTML local. Nada vai ao banco.
+3. Revise. Depois `pnpm import:art -- --commit <run-id>` cria assets **privados** e obras candidatas em **rascunho**
+   (idempotente: rodar de novo não duplica). Títulos curatoriais das 13 páginas selecionadas entram como propostos.
+4. Publicação, preço, SKU e certificado são passos humanos no CMS.
 
-To learn more about Next.js, take a look at the following resources:
+## Estrutura
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/app/(public)   páginas públicas (home, 6 verticais, galeria, eventos, loja, busca, newsletter…)
+src/app/cms        CMS com RBAC + MFA
+src/app/api        API v1, webhook Stripe, cron de jobs, exports CSV
+src/modules        domínio: content, art, commerce, events, audience, social, search, jobs
+src/lib            db, auth, crypto, config, storage, e-mail, markdown, segurança HTTP
+drizzle/migrations migrations versionadas (inclui triggers de imutabilidade e anti-delete financeiro)
+scripts            migrate, seed, create-owner, import-art
+docs               spec, ADRs, deploy, runbook
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Regras do projeto para agentes: [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md).
