@@ -48,24 +48,27 @@ test.describe("CMS", () => {
     expect([401, 403, 307]).toContain(res.status());
   });
 
-  test("galeria virtual: visita guiada, elevador e giro", async ({ page }) => {
+  test("galeria virtual: palco fixo, visita guiada e elevador", async ({ page }) => {
     await page.goto("/visita/destaques");
-    const stage = page.getByRole("region", { name: /^1º pavimento, Obras em destaque/ });
+    const stage = page.getByRole("region", { name: /^Galeria virtual, 1º pavimento: Obras em destaque/ });
     await expect(stage).toBeVisible();
+    await expect(stage.locator("canvas")).toBeVisible();
     await stage.focus();
     await page.keyboard.press("ArrowRight");
     await page.getByRole("button", { name: "Visita guiada (lista)" }).click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("heading", { name: /Visita guiada/ })).toBeVisible();
-    await dialog.getByRole("button", { name: "Fechar" }).click();
-    await expect(dialog).toHaveCount(0);
-    await expect(page.getByRole("navigation", { name: "Elevador: pavimentos" }).getByRole("link", { name: /4º pavimento/ })).toHaveAttribute("href", "/visita/gestao");
+    const list = page.getByRole("dialog", { name: /Visita guiada/ });
+    await expect(list).toBeVisible();
+    await list.getByRole("button", { name: "Fechar" }).click();
+    await expect(list).toHaveCount(0);
+    await page.getByRole("button", { name: "Elevador", exact: true }).click();
+    const elev = page.getByRole("dialog", { name: "Elevador" });
+    await expect(elev.getByRole("button", { name: /4º pavimento/ })).toBeVisible({ timeout: 8000 });
+    await expect(page.getByRole("navigation", { name: "Pavimentos da galeria" }).getByRole("link", { name: /4º pavimento/ })).toHaveAttribute("href", "/visita/gestao");
   });
 
-  test("galeria virtual: TVs do 4º pavimento usam vídeo local sem som", async ({ page }) => {
+  test("galeria virtual: TVs do 4º pavimento entram na visita guiada", async ({ page }) => {
     await page.goto("/visita/gestao");
-    const v = page.locator("video[data-loop]").first();
-    await expect(v).toHaveAttribute("src", /\/media\/ai2\/.+-loop\.mp4$/);
-    expect(await v.evaluate((el: HTMLVideoElement) => el.muted)).toBe(true);
+    await page.getByRole("button", { name: "Visita guiada (lista)" }).click();
+    await expect(page.getByRole("dialog", { name: /Visita guiada/ }).getByRole("button", { name: /Vídeo: AI2 Prospect Hunter/ }).first()).toBeVisible();
   });
 });

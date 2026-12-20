@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/States";
 import { buildFloor, FLOORS } from "@/modules/visita/floors";
-import { GalleryWalk } from "./GalleryWalk";
+import { GallerySceneLoader } from "./GallerySceneLoader";
 
 /** Um pavimento da galeria virtual: caminhada 3D + a mesma informação em HTML simples logo abaixo. */
 export async function VisitaFloor({ slug }: { slug: string }) {
@@ -13,7 +13,7 @@ export async function VisitaFloor({ slug }: { slug: string }) {
   return (
     <>
       <h1 className="sr-only">Galeria virtual · {floor.name}: {floor.title}</h1>
-      <GalleryWalk floor={floor} floors={refs} />
+      <GallerySceneLoader floor={floor} floors={refs} preview={process.env.VERCEL_ENV !== "production"} />
       <section id="depois-da-visita" aria-labelledby="dv-t" className="scroll-mt-20 border-t border-line py-14">
         <Container className="grid gap-10 md:grid-cols-2">
           <div>

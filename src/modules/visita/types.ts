@@ -13,6 +13,10 @@ export type WallItem =
       caption: string;
       href: string | null;
       img: { url: string; alt: string } | null;
+      /** Texto curatorial curto (lido na audiodescrição quando não houver áudio gravado). */
+      text?: string | null;
+      /** Áudio gravado da audiodescrição, quando existir. */
+      audio?: string | null;
     }
   | { kind: "link"; side: Side; d: number; title: string; sub: string; href: string; dark?: boolean }
   | { kind: "tv"; side: Side; d: number; title: string; loop: string; full: string; poster: string; cta: { href: string; label: string } }

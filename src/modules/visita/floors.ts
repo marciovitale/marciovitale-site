@@ -45,6 +45,8 @@ function artItem(a: PublicArtwork, i: number, all: PublicArtwork[]): WallItem {
     caption: [facts, status].filter(Boolean).join(" · "),
     href: `/galeria/obras/${a.slug}`,
     img: img ? { url: img.url, alt: img.alt } : null,
+    text: a.narrativeShort,
+    audio: null,
   };
 }
 

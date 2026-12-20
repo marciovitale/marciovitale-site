@@ -58,3 +58,13 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Capa e título oficial pelo oEmbed público do Spotify (`src/modules/music/albums.ts`, cache de dias). CSP libera `i.scdn.co` para as capas.
 - Clique na capa: player do álbum (embed oficial), aba de letras, Seguir no Spotify (perfil do artista), Compartilhar (Web Share ou copiar link da página do álbum).
 - Sem álbuns cadastrados: prévia mostra 4 espaços reservados; produção mostra só o player do artista.
+
+## Galeria virtual v2 em WebGL (2026-12-20, preview)
+
+- Motor: three.js + @react-three/fiber (`src/components/visita/GalleryScene.tsx`, `scene/World.tsx`, `scene/layout.ts`). Carregado só no navegador; sem WebGL, aviso e lista abaixo.
+- Palco fixo na altura da tela: a roda do mouse avança de parada em parada sem rolar a página; arrastar gira 360º.
+- Navegação estilo Street View: setas no chão e clique na obra levam a câmera até a frente da peça.
+- Elevador na entrada de cada andar: portas abrem, câmera entra, portas fecham, chega no outro andar e sai.
+- Ambientação por andar (`AMBIENCE`): cores, luminárias, bancos, sofás, estantes, plantas; pedestais, vitrines e totens com rótulo "espaço para…" só na prévia.
+- Obra: holograma projetado da parede (modo holograma ou cores reais), painel lateral no próprio andar, audiodescrição com voz provisória do navegador (campo `audio` pronto para MP3 gravado/ElevenLabs).
+- Pendente do autor: esculturas (fotos/3D e autorização), produtos dos displays, obras dos totens, voz da audiodescrição, aprovação da ambientação e do estilo do holograma.
