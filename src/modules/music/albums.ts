@@ -26,19 +26,26 @@ export function spotifyAlbumId(url: unknown): string | null {
 
 type OEmbed = { title?: string; thumbnail_url?: string };
 
-async function albumOEmbed(id: string): Promise<OEmbed> {
+const scdn = (u: unknown): string | undefined => (typeof u === "string" && u.startsWith("https://i.scdn.co/") ? u : undefined);
+
+/** Falhas lançam erro para não ficarem em cache; quem chama trata. */
+async function fetchOEmbed(id: string): Promise<OEmbed> {
   "use cache";
   cacheLife("days");
   cacheTag("spotify", `spotify:${id}`);
+  const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/album/${id}`)}`, {
+    headers: { "user-agent": "Mozilla/5.0 (compatible; marciovitale-site)", accept: "application/json" },
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!res.ok) throw new Error(`oEmbed ${res.status}`);
+  const j = (await res.json()) as OEmbed;
+  // Só aceita capas servidas pelo CDN do Spotify (liberado na CSP).
+  return { title: typeof j.title === "string" ? j.title : undefined, thumbnail_url: scdn(j.thumbnail_url) };
+}
+
+async function albumOEmbed(id: string): Promise<OEmbed> {
   try {
-    const res = await fetch(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/album/${id}`)}`, {
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!res.ok) return {};
-    const j = (await res.json()) as OEmbed;
-    // Só aceita capas servidas pelo CDN do Spotify (liberado na CSP).
-    const thumb = typeof j.thumbnail_url === "string" && j.thumbnail_url.startsWith("https://i.scdn.co/") ? j.thumbnail_url : undefined;
-    return { title: typeof j.title === "string" ? j.title : undefined, thumbnail_url: thumb };
+    return await fetchOEmbed(id);
   } catch {
     return {};
   }
@@ -50,7 +57,9 @@ export async function listAlbums(limit = 12): Promise<Album[]> {
   for (const c of items) {
     const id = spotifyAlbumId(c.meta?.externalUrl);
     if (!id) continue;
-    const oe = await albumOEmbed(id);
+    // Capa salva no CMS (meta.coverUrl, CDN do Spotify) tem prioridade; senão, oEmbed.
+    const saved = scdn(c.meta?.coverUrl);
+    const oe = saved ? { thumbnail_url: saved } : await albumOEmbed(id);
     albums.push({
       slug: c.slug,
       title: c.title || oe.title || "Álbum",
