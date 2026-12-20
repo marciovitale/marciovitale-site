@@ -21,7 +21,11 @@ export const FLOORS: (FloorRef & { sub: string; wall: string })[] = [
 const alt = (i: number): Side => (i % 2 === 0 ? "L" : "R");
 const plaque = (f: (typeof FLOORS)[number]): WallItem => ({ kind: "plaque", side: "R", d: 300, title: f.title, sub: `${f.name} · ${f.sub}` });
 
-function artItem(a: PublicArtwork, i: number): WallItem {
+/** Até 14 obras cabem no corredor (paredes alternadas, sem sobreposição). */
+const FEATURED_MAX = 14;
+const stepFor = (n: number) => (n > 1 ? Math.min(400, Math.floor((3450 - 650) / (n - 1))) : 400);
+
+function artItem(a: PublicArtwork, i: number, all: PublicArtwork[]): WallItem {
   const img = a.images.find((m) => m.role === "front") ?? a.images[0] ?? null;
   const ratio = a.widthMm && a.heightMm ? a.widthMm / a.heightMm : img?.width && img?.height ? img.width / img.height : 0.8;
   const h = ratio > 1.3 ? 240 : 300;
@@ -31,7 +35,7 @@ function artItem(a: PublicArtwork, i: number): WallItem {
   return {
     kind: "art",
     side: alt(i),
-    d: 650 + i * 400,
+    d: 650 + i * stepFor(all.length),
     w,
     h,
     title: a.title,
@@ -62,7 +66,7 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
       );
       break;
     case "destaques": {
-      const arts = await listFeaturedArtworks(8);
+      const arts = await listFeaturedArtworks(FEATURED_MAX);
       if (arts.length) items.push(...arts.map(artItem));
       else if (process.env.VERCEL_ENV !== "production") items.push(...previewPlaceholders());
       else items.push({ kind: "link", side: "L", d: 800, title: "Em breve", sub: "a seleção de destaques está sendo preparada · ver acervo", href: "/galeria", dark: true });
