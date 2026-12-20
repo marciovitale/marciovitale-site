@@ -1,6 +1,9 @@
 # Deploy (Vercel + Neon) e domínio
 
-> Nada disto foi executado ainda. Cada passo que toca produção, DNS ou cobrança precisa do OK do proprietário.
+> Estado em 2026-12-20: Neon `marciovitale-hub` (sa-east-1, branches `main` e `preview`), projeto Vercel
+> `marciovitale-site` ligado a `marciovitale/marciovitale-site` (push na `main` = deploy de produção), Blob
+> `marciovitale-site-media`, domínios `www.marciovitale.com.br` (principal) e `marciovitale.com.br` (redireciona) adicionados.
+> O build roda `pnpm vercel-build` = migrações + seed (uma vez por banco) + `next build`. Falta só o DNS na GoDaddy.
 
 ## 1. Neon
 1. Criar projeto (região São Paulo, `aws-sa-east-1`) com branches `main` (produção) e `preview`.
