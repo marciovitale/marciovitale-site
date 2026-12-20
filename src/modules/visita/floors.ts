@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, like } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, schema } from "@/lib/db";
 import { floorVoice, introLocator } from "./voices";
@@ -92,13 +92,17 @@ async function floorIntro(slug: string): Promise<{ url: string; voice: string } 
   cacheLife("hours");
   cacheTag("art");
   const v = floorVoice(slug);
-  const [a] = await db
-    .select({ url: schema.assets.url })
+  const rows = await db
+    .select({ url: schema.assets.url, loc: schema.assets.sourceLocator, credit: schema.assets.credit })
     .from(schema.assets)
-    .where(and(eq(schema.assets.sourceLocator, introLocator(slug, v.id)), eq(schema.assets.approved, true), eq(schema.assets.visibility, "public")))
+    .where(and(like(schema.assets.sourceLocator, `floor-intro:${slug}:%`), eq(schema.assets.approved, true), eq(schema.assets.visibility, "public")))
     .orderBy(desc(schema.assets.createdAt))
-    .limit(1);
-  return a?.url ? { url: a.url, voice: v.name } : null;
+    .limit(5);
+  // Prefere a voz escolhida pelo autor; senão, a provisória mais recente.
+  const a = rows.find((r) => r.loc === introLocator(slug, v.id)) ?? rows[0];
+  if (!a?.url) return null;
+  const voice = a.loc === introLocator(slug, v.id) ? v.name : (a.credit?.match(/\(([^,)]+)/)?.[1] ?? "provisória");
+  return { url: a.url, voice };
 }
 
 export async function buildFloor(slug: string): Promise<Floor | null> {

@@ -6,6 +6,8 @@
  * - Vozes: Carla, Rafaella e Isabela, alternadas por andar (src/modules/visita/voices.ts).
  *   As obras usam a voz do 1º pavimento, onde ficam os destaques e os totens.
  *   Textos longos (acima de LONG_TEXT_CHARS) usam a Christine.
+ *   No plano gratuito (402 paid_plan_required), usa vozes padrão da conta como provisórias.
+ *   As boas-vindas são refeitas na voz escolhida quando o plano permitir; as obras, só apagando a mídia antiga.
  *   ELEVENLABS_VOICE_ID, se definida, força uma voz única para tudo.
  * - Lê só obras publicadas, públicas e com direitos liberados; limite por build para controlar custo.
  * - O texto da obra é a leitura curatorial e é anunciado como tal (não é intenção declarada do artista).
@@ -37,6 +39,32 @@ async function main() {
   const voiceFor = (slug: string) => (c.ELEVENLABS_VOICE_ID ? { id: c.ELEVENLABS_VOICE_ID, name: "voz do ambiente" } : floorVoice(slug));
 
   let stop = false;
+  // Plano gratuito não usa vozes da biblioteca pela API (402 paid_plan_required).
+  // Nesse caso, cada voz escolhida é trocada por uma voz padrão (premade) da conta, sempre a mesma.
+  const keys = Object.keys(VOICES);
+  let premade: { id: string; name: string }[] | null = null;
+  const fallback = async (voiceId: string) => {
+    if (!premade) {
+      const res = await fetch(`${API}/v1/voices`, { headers: { "xi-api-key": key } });
+      const data = res.ok ? ((await res.json()) as { voices?: { voice_id: string; name: string; category?: string; labels?: Record<string, string> }[] }) : { voices: [] };
+      const all = (data.voices ?? []).filter((v) => v.category === "premade");
+      const fem = all.filter((v) => v.labels?.gender === "female");
+      premade = (fem.length >= 3 ? fem : all).map((v) => ({ id: v.voice_id, name: v.name.split(" - ")[0] }));
+    }
+    if (!premade.length) return null;
+    const idx = Math.max(0, keys.findIndex((k) => VOICES[k as keyof typeof VOICES].id === voiceId));
+    return premade[idx % premade.length];
+  };
+  /** Gera com a voz pedida; se o plano não permitir, com a voz padrão equivalente. */
+  const speak = async (v: { id: string; name: string }, text: string): Promise<{ buf: Buffer; voice: { id: string; name: string } } | Fail> => {
+    const r = await tts(v.id, text);
+    if (Buffer.isBuffer(r)) return { buf: r, voice: v };
+    if (r.status !== 402 || !r.detail.includes("paid_plan_required")) return r;
+    const f = await fallback(v.id);
+    if (!f) return r;
+    const r2 = await tts(f.id, text);
+    return Buffer.isBuffer(r2) ? { buf: r2, voice: { id: f.id, name: `${f.name}, provisória no lugar de ${v.name}` } } : r2;
+  };
   const tts = async (voiceId: string, text: string): Promise<Buffer | Fail> => {
     const res = await fetch(`${API}/v1/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
       method: "POST",
@@ -76,16 +104,19 @@ async function main() {
   for (const [slug, text] of Object.entries(FLOOR_INTRO)) {
     if (stop) break;
     const v = voiceFor(slug);
-    const loc = introLocator(slug, v.id);
-    const [have] = await db.select({ id: schema.assets.id }).from(schema.assets).where(eq(schema.assets.sourceLocator, loc));
+    // Já existe na voz escolhida: nada a fazer. Existe só a provisória: tenta de novo (o plano pode ter mudado).
+    const [have] = await db.select({ id: schema.assets.id }).from(schema.assets).where(eq(schema.assets.sourceLocator, introLocator(slug, v.id)));
     if (have) continue;
-    const r = await tts(v.id, text);
-    if (!Buffer.isBuffer(r)) {
+    const r = await speak(v, text);
+    if ("status" in r) {
       failed(`boas-vindas ${slug} (voz ${v.name})`, r);
       continue;
     }
-    const { checksum, blob } = await store(`audio/andares/${slug}`, r);
-    await db.insert(schema.assets).values(asset(blob, checksum, r, `${slug}.mp3`, `Boas-vindas: ${slug}`, v.name, loc));
+    const loc = introLocator(slug, r.voice.id);
+    const [dup] = await db.select({ id: schema.assets.id }).from(schema.assets).where(eq(schema.assets.sourceLocator, loc));
+    if (dup) continue;
+    const { checksum, blob } = await store(`audio/andares/${slug}`, r.buf);
+    await db.insert(schema.assets).values(asset(blob, checksum, r.buf, `${slug}.mp3`, `Boas-vindas: ${slug}`, r.voice.name, loc));
     intros++;
   }
 
@@ -118,14 +149,14 @@ async function main() {
     const text = script(title, w.text);
     // Textos longos vão para a Christine (indicação do autor), salvo voz forçada no ambiente.
     const v = !c.ELEVENLABS_VOICE_ID && text.length > LONG_TEXT_CHARS ? VOICES.christine : art;
-    const r = await tts(v.id, text);
-    if (!Buffer.isBuffer(r)) {
+    const r = await speak(v, text);
+    if ("status" in r) {
       failed(`${w.slug} (voz ${v.name})`, r);
       continue;
     }
-    const { checksum, blob } = await store(`audio/obras/${w.slug}`, r);
+    const { checksum, blob } = await store(`audio/obras/${w.slug}`, r.buf);
     await db.transaction(async (tx) => {
-      const [a] = await tx.insert(schema.assets).values(asset(blob, checksum, r, `${w.slug}.mp3`, `Audiodescrição de ${title}`, v.name, null)).returning({ id: schema.assets.id });
+      const [a] = await tx.insert(schema.assets).values(asset(blob, checksum, r.buf, `${w.slug}.mp3`, `Audiodescrição de ${title}`, r.voice.name, null)).returning({ id: schema.assets.id });
       await tx.insert(schema.artworkMedia).values({ artworkId: w.id, assetId: a.id, role: AUDIO_ROLE, caption: "Audiodescrição (leitura curatorial)" });
     });
     made++;
