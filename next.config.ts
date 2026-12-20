@@ -12,6 +12,7 @@ const csp = [
   "font-src 'self' data:",
   "connect-src 'self'",
   "frame-src 'none'",
+  "media-src 'self' https://*.public.blob.vercel-storage.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

@@ -1,6 +1,16 @@
 import Link from "next/link";
 import { VERTICALS } from "@/modules/content/verticals";
+import { Suspense } from "react";
 import { NewsletterForm } from "@/components/editorial/NewsletterForm";
+import { listPublishedPages, pagePlacement } from "@/modules/content/queries";
+
+/** Páginas que o CMS marcou com "Mostrar no rodapé". */
+async function FooterPages() {
+  const pages = (await listPublishedPages()).filter((p) => pagePlacement(p.meta).showInFooter);
+  return pages.map((p) => (
+    <li key={p.id}><Link href={`/${p.slug}`} className="hover:underline">{p.title}</Link></li>
+  ));
+}
 
 export function Footer() {
   return (
@@ -26,8 +36,9 @@ export function Footer() {
         <nav aria-label="Rodapé — informações" className="md:col-span-4">
           <h2 className="mb-3 text-sm uppercase tracking-widest text-dark-ink/60">Informações</h2>
           <ul className="space-y-2">
+            <li><Link href="/sobre" className="hover:underline">Sobre</Link></li>
+            <Suspense fallback={null}><FooterPages /></Suspense>
             {[
-              ["/sobre", "Sobre"],
               ["/eventos", "Agenda"],
               ["/imprensa", "Imprensa"],
               ["/contato", "Contato"],

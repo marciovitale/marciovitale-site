@@ -1,19 +1,49 @@
-import { getPublished } from "@/modules/content/queries";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getPublished, listPublishedPages, pagePlacement } from "@/modules/content/queries";
 import { renderMarkdown } from "@/lib/markdown";
+import { contentNarrationText, summaryIsRepeated } from "@/modules/narration/text";
+import { Narration } from "@/components/narration/Narration";
 import { Container, EmptyState, PageHeader } from "@/components/ui/States";
 
 /** Página institucional servida pela versão publicada no CMS (tipo page, vertical geral). */
-export async function CmsPage({ slug, fallbackTitle, eyebrow, emptyText }: { slug: string; fallbackTitle: string; eyebrow?: string; emptyText?: string }) {
+export async function CmsPage({ slug, fallbackTitle, eyebrow, emptyText, required }: { slug: string; fallbackTitle: string; eyebrow?: string; emptyText?: string; required?: boolean }) {
   const page = await getPublished("geral", slug);
+  if (!page && required) notFound();
   return (
     <Container className="py-16 md:py-24">
-      <PageHeader eyebrow={eyebrow} title={page?.title ?? fallbackTitle} intro={page?.summary} />
+      <PageHeader eyebrow={eyebrow} title={page?.title ?? fallbackTitle} intro={page && !summaryIsRepeated(page.summary, page.bodyMd) ? page.summary : undefined} />
       {page ? (
-        <div className="prose-mv" dangerouslySetInnerHTML={{ __html: renderMarkdown(page.bodyMd) }} />
+        <>
+          <Narration text={contentNarrationText(page)} />
+          <div className="prose-mv" dangerouslySetInnerHTML={{ __html: renderMarkdown(page.bodyMd) }} />
+        </>
       ) : (
         <EmptyState title="Página em preparação">{emptyText ?? "Este conteúdo está em revisão e será publicado em breve."}</EmptyState>
       )}
+      <RelatedPages section={slug} exclude={slug} />
     </Container>
+  );
+}
+
+/** Páginas que o CMS marcou para aparecer numa seção (meta.section = chave da seção ou "sobre"). */
+export async function RelatedPages({ section, exclude, title = "Leia também" }: { section: string; exclude?: string; title?: string }) {
+  const pages = (await listPublishedPages()).filter((p) => p.slug !== exclude && pagePlacement(p.meta).section === section);
+  if (pages.length === 0) return null;
+  return (
+    <section aria-label={title} className="my-14 border-t border-line pt-8">
+      <h2 className="mb-4 text-sm uppercase tracking-widest text-muted">{title}</h2>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {pages.map((p) => (
+          <li key={p.id}>
+            <Link href={`/${p.slug}`} className="block rounded border border-line p-5 hover:border-navy">
+              <span className="font-display text-2xl text-navy">{p.title}</span>
+              {p.summary && <span className="mt-2 line-clamp-3 block text-ink/75">{p.summary}</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -20,6 +20,12 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Scripts: `db:migrate`, `seed` (tudo rascunho), `owner:create` (sem senha padrão), `import:art` (dry-run + commit privado).
 - CI: `.github/workflows/ci.yml` (lint → typecheck → testes → build → e2e).
 
+## Páginas do CMS e narração (2026-12-20)
+- Toda Página publicada no CMS tem endereço próprio `/<slug>` (ex.: `/pratica-artistica`). No formulário: "Mostrar no rodapé" e "Mostrar como destaque na seção" (Sobre ou uma das verticais). O editor mostra "Onde aparece no site".
+- Botão "Ouvir" em páginas, conteúdos das verticais, apresentação das verticais, obras e coleções. Usa o áudio da ElevenLabs quando existe; senão, a voz do navegador (pt-BR).
+- Áudio ElevenLabs: gerado ao publicar (`after()`), pelo botão "Gerar narração agora" no CMS, no cron diário e no `vercel-build` (`pnpm narration:generate`, até 10 por build). Guardado no Blob; `assets.source_locator = narration:<sha256 do texto>`, então texto igual não gera de novo e texto alterado gera áudio novo. Voz Carla; acima de 700 caracteres, Christine; no plano gratuito, vozes padrão da conta. Limite de 6.000 caracteres por texto.
+- Obras e coleções usam só a voz do navegador por enquanto (economia da cota gratuita da ElevenLabs).
+
 ## Pendente / bloqueado
 | Item | Depende de |
 |---|---|
