@@ -1,7 +1,10 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { guarded, invalidate, optStr, str, type ActionState } from "@/lib/cms/actions";
+import { after } from "next/server";
+import { bool, guarded, invalidate, optStr, str, type ActionState } from "@/lib/cms/actions";
+import { VERTICALS } from "@/modules/content/verticals";
+import { narrateAllPublished, narrateContent } from "@/modules/narration/service";
 import { createContent, restoreVersion, saveDraft, transition } from "@/modules/content/service";
 import { can } from "@/lib/auth/rbac";
 import { SLUG_RE } from "@/lib/slug";
@@ -19,6 +22,12 @@ function draftFrom(fd: FormData) {
   if (cover) {
     if (!cover.startsWith("https://i.scdn.co/")) throw new Error("Capa: use o endereço da imagem do Spotify (https://i.scdn.co/…)");
     meta.coverUrl = cover;
+  }
+  if (bool(fd, "showInFooter")) meta.showInFooter = true;
+  const section = optStr(fd, "section", 40);
+  if (section) {
+    if (section !== "sobre" && !VERTICALS.some((v) => v.key === section)) throw new Error("Seção inválida.");
+    meta.section = section;
   }
   return {
     title: z.string().min(1, "Título obrigatório").max(200).parse(str(fd, "title", 200)),
@@ -67,6 +76,16 @@ export async function transitionAction(id: string, _: ActionState, fd: FormData)
       // datetime-local é interpretado no fuso de exibição (America/Sao_Paulo, UTC-3) e persistido em UTC.
       const scheduleAt = scheduleRaw ? new Date(`${scheduleRaw}:00-03:00`) : undefined;
       await transition(id, to, u.userId, { scheduleAt });
+      // Ao publicar, gera a narração da versão no ar (sem travar o CMS; se falhar, o site usa a voz do navegador).
+      if (to === "published") {
+        after(async () => {
+          const r = await narrateContent(id).catch((e) => ({ status: "failed" as const, reason: e instanceof Error ? e.message : "erro" }));
+          if (r.status === "ready" && r.created) {
+            try { invalidate("narration"); } catch { /* o cache expira sozinho em algumas horas */ }
+          }
+          if (r.status !== "ready") console.log(`narração ${id}: ${r.status} (${r.reason})`);
+        });
+      }
     });
     invalidate("content");
     return { message: "Status atualizado." };
@@ -78,4 +97,31 @@ export async function transitionAction(id: string, _: ActionState, fd: FormData)
 export async function restoreAction(id: string, versionId: string): Promise<void> {
   await guarded("content:write", (u) => restoreVersion(id, versionId, u.userId));
   redirect(`/cms/conteudo/${id}?ok=Versão restaurada como novo rascunho`);
+}
+
+export async function narrateAction(id: string, _: ActionState): Promise<ActionState> {
+  try {
+    const r = await guarded("content:publish", () => narrateContent(id));
+    if (r.status === "ready") {
+      invalidate("narration");
+      return { message: r.created ? `Narração gerada (${r.voice}).` : "A narração desta versão já existe." };
+    }
+    return { error: `Narração não gerada: ${r.reason}. Enquanto isso, o site lê o texto com a voz do navegador.` };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Erro" };
+  }
+}
+
+export async function narrateAllAction(_: ActionState): Promise<ActionState> {
+  try {
+    const out = await guarded("content:publish", () => narrateAllPublished(10));
+    invalidate("narration");
+    const made = out.filter((o) => o.result.status === "ready" && o.result.created).length;
+    const fail = out.find((o) => o.result.status !== "ready");
+    return fail
+      ? { error: `${made} narração(ões) gerada(s). Parou em ${fail.slug}: ${"reason" in fail.result ? fail.result.reason : ""}.` }
+      : { message: made ? `${made} narração(ões) gerada(s).` : "Todos os textos publicados já têm narração." };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Erro" };
+  }
 }

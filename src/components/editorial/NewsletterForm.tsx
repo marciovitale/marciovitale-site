@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 
 const TOPICS = [
@@ -56,7 +57,7 @@ export function NewsletterForm({ tone = "light", showTopics = false }: { tone?: 
       <div aria-hidden className="hidden"><label>Não preencha<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <label className={`flex items-start gap-2 text-sm ${dark ? "text-dark-ink/80" : "text-muted"}`}>
         <input type="checkbox" name="consent" required className="mt-1" />
-        <span>Aceito receber a newsletter de Marcio Vitale. Posso cancelar a qualquer momento. Veja a <a href="/privacidade" className="underline">política de privacidade</a>.</span>
+        <span>Aceito receber a newsletter de Marcio Vitale. Posso cancelar a qualquer momento. Veja a <Link href="/privacidade" className="underline">política de privacidade</Link>.</span>
       </label>
       <p id="newsletter-status" role="status" aria-live="polite" className={`text-sm ${state === "error" ? (dark ? "text-accent" : "text-red-700") : ""}`}>{message}</p>
     </form>

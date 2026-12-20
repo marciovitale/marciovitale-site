@@ -28,6 +28,11 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - 4º pavimento: vídeos AI2 Prospect Hunter (marca autorizada pelo autor) em `public/media/ai2/` — loop de 15 s sem som + versão com som ao clicar. CTA aponta para `/gestao-lideranca` até haver URL oficial da AI2.
 - 2º pavimento: player oficial do Spotify (artista `4GgEMaqd6EhejgwumQU7JT`) carregado só ao clicar; CSP `frame-src https://open.spotify.com`.
 - Pendente: marcar destaques no CMS; URL do site da AI2; capas de álbuns individuais (hoje via embed do artista).
+## Páginas do CMS e narração (2026-12-20)
+- Toda Página publicada no CMS tem endereço próprio `/<slug>` (ex.: `/pratica-artistica`). No formulário: "Mostrar no rodapé" e "Mostrar como destaque na seção" (Sobre ou uma das verticais). O editor mostra "Onde aparece no site".
+- Botão "Ouvir" em páginas, conteúdos das verticais, apresentação das verticais, obras e coleções. Usa o áudio da ElevenLabs quando existe; senão, a voz do navegador (pt-BR).
+- Áudio ElevenLabs: gerado ao publicar (`after()`), pelo botão "Gerar narração agora" no CMS, no cron diário e no `vercel-build` (`pnpm narration:generate`, até 10 por build). Guardado no Blob; `assets.source_locator = narration:<sha256 do texto>`, então texto igual não gera de novo e texto alterado gera áudio novo. Voz Carla; acima de 700 caracteres, Christine; no plano gratuito, vozes padrão da conta. Limite de 6.000 caracteres por texto.
+- Obras e coleções usam só a voz do navegador por enquanto (economia da cota gratuita da ElevenLabs).
 
 ## Pendente / bloqueado
 | Item | Depende de |

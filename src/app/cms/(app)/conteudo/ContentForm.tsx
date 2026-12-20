@@ -1,7 +1,15 @@
-import { Field, TextArea } from "@/components/cms/ui";
+import { Check, Field, Select, TextArea } from "@/components/cms/ui";
+import { VERTICALS } from "@/modules/content/verticals";
 
-export function ContentFields({ v }: { v?: { title?: string; summary?: string | null; bodyMd?: string; seoTitle?: string | null; seoDescription?: string | null; tags?: string[]; meta?: unknown } }) {
-  const meta = (v?.meta ?? {}) as { externalUrl?: string; externalLabel?: string; coverUrl?: string };
+const SECTION_OPTIONS = [
+  ["", "Nenhuma (só pelo endereço e pelo rodapé)"],
+  ["sobre", "Sobre"],
+  ...VERTICALS.filter((v) => v.key !== "nas-redes").map((v) => [v.key, v.title] as const),
+] as const;
+
+export function ContentFields({ v, type }: { type?: string; v?: { title?: string; summary?: string | null; bodyMd?: string; seoTitle?: string | null; seoDescription?: string | null; tags?: string[]; meta?: unknown } }) {
+  const meta = (v?.meta ?? {}) as { externalUrl?: string; externalLabel?: string; coverUrl?: string; showInFooter?: boolean; section?: string };
+  const showPlacement = !type || type === "page";
   return (
     <div className="grid gap-4">
       <Field label="Título" name="title" required defaultValue={v?.title} maxLength={200} />
@@ -13,6 +21,14 @@ export function ContentFields({ v }: { v?: { title?: string; summary?: string | 
         <Field label="Rótulo do link" name="externalLabel" defaultValue={meta.externalLabel} />
       </div>
       <Field label="Capa do álbum (opcional, imagem do Spotify)" name="coverUrl" defaultValue={meta.coverUrl} hint="Música: a capa vem do Spotify automaticamente; preencha só se ela não aparecer." />
+      {showPlacement && (
+        <fieldset className="grid gap-4 rounded border border-line p-4">
+          <legend className="px-1 text-sm font-medium">Onde esta página aparece no site</legend>
+          <p className="text-xs text-muted">Vale para o tipo Página. O endereço é sempre /slug (ex.: /pratica-artistica). Artigos, poesias e demais tipos já aparecem na lista da própria seção.</p>
+          <Check label="Mostrar no rodapé (Informações)" name="showInFooter" defaultChecked={meta.showInFooter === true} />
+          <Select label="Mostrar também como destaque na seção" name="section" options={SECTION_OPTIONS} defaultValue={meta.section ?? ""} hint="A página aparece em um bloco no topo da seção escolhida." />
+        </fieldset>
+      )}
       <details className="rounded border border-line p-4">
         <summary className="cursor-pointer text-sm font-medium">SEO</summary>
         <div className="mt-4 grid gap-4">

@@ -7,6 +7,9 @@ import { absoluteUrl, formatDate } from "@/lib/site";
 import { Breadcrumbs, Container, EmptyState, PageHeader } from "@/components/ui/States";
 import { EditorialCard } from "@/components/editorial/Cards";
 import { publicPathFor } from "@/modules/content/paths";
+import { contentNarrationText } from "@/modules/narration/text";
+import { Narration } from "@/components/narration/Narration";
+import { RelatedPages } from "@/components/editorial/CmsPage";
 
 export async function VerticalIndex({ vertical, children }: { vertical: VerticalKey; children?: React.ReactNode }) {
   const v = verticalByKey(vertical)!;
@@ -14,6 +17,8 @@ export async function VerticalIndex({ vertical, children }: { vertical: Vertical
   return (
     <Container className="py-16 md:py-24">
       <PageHeader eyebrow={v.code} title={v.title} intro={v.description} />
+      <Narration text={`${v.title}. ${v.description}`} label="Ouvir a apresentação" />
+      <RelatedPages section={vertical} title="Sobre esta seção" />
       {children}
       {items.length > 0 ? (
         <section aria-label="Publicações" className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
@@ -48,6 +53,7 @@ export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey;
           {c.summary && <p className="mt-4 text-xl text-ink/75">{c.summary}</p>}
           <p className="mt-4 text-sm text-muted">Por Marcio Vitale</p>
         </header>
+        <Narration text={contentNarrationText(c)} label={isPoem ? "Ouvir a poesia" : "Ouvir este texto"} />
         <div className={isPoem ? "poem" : "prose-mv text-lg"} dangerouslySetInnerHTML={{ __html: renderMarkdown(c.bodyMd, { preserveBreaks: isPoem }) }} />
         {meta.externalUrl?.startsWith("https://") && (
           <p className="mt-8"><a href={meta.externalUrl} rel="noopener noreferrer" className="rounded border border-navy px-4 py-2 text-navy">{meta.externalLabel ?? "Abrir na plataforma"} ↗</a></p>

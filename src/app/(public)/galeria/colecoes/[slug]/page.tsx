@@ -5,6 +5,8 @@ import { getPublicCollection } from "@/modules/art/queries";
 import { ArtworkCard } from "@/components/art/ArtworkCard";
 import { FlipbookViewer } from "@/components/art/FlipbookViewer";
 import { renderMarkdown } from "@/lib/markdown";
+import { Narration } from "@/components/narration/Narration";
+import { speechFromMarkdown } from "@/modules/narration/text";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -29,6 +31,7 @@ async function Collection({ params }: Props) {
         <h1 className="text-4xl text-navy md:text-6xl">{c.title}</h1>
         {c.summary && <p className="mt-5 text-xl text-ink/80">{c.summary}</p>}
       </header>
+      {(c.bodyMd || c.curatorialNote) && <Narration text={[`${c.title}.`, c.bodyMd ? speechFromMarkdown(c.bodyMd) : null, c.curatorialNote].filter(Boolean).join("\n\n")} label="Ouvir sobre a coleção" />}
       {c.bodyMd && <div className="prose-mv mb-6 text-lg" dangerouslySetInnerHTML={{ __html: renderMarkdown(c.bodyMd) }} />}
       {c.curatorialNote && <p className="mb-12 max-w-3xl border-l-2 border-accent pl-4 text-sm text-muted">{c.curatorialNote}</p>}
       {pages.length > 0 && <div className="mb-16"><FlipbookViewer pages={pages} title={c.title} /></div>}
