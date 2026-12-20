@@ -15,7 +15,7 @@
  * Uso: pnpm audio:generate
  */
 import { createHash } from "node:crypto";
-import { and, eq, isNotNull, notExists } from "drizzle-orm";
+import { and, eq, isNotNull, like, notExists } from "drizzle-orm";
 import { put } from "@vercel/blob";
 import { db, schema } from "@/lib/db";
 import { config } from "@/lib/config";
@@ -99,6 +99,10 @@ async function main() {
     approved: true,
   });
 
+  // Plano gratuito: não refaz boas-vindas que já existem em voz provisória (economiza a cota).
+  const sub = await fetch(`${API}/v1/user/subscription`, { headers: { "xi-api-key": key } }).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { tier?: string } | null;
+  const freeTier = !sub || sub.tier === "free";
+
   // 1) Boas-vindas de cada andar, na voz do andar.
   let intros = 0;
   for (const [slug, text] of Object.entries(FLOOR_INTRO)) {
@@ -107,6 +111,10 @@ async function main() {
     // Já existe na voz escolhida: nada a fazer. Existe só a provisória: tenta de novo (o plano pode ter mudado).
     const [have] = await db.select({ id: schema.assets.id }).from(schema.assets).where(eq(schema.assets.sourceLocator, introLocator(slug, v.id)));
     if (have) continue;
+    if (freeTier) {
+      const [any] = await db.select({ id: schema.assets.id }).from(schema.assets).where(like(schema.assets.sourceLocator, `floor-intro:${slug}:%`));
+      if (any) continue;
+    }
     const r = await speak(v, text);
     if ("status" in r) {
       failed(`boas-vindas ${slug} (voz ${v.name})`, r);
