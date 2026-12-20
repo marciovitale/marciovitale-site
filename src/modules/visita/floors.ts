@@ -1,4 +1,8 @@
 import "server-only";
+import { and, desc, eq } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
+import { db, schema } from "@/lib/db";
+import { floorVoice, introLocator } from "./voices";
 import { listFeaturedArtworks, listShowcaseArtworks, type PublicArtwork } from "@/modules/art/queries";
 import { listPublished } from "@/modules/content/queries";
 import { listAlbums } from "@/modules/music/albums";
@@ -82,6 +86,21 @@ function previewPlaceholders(): WallItem[] {
   return sizes.map(([w, h], i) => ({ kind: "art", side: alt(i), d: 650 + i * 400, w, h, title: `Espaço para destaque ${i + 1}`, caption: "prévia · marque obras como destaque no CMS", href: null, img: null }));
 }
 
+/** Áudio de boas-vindas do andar (gerado pela ElevenLabs no build), na voz do andar. */
+async function floorIntro(slug: string): Promise<{ url: string; voice: string } | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("art");
+  const v = floorVoice(slug);
+  const [a] = await db
+    .select({ url: schema.assets.url })
+    .from(schema.assets)
+    .where(and(eq(schema.assets.sourceLocator, introLocator(slug, v.id)), eq(schema.assets.approved, true), eq(schema.assets.visibility, "public")))
+    .orderBy(desc(schema.assets.createdAt))
+    .limit(1);
+  return a?.url ? { url: a.url, voice: v.name } : null;
+}
+
 export async function buildFloor(slug: string): Promise<Floor | null> {
   const f = FLOORS.find((x) => x.slug === slug);
   if (!f) return null;
@@ -150,5 +169,6 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
       break;
     }
   }
-  return { slug: f.slug, name: f.name, title: f.title, sub: f.sub, wall: f.wall, items };
+  const intro = await floorIntro(slug).catch(() => null);
+  return { slug: f.slug, name: f.name, title: f.title, sub: f.sub, wall: f.wall, items, intro };
 }

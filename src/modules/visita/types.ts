@@ -43,6 +43,8 @@ export type Floor = {
   sub: string;
   wall: string;
   items: WallItem[];
+  /** Boas-vindas faladas do andar (ElevenLabs), quando já geradas. */
+  intro?: { url: string; voice: string } | null;
 };
 
 export type FloorRef = { slug: string; name: string; title: string };

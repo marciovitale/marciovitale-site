@@ -290,6 +290,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
           <small>{floor.title}</small>
         </div>
         <button type="button" className="gs-btn" onClick={() => (close(), setPanel("list"))}>Visita guiada (lista)</button>
+        {floor.intro && <IntroButton intro={floor.intro} />}
         <button type="button" className="gs-btn" onClick={toElevator}>Elevador</button>
         <a className="gs-btn" href="#depois-da-visita">Sair da visita</a>
       </div>
@@ -419,6 +420,32 @@ function ArtPanel({ it, holoTrue, setHoloTrue }: { it: Extract<WallItem, { kind:
       </div>
       <div className="gs-acts">{it.href && <Link href={it.href}>Ficha completa da obra</Link>}</div>
     </>
+  );
+}
+
+/** Boas-vindas faladas do andar: toca só quando o visitante pede (sem autoplay). */
+function IntroButton({ intro }: { intro: { url: string; voice: string } }) {
+  const ref = useRef<HTMLAudioElement | null>(null);
+  const [on, setOn] = useState(false);
+  const toggle = () => {
+    if (!ref.current) {
+      ref.current = new Audio(intro.url);
+      ref.current.addEventListener("ended", () => setOn(false));
+    }
+    const a = ref.current;
+    if (on) {
+      a.pause();
+      setOn(false);
+    } else {
+      a.currentTime = 0;
+      a.play().then(() => setOn(true)).catch(() => setOn(false));
+    }
+  };
+  useEffect(() => () => ref.current?.pause(), []);
+  return (
+    <button type="button" className="gs-btn" aria-pressed={on} onClick={toggle} title={`Voz de ${intro.voice} (ElevenLabs)`}>
+      {on ? "Parar boas-vindas" : "Ouvir boas-vindas"}
+    </button>
   );
 }
 

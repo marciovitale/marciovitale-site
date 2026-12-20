@@ -21,7 +21,6 @@ const schema = z.object({
   DEMO_MODE: z.string().optional(),
   ELEVENLABS_API_KEY: z.string().optional(),
   ELEVENLABS_VOICE_ID: z.string().optional(),
-  ELEVENLABS_VOICE_NAME: z.string().optional(),
   ELEVENLABS_MODEL_ID: z.string().optional(),
 });
 
