@@ -10,7 +10,11 @@ import { listVersions, publicPathFor } from "@/modules/content/service";
 import { can } from "@/lib/auth/rbac";
 import { formatDate } from "@/lib/site";
 import { ContentFields } from "../ContentForm";
-import { restoreAction, saveAction, transitionAction } from "../actions";
+import { narrateAction, restoreAction, saveAction, transitionAction } from "../actions";
+import { findNarration, narrationConfigured } from "@/modules/narration/service";
+import { contentNarrationText } from "@/modules/narration/text";
+import { pagePlacement } from "@/modules/content/queries";
+import { verticalByKey } from "@/modules/content/verticals";
 
 const NEXT: Record<string, [string, string, "primary" | "secondary" | "danger"][]> = {
   draft: [["in_review", "Enviar para revisão", "primary"], ["archived", "Arquivar", "secondary"]],
@@ -31,6 +35,21 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
   const draft = versions.find((v) => v.id === c.draftVersionId) ?? versions[0];
   const published = versions.find((v) => v.id === c.publishedVersionId);
   const canPublish = can(user.roles, "content:publish");
+  const path = publicPathFor(c);
+  const narrationText = published ? contentNarrationText(published) : null;
+  const narration = narrationText ? await findNarration(narrationText) : null;
+  const placement = pagePlacement((published?.meta ?? draft?.meta) as Record<string, unknown>);
+  const where: string[] = [];
+  if (c.type === "page") {
+    where.push(`Página própria em ${path}`);
+    if (placement.showInFooter) where.push("Rodapé, em Informações");
+    if (placement.section) where.push(`Bloco no topo de ${placement.section === "sobre" ? "Sobre" : verticalByKey(placement.section)?.title ?? placement.section}`);
+  } else {
+    const v = verticalByKey(c.vertical);
+    where.push(`${path}`);
+    if (v) where.push(`Lista de ${v.title} (${v.path})`);
+    where.push("Publicações recentes da home e busca");
+  }
   return (
     <>
       <CmsHeader title={draft?.title ?? c.slug}>
@@ -41,7 +60,7 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
       <Flash searchParams={sp} />
       <div className="grid gap-8 xl:grid-cols-[1fr_320px]">
         <ActionForm action={saveAction.bind(null, c.id)}>
-          <ContentFields v={draft ?? undefined} />
+          <ContentFields v={draft ?? undefined} type={c.type} />
           <Button>Salvar nova versão</Button>
         </ActionForm>
         <div>
@@ -63,6 +82,34 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
               {c.scheduleAt && <p className="text-sm text-muted">Agendado para {formatDate(c.scheduleAt, { dateStyle: "short", timeStyle: "short" })}</p>}
               {!canPublish && <p className="text-xs text-muted">Aprovar e publicar exigem papel PUBLISHER ou OWNER.</p>}
             </div>
+          </Section>
+          <Section title="Onde aparece no site">
+            <ul className="list-disc space-y-1 pl-5 text-sm">{where.map((w) => <li key={w}>{w}</li>)}</ul>
+            {c.status !== "published" && <p className="mt-2 text-xs text-muted">Só aparece depois de publicado.</p>}
+            {c.type === "page" && !placement.showInFooter && !placement.section && <p className="mt-2 text-xs text-muted">Para a página ser encontrada, marque “Mostrar no rodapé” ou escolha uma seção no formulário e publique a nova versão.</p>}
+            {published && <p className="mt-3"><Link href={path} target="_blank" className="text-navy underline">Abrir {path} ↗</Link></p>}
+          </Section>
+          <Section title="Narração">
+            {!published ? (
+              <p className="text-sm text-muted">A narração é gerada quando o texto é publicado.</p>
+            ) : narration ? (
+              <div className="space-y-2 text-sm">
+                <p><Badge tone="ok">pronta</Badge> {narration.credit}</p>
+                <audio controls preload="none" src={narration.url!} className="w-full" />
+              </div>
+            ) : (
+              <div className="space-y-2 text-sm">
+                <p><Badge tone="warn">sem áudio gravado</Badge> No site, o botão “Ouvir” usa a voz do navegador até a narração ficar pronta.</p>
+                {narrationConfigured() ? (
+                  <ActionForm action={narrateAction.bind(null, c.id)} className="">
+                    <Button variant="secondary" disabled={!canPublish}>Gerar narração agora</Button>
+                  </ActionForm>
+                ) : (
+                  <p className="text-xs text-muted">ElevenLabs não configurada neste ambiente.</p>
+                )}
+                {narrationText && <p className="text-xs text-muted">{narrationText.length} caracteres (consome a cota mensal da ElevenLabs).</p>}
+              </div>
+            )}
           </Section>
           <Section title="Histórico de versões">
             <ol className="space-y-2 text-sm">

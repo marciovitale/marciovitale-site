@@ -64,6 +64,17 @@ export async function getPublished(vertical: string, slug: string): Promise<Publ
   return (rows[0] as PublicContent) ?? null;
 }
 
+/** Páginas institucionais publicadas (tipo page), com onde cada uma deve aparecer (meta.showInFooter, meta.section). */
+export async function listPublishedPages(): Promise<PublicContent[]> {
+  return listPublished({ type: "page", vertical: "geral", limit: 100 });
+}
+
+export type PagePlacement = { showInFooter: boolean; section: string | null };
+export function pagePlacement(meta: Record<string, unknown> | null | undefined): PagePlacement {
+  const m = meta ?? {};
+  return { showInFooter: m.showInFooter === true, section: typeof m.section === "string" && m.section ? m.section : null };
+}
+
 export async function getSetting<T>(key: string, fallback: T): Promise<T> {
   "use cache";
   cacheLife("hours");

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 
 const KINDS = [
@@ -42,7 +43,7 @@ export function ContactForm({ defaultSubject, defaultKind }: { defaultSubject?: 
       <label className="text-sm font-medium">Assunto<input name="subject" required maxLength={200} defaultValue={defaultSubject} className="mt-1 block w-full rounded border border-line px-3 py-2 font-normal" /></label>
       <label className="text-sm font-medium">Mensagem<textarea name="message" required maxLength={5000} rows={6} className="mt-1 block w-full rounded border border-line px-3 py-2 font-normal" /></label>
       <div aria-hidden className="hidden"><input name="website" tabIndex={-1} autoComplete="off" /></div>
-      <p className="text-xs text-muted">Usamos seus dados apenas para responder a esta mensagem. Veja a <a href="/privacidade" className="underline">política de privacidade</a>.</p>
+      <p className="text-xs text-muted">Usamos seus dados apenas para responder a esta mensagem. Veja a <Link href="/privacidade" className="underline">política de privacidade</Link>.</p>
       <div><button type="submit" disabled={state === "busy"} className="rounded bg-navy px-6 py-3 text-white disabled:opacity-60">{state === "busy" ? "Enviando…" : "Enviar"}</button></div>
       <p role="status" aria-live="polite" className="text-sm text-red-700">{msg}</p>
     </form>
