@@ -1,0 +1,30 @@
+/** Tipos compartilhados entre o servidor (montagem dos pavimentos) e o cliente (caminhada 3D). */
+export type Side = "L" | "R";
+
+export type WallItem =
+  | { kind: "plaque"; side: Side; d: number; title: string; sub: string }
+  | {
+      kind: "art";
+      side: Side;
+      d: number;
+      w: number;
+      h: number;
+      title: string;
+      caption: string;
+      href: string | null;
+      img: { url: string; alt: string } | null;
+    }
+  | { kind: "link"; side: Side; d: number; title: string; sub: string; href: string; dark?: boolean }
+  | { kind: "tv"; side: Side; d: number; title: string; loop: string; full: string; poster: string; cta: { href: string; label: string } }
+  | { kind: "spotify"; side: Side; d: number; artistId: string; url: string };
+
+export type Floor = {
+  slug: string;
+  name: string;
+  title: string;
+  sub: string;
+  wall: string;
+  items: WallItem[];
+};
+
+export type FloorRef = { slug: string; name: string; title: string };

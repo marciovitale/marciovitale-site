@@ -9,7 +9,7 @@ import { listUpcomingEvents } from "@/modules/events/service";
 /** Somente conteúdo publicado e autorizado (índice de busca = fonte publicada). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
-  const statics = ["/", "/sobre", "/galeria", "/eventos", "/imprensa", "/contato", "/newsletter", ...VERTICALS.map((v) => v.path)];
+  const statics = ["/", "/sobre", "/galeria", "/visita", "/visita/destaques", "/visita/musica", "/visita/palavras", "/visita/gestao", "/visita/terraco", "/eventos", "/imprensa", "/contato", "/newsletter", ...VERTICALS.map((v) => v.path)];
   const [docs, arts, cols, evs] = await Promise.all([
     db.select({ url: schema.searchDocuments.url, updatedAt: schema.searchDocuments.updatedAt }).from(schema.searchDocuments).where(eq(schema.searchDocuments.entityType, "content")),
     listPublicArtworks(),

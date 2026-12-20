@@ -109,9 +109,11 @@ export async function statusAction(id: string, _: ActionState, fd: FormData): Pr
       const status = str(fd, "status") as "draft" | "cataloged" | "reviewed" | "published" | "archived";
       const rights = str(fd, "rightsStatus") as "pending" | "cleared" | "restricted";
       const isPublic = bool(fd, "isPublic");
-      if ((isPublic || status === "published") && !can(u.roles, "art:publish")) throw new Error("Publicar obras exige papel PUBLISHER ou OWNER.");
-      await db.update(schema.artworks).set({ status, rightsStatus: rights, isPublic, updatedAt: new Date() }).where(eq(schema.artworks.id, id));
-      await audit({ actorId: u.userId, action: "artwork.status", entityType: "artwork", entityId: id, diff: { status, rights, isPublic } });
+      const featured = bool(fd, "featured");
+      const featuredPosition = Math.max(0, Math.min(999, Number(str(fd, "featuredPosition") || 0) || 0));
+      if ((isPublic || status === "published" || featured) && !can(u.roles, "art:publish")) throw new Error("Publicar ou destacar obras exige papel PUBLISHER ou OWNER.");
+      await db.update(schema.artworks).set({ status, rightsStatus: rights, isPublic, featured, featuredPosition, updatedAt: new Date() }).where(eq(schema.artworks.id, id));
+      await audit({ actorId: u.userId, action: "artwork.status", entityType: "artwork", entityId: id, diff: { status, rights, isPublic, featured, featuredPosition } });
       await syncSearch(id);
     });
     invalidate("art");

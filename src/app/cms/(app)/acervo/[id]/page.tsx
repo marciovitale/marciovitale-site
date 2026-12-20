@@ -98,6 +98,8 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
               <Select label="Status de catalogação" name="status" defaultValue={a.status} options={[["draft", "Rascunho"], ["cataloged", "Catalogada"], ["reviewed", "Revisada"], ["published", "Publicada"], ["archived", "Arquivada"]]} />
               <Select label="Direitos" name="rightsStatus" defaultValue={a.rightsStatus} options={[["pending", "Pendentes"], ["cleared", "Liberados"], ["restricted", "Restritos"]]} />
               <Check name="isPublic" label="Visível no site" defaultChecked={a.isPublic} hint="Exige status Publicada e direitos Liberados (regra do banco)." />
+              <Check name="featured" label="Obra em destaque (1º pavimento da galeria virtual)" defaultChecked={a.featured} hint="Só aparece se a obra também estiver visível no site." />
+              <Field label="Ordem no destaque" name="featuredPosition" type="number" min={0} max={999} defaultValue={a.featuredPosition} hint="Menor número aparece primeiro na caminhada." />
               <Button>Atualizar</Button>
             </ActionForm>
           </Section>

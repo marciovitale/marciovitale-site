@@ -1,0 +1,61 @@
+/* Galeria virtual (/visita). CSS 3D sobre HTML: cada obra continua sendo um link real. */
+.gw-track { position: relative; height: 440vh; }
+.gw-stage { position: sticky; top: 0; height: 100svh; min-height: 480px; overflow: clip; background: #d9d4cb; touch-action: pan-y; user-select: none; outline: none; cursor: grab; }
+.gw-stage.gw-drag { cursor: grabbing; }
+.gw-stage:focus-visible { outline: 3px solid var(--color-accent); outline-offset: -3px; }
+.gw-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.gw-world > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; backface-visibility: hidden; }
+.gw-pl, .gw-pr { width: 202px; height: 620px; background: linear-gradient(#0000 0 86%, #0000000d 86% 96%, #d8d2c6 96%), var(--gw-wall); }
+.gw-pf { width: 1002px; height: 202px; background: repeating-linear-gradient(90deg, #00000012 0 2px, #0000 2px 125px), linear-gradient(#c9c0b2, #c4bbad); }
+.gw-pc { width: 1002px; height: 202px; background: linear-gradient(90deg, #efece6 44%, #fffdf6 44% 56%, #efece6 56%); }
+.gw-end, .gw-entr { width: 1000px; height: 620px; background: var(--gw-wall); }
+.gw-end { display: flex; align-items: center; justify-content: center; gap: 60px; }
+.gw-entr { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--color-navy); font-family: var(--font-serif); font-size: 46px; }
+.gw-entr span { font: 500 18px var(--font-sans); color: #545b65; margin-top: 8px; }
+.gw-door { width: 150px; height: 430px; align-self: flex-end; margin-bottom: 22px; border: 10px solid #8c8f96; background: linear-gradient(90deg, #b9bcc2, #e1e3e7 48%, #9fa3aa 50%, #e1e3e7 52%, #b9bcc2); }
+.gw-dir { width: 320px; padding: 22px 24px; border-radius: 4px; background: var(--color-navy); color: #fff; }
+.gw-dir b { display: block; margin-bottom: 10px; font: 600 22px var(--font-serif); }
+.gw-dir a { display: block; margin-top: 8px; padding: 9px 12px; border: 1px solid #ffffff33; border-radius: 3px; background: #ffffff14; color: #fff; font-size: 15px; text-decoration: none; }
+.gw-dir a[aria-current] { background: var(--color-accent); border-color: var(--color-accent); color: #161616; }
+.gw-spot { display: flex; flex-direction: column; align-items: center; padding: 70px 50px 0; background: radial-gradient(ellipse 60% 70% at 50% 0, #fff6dccc, #0000 70%); }
+.gw-art { display: block; border: 13px solid #111; background: #fbfaf6; padding: 18px; box-shadow: 0 18px 30px #0004; }
+.gw-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gw-art i { display: block; width: 100%; height: 100%; background: repeating-linear-gradient(45deg, #ece9e1 0 12px, #f6f4ee 12px 24px); }
+.gw-lab { width: 170px; margin-top: 22px; padding: 6px 9px; background: #fff; color: #222; font: 12px/1.35 var(--font-sans); box-shadow: 0 1px 2px #0002; }
+.gw-lab b { display: block; font-size: 13px; }
+.gw-plaque, .gw-card { display: block; width: 300px; padding: 26px 30px; font-family: var(--font-serif); text-decoration: none; }
+.gw-plaque, .gw-card.dark { background: var(--color-navy); color: #fff; }
+.gw-card { background: #fff; color: #161616; box-shadow: 0 14px 26px #0003; }
+.gw-plaque b, .gw-card b { display: block; font-size: 26px; line-height: 1.1; }
+.gw-plaque span, .gw-card span { display: block; margin-top: 8px; font: 14px var(--font-sans); opacity: .85; }
+.gw-card:hover b { text-decoration: underline; }
+.gw-tv { width: 480px; padding: 14px; border-radius: 6px; background: #0d0d10; color: #fff; box-shadow: 0 20px 34px #0005; }
+.gw-tv video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+.gw-tv .gw-cap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; }
+.gw-tv .gw-cap button, .gw-tv .gw-cap a { padding: 6px 10px; border: 0; border-radius: 3px; background: #ffffff22; color: #fff; font-size: 13px; text-decoration: none; }
+.gw-tv .gw-cap a { margin-left: auto; background: var(--color-accent); color: #161616; }
+.gw-sp { width: 380px; padding: 24px; background: #121212; color: #fff; box-shadow: 0 18px 30px #0004; font-family: var(--font-serif); }
+.gw-sp b { display: block; font-size: 26px; }
+.gw-sp p { margin: 8px 0 16px; font: 14px var(--font-sans); opacity: .85; }
+.gw-sp button { padding: 10px 16px; border: 0; border-radius: 99px; background: #1ed760; color: #000; font: 600 15px var(--font-sans); }
+.gw-hud { position: absolute; z-index: 2; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 14px; color: #fff; pointer-events: none; }
+.gw-hud > * { pointer-events: auto; }
+.gw-hud.top { top: 0; background: linear-gradient(#000a, #0000); }
+.gw-hud.bot { bottom: 0; background: linear-gradient(#0000, #000b); }
+.gw-floor { margin-right: auto; font: 600 18px var(--font-serif); }
+.gw-floor small { display: block; font: 13px var(--font-sans); opacity: .85; }
+.gw-btn { display: inline-grid; place-items: center; min-height: 44px; min-width: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #fffffff0; color: #161616; font-size: 14px; text-decoration: none; }
+.gw-btn.ic { width: 44px; padding: 0; }
+.gw-prog { position: relative; flex: 1 1 160px; max-width: 420px; height: 4px; margin-left: auto; border-radius: 4px; background: #ffffff44; }
+.gw-prog i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 4px; background: var(--color-accent); }
+.gw-hint { flex-basis: 100%; font-size: 13px; opacity: .9; }
+.gw-ov { position: absolute; z-index: 3; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: #0009; }
+.gw-ov > div { width: 100%; max-width: 520px; max-height: 84svh; overflow: auto; padding: 24px; border-radius: 6px; background: var(--color-canvas); color: var(--color-ink); }
+.gw-ov h2 { margin: 0 0 8px; color: var(--color-navy); font-size: 24px; }
+.gw-ov ol { padding-left: 20px; }
+.gw-ov li { margin: 6px 0; }
+.gw-ov li a { color: var(--color-navy); text-decoration: underline; }
+.gw-ov .gw-x { margin-top: 12px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 4px; background: var(--color-navy); color: #fff; }
+.gw-ov video, .gw-ov iframe { display: block; width: 100%; border: 0; border-radius: 4px; }
+.gw-ov video { aspect-ratio: 16 / 9; background: #000; }
+@media (max-width: 640px) { .gw-hint { display: none; } }

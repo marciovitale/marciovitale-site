@@ -20,6 +20,15 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Scripts: `db:migrate`, `seed` (tudo rascunho), `owner:create` (sem senha padrão), `import:art` (dry-run + commit privado).
 - CI: `.github/workflows/ci.yml` (lint → typecheck → testes → build → e2e).
 
+## Galeria virtual (/visita) — em preview, aguardando aprovação final
+- Aprovado pelo autor em 2026-12-20 para implementar em preview (não em produção).
+- Rotas `/visita` (térreo) e `/visita/[pavimento]`: destaques, musica, palavras, gestao, terraco. Caminhada em CSS 3D: rolar anda no trilho; arrastar, bordas da tela, setas ou bússola giram 360º; "Olhar para trás"; visita guiada em lista; movimento reduzido sem amortecimento e giro em passos de 90º.
+- 1º pavimento mostra **somente** obras públicas com `artworks.featured = true` (ordem por `featured_position`). Fora de produção, sem destaques, mostra molduras rotuladas "prévia"; em produção mostra "Em breve" + link ao acervo.
+- CMS: ficha da obra → Status → "Obra em destaque" e "Ordem no destaque" (exige PUBLISHER/OWNER). Migração `0002_artwork_featured`.
+- 4º pavimento: vídeos AI2 Prospect Hunter (marca autorizada pelo autor) em `public/media/ai2/` — loop de 15 s sem som + versão com som ao clicar. CTA aponta para `/gestao-lideranca` até haver URL oficial da AI2.
+- 2º pavimento: player oficial do Spotify (artista `4GgEMaqd6EhejgwumQU7JT`) carregado só ao clicar; CSP `frame-src https://open.spotify.com`.
+- Pendente: marcar destaques no CMS; URL do site da AI2; capas de álbuns individuais (hoje via embed do artista).
+
 ## Pendente / bloqueado
 | Item | Depende de |
 |---|---|

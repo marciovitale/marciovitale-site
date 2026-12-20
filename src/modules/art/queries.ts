@@ -120,6 +120,20 @@ export async function listPublicArtworks(filter: ArtworkFilter = {}): Promise<Pu
   return filter.availability ? all.filter((a) => a.availability === filter.availability) : all;
 }
 
+/** Obras marcadas como destaque (galeria virtual, 1º pavimento), na ordem curatorial. */
+export async function listFeaturedArtworks(limit = 16): Promise<PublicArtwork[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("art");
+  const rows = await db
+    .select()
+    .from(schema.artworks)
+    .where(and(publicWhere, eq(schema.artworks.featured, true)))
+    .orderBy(asc(schema.artworks.featuredPosition), asc(schema.artworks.inventoryCode))
+    .limit(limit);
+  return hydrate(rows);
+}
+
 export async function getPublicArtwork(slug: string): Promise<PublicArtwork | null> {
   "use cache";
   cacheLife("hours");

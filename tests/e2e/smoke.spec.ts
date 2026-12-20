@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PUBLIC = ["/", "/galeria", "/design-ilustracao", "/musica-composicao", "/autor-escritor", "/pensamentos-poesias", "/gestao-lideranca", "/nas-redes", "/eventos", "/contato", "/busca", "/sobre"];
+const PUBLIC = ["/", "/galeria", "/design-ilustracao", "/musica-composicao", "/autor-escritor", "/pensamentos-poesias", "/gestao-lideranca", "/nas-redes", "/eventos", "/contato", "/busca", "/sobre", "/visita", "/visita/destaques", "/visita/gestao"];
 
 test.describe("público", () => {
   for (const path of PUBLIC) {
@@ -46,5 +46,26 @@ test.describe("CMS", () => {
   test("CSV de assinantes exige autenticação", async ({ request }) => {
     const res = await request.get("/api/admin/subscribers.csv", { maxRedirects: 0 });
     expect([401, 403, 307]).toContain(res.status());
+  });
+
+  test("galeria virtual: visita guiada, elevador e giro", async ({ page }) => {
+    await page.goto("/visita/destaques");
+    const stage = page.getByRole("region", { name: /^1º pavimento, Obras em destaque/ });
+    await expect(stage).toBeVisible();
+    await stage.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.getByRole("button", { name: "Visita guiada (lista)" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("heading", { name: /Visita guiada/ })).toBeVisible();
+    await dialog.getByRole("button", { name: "Fechar" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Elevador: pavimentos" }).getByRole("link", { name: /4º pavimento/ })).toHaveAttribute("href", "/visita/gestao");
+  });
+
+  test("galeria virtual: TVs do 4º pavimento usam vídeo local sem som", async ({ page }) => {
+    await page.goto("/visita/gestao");
+    const v = page.locator("video[data-loop]").first();
+    await expect(v).toHaveAttribute("src", /\/media\/ai2\/.+-loop\.mp4$/);
+    expect(await v.evaluate((el: HTMLVideoElement) => el.muted)).toBe(true);
   });
 });

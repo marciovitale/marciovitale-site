@@ -1,0 +1,105 @@
+import "server-only";
+import { listFeaturedArtworks, type PublicArtwork } from "@/modules/art/queries";
+import { listPublished } from "@/modules/content/queries";
+import { listUpcomingEvents } from "@/modules/events/service";
+import type { Floor, FloorRef, Side, WallItem } from "./types";
+
+/** Perfil de artista confirmado pelo autor em 2026-12-20. */
+export const SPOTIFY_ARTIST_ID = "4GgEMaqd6EhejgwumQU7JT";
+const SPOTIFY_URL = `https://open.spotify.com/artist/${SPOTIFY_ARTIST_ID}`;
+
+/** Ordem do prédio (do térreo ao terraço). Cada pavimento é uma seção do site. */
+export const FLOORS: (FloorRef & { sub: string; wall: string })[] = [
+  { slug: "terreo", name: "Térreo", title: "Lobby", sub: "boas-vindas, sobre e diretório", wall: "#f1efe9" },
+  { slug: "destaques", name: "1º pavimento", title: "Obras em destaque", sub: "seleção curatorial do acervo", wall: "#efede7" },
+  { slug: "musica", name: "2º pavimento", title: "Música & Composição", sub: "discografia e audição", wall: "#ebe9f0" },
+  { slug: "palavras", name: "3º pavimento", title: "Palavras", sub: "livros, poesias e pensamentos", wall: "#efeae1" },
+  { slug: "gestao", name: "4º pavimento", title: "Gestão & Liderança", sub: "serviços de Marcio Vitale e AI2 Company", wall: "#e8ebec" },
+  { slug: "terraco", name: "Terraço", title: "Eventos & Nas redes", sub: "agenda e redes", wall: "#f2efe6" },
+];
+
+const alt = (i: number): Side => (i % 2 === 0 ? "L" : "R");
+const plaque = (f: (typeof FLOORS)[number]): WallItem => ({ kind: "plaque", side: "R", d: 300, title: f.title, sub: `${f.name} · ${f.sub}` });
+
+function artItem(a: PublicArtwork, i: number): WallItem {
+  const img = a.images.find((m) => m.role === "front") ?? a.images[0] ?? null;
+  const ratio = a.widthMm && a.heightMm ? a.widthMm / a.heightMm : img?.width && img?.height ? img.width / img.height : 0.8;
+  const h = ratio > 1.3 ? 240 : 300;
+  const w = Math.round(Math.max(160, Math.min(420, h * ratio)));
+  const facts = [a.medium, a.creationYear ? String(a.creationYear) : null].filter(Boolean).join(" · ");
+  const status = a.availability === "available" ? "disponível" : a.availability === "sold_out" ? "vendida" : a.availability === "reserved" ? "reservada" : "";
+  return {
+    kind: "art",
+    side: alt(i),
+    d: 650 + i * 400,
+    w,
+    h,
+    title: a.title,
+    caption: [facts, status].filter(Boolean).join(" · "),
+    href: `/galeria/obras/${a.slug}`,
+    img: img ? { url: img.url, alt: img.alt } : null,
+  };
+}
+
+/** Molduras vazias rotuladas, só fora de produção, para avaliar a caminhada antes de haver destaques. */
+function previewPlaceholders(): WallItem[] {
+  const sizes = [[230, 300], [380, 260], [260, 260], [240, 320], [400, 280], [260, 330]];
+  return sizes.map(([w, h], i) => ({ kind: "art", side: alt(i), d: 650 + i * 400, w, h, title: `Espaço para destaque ${i + 1}`, caption: "prévia · marque obras como destaque no CMS", href: null, img: null }));
+}
+
+export async function buildFloor(slug: string): Promise<Floor | null> {
+  const f = FLOORS.find((x) => x.slug === slug);
+  if (!f) return null;
+  const items: WallItem[] = [plaque(f)];
+
+  switch (slug) {
+    case "terreo":
+      items.push(
+        { kind: "link", side: "L", d: 700, title: "Marcio Vitale", sub: "Arte, música, palavras e pensamento.", href: "/sobre", dark: true },
+        { kind: "link", side: "R", d: 1100, title: "Sobre", sub: "trajetória e prática artística", href: "/sobre" },
+        { kind: "link", side: "L", d: 1500, title: "Acervo completo", sub: "todas as obras, com filtros", href: "/galeria" },
+        { kind: "link", side: "R", d: 1900, title: "Newsletter", sub: "novas obras, músicas e textos", href: "/newsletter" },
+      );
+      break;
+    case "destaques": {
+      const arts = await listFeaturedArtworks(8);
+      if (arts.length) items.push(...arts.map(artItem));
+      else if (process.env.VERCEL_ENV !== "production") items.push(...previewPlaceholders());
+      else items.push({ kind: "link", side: "L", d: 800, title: "Em breve", sub: "a seleção de destaques está sendo preparada · ver acervo", href: "/galeria", dark: true });
+      break;
+    }
+    case "musica":
+      items.push(
+        { kind: "spotify", side: "R", d: 1100, artistId: SPOTIFY_ARTIST_ID, url: SPOTIFY_URL },
+        { kind: "link", side: "L", d: 900, title: "Discografia", sub: "lançamentos, créditos e letras", href: "/musica-composicao", dark: true },
+        { kind: "link", side: "L", d: 1900, title: "Ouvir no Spotify", sub: "perfil de artista", href: SPOTIFY_URL },
+      );
+      break;
+    case "palavras": {
+      const [books, poems] = await Promise.all([listPublished({ vertical: "autor-escritor", limit: 3 }), listPublished({ vertical: "pensamentos-poesias", limit: 3 })]);
+      items.push(
+        { kind: "link", side: "L", d: 700, title: "Autor & Escritor", sub: "livros, artigos e publicações", href: "/autor-escritor", dark: true },
+        { kind: "link", side: "R", d: 1000, title: "Pensamentos & Poesias", sub: "ensaios curtos, poesias e aforismos", href: "/pensamentos-poesias", dark: true },
+      );
+      [...books, ...poems].forEach((c, i) => items.push({ kind: "link", side: alt(i), d: 1400 + i * 380, title: c.title, sub: c.summary ?? "", href: `/${c.vertical}/${c.slug}` }));
+      break;
+    }
+    case "gestao":
+      items.push(
+        { kind: "tv", side: "L", d: 900, title: "AI2 Prospect Hunter", loop: "/media/ai2/prospect-hunter-1-loop.mp4", full: "/media/ai2/prospect-hunter-1.mp4", poster: "/media/ai2/prospect-hunter-1.jpg", cta: { href: "/gestao-lideranca", label: "Conheça a AI2" } },
+        { kind: "link", side: "R", d: 1300, title: "Mentoria e liderança", sub: "temas, trajetória e frameworks", href: "/gestao-lideranca" },
+        { kind: "tv", side: "R", d: 2100, title: "AI2 Prospect Hunter", loop: "/media/ai2/prospect-hunter-2-loop.mp4", full: "/media/ai2/prospect-hunter-2.mp4", poster: "/media/ai2/prospect-hunter-2.jpg", cta: { href: "/gestao-lideranca", label: "Conheça a AI2" } },
+        { kind: "link", side: "L", d: 2500, title: "AI2 Company", sub: "inteligência que conecta, estratégia que transforma", href: "/gestao-lideranca", dark: true },
+        { kind: "link", side: "L", d: 3000, title: "Contato", sub: "palestras, mentoria e projetos", href: "/contato" },
+      );
+      break;
+    case "terraco": {
+      const events = (await listUpcomingEvents()).slice(0, 4);
+      items.push({ kind: "link", side: "L", d: 700, title: "Agenda", sub: "exposições, shows e palestras", href: "/eventos", dark: true });
+      events.forEach((e, i) => items.push({ kind: "link", side: alt(i + 1), d: 1100 + i * 400, title: e.title, sub: "ver evento e confirmar presença", href: `/eventos/${e.slug}` }));
+      items.push({ kind: "link", side: "R", d: 1100 + events.length * 400 + 300, title: "Nas redes", sub: "perfis oficiais e feed editorial", href: "/nas-redes", dark: true });
+      break;
+    }
+  }
+  return { slug: f.slug, name: f.name, title: f.title, sub: f.sub, wall: f.wall, items };
+}
