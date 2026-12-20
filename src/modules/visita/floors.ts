@@ -1,5 +1,5 @@
 import "server-only";
-import { listFeaturedArtworks, type PublicArtwork } from "@/modules/art/queries";
+import { listFeaturedArtworks, listShowcaseArtworks, type PublicArtwork } from "@/modules/art/queries";
 import { listPublished } from "@/modules/content/queries";
 import { listAlbums } from "@/modules/music/albums";
 import { listUpcomingEvents } from "@/modules/events/service";
@@ -46,7 +46,33 @@ function artItem(a: PublicArtwork, i: number, all: PublicArtwork[]): WallItem {
     href: `/galeria/obras/${a.slug}`,
     img: img ? { url: img.url, alt: img.alt } : null,
     text: a.narrativeShort,
-    audio: null,
+    audio: a.audio,
+  };
+}
+
+/** Até 6 totens no salão final do 1º pavimento. */
+const TOTEM_MAX = 6;
+
+function totemItem(a: PublicArtwork, i: number, startD: number): WallItem {
+  const img = a.images.find((m) => m.role === "front") ?? a.images[0] ?? null;
+  const ratio = a.widthMm && a.heightMm ? a.widthMm / a.heightMm : img?.width && img?.height ? img.width / img.height : 0.8;
+  // Peça em pé: altura fixa de ~1,3 m, largura proporcional (limitada ao acrílico).
+  const h = 220;
+  const w = Math.round(Math.max(130, Math.min(260, h * ratio)));
+  const facts = [a.medium, a.creationYear ? String(a.creationYear) : null].filter(Boolean).join(" · ");
+  return {
+    kind: "art",
+    side: alt(i),
+    d: startD + Math.floor(i / 2) * 420,
+    w,
+    h,
+    title: a.title,
+    caption: facts,
+    href: `/galeria/obras/${a.slug}`,
+    img: img ? { url: img.url, alt: img.alt } : null,
+    text: a.narrativeShort,
+    audio: a.audio,
+    totem: true,
   };
 }
 
@@ -75,6 +101,14 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
       if (arts.length) items.push(...arts.map(artItem));
       else if (process.env.VERCEL_ENV !== "production") items.push(...previewPlaceholders());
       else items.push({ kind: "link", side: "L", d: 800, title: "Em breve", sub: "a seleção de destaques está sendo preparada · ver acervo", href: "/galeria", dark: true });
+      // Salão dos totens: obras só de apreciação, depois do último quadro.
+      const last = items.reduce((m, x) => Math.max(m, x.d), 0);
+      const shows = await listShowcaseArtworks(TOTEM_MAX);
+      if (shows.length) items.push(...shows.map((a, i) => totemItem(a, i, last + 550)));
+      else if (process.env.VERCEL_ENV !== "production")
+        items.push(
+          ...[0, 1].map((i): WallItem => ({ kind: "art", side: alt(i), d: last + 550, w: 170, h: 220, title: `Espaço para totem ${i + 1}`, caption: "prévia · marque “Só apreciação” no CMS para ocupar este totem", href: null, img: null, totem: true })),
+        );
       break;
     }
     case "musica": {

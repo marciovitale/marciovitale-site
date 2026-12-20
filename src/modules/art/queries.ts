@@ -25,11 +25,18 @@ export type PublicArtwork = {
   techniqueTags: string[];
   colorTags: string[];
   images: PublicImage[];
+  /** Audiodescrição gravada/gerada (MP3), quando aprovada. */
+  audio: string | null;
+  /** Só apreciação (totem), nunca à venda. */
+  showcase: boolean;
   hotspots: { x: number; y: number; w: number; h: number; caption: string }[];
   collections: { slug: string; title: string; nucleus: string | null }[];
   availability: Availability;
   sku: { id: string; code: string; kind: string; priceMinor: number | null; currency: string } | null;
 };
+
+/** Papel do áudio da audiodescrição em artwork_media. */
+export const AUDIO_ROLE = "audio_description";
 
 /** Somente obras publicadas, públicas e com direitos liberados (garantido também por CHECK no banco). */
 const publicWhere = and(eq(schema.artworks.isPublic, true), eq(schema.artworks.status, "published"), eq(schema.artworks.rightsStatus, "cleared"));
@@ -91,8 +98,10 @@ async function hydrate(rows: (typeof schema.artworks.$inferSelect)[]): Promise<P
       techniqueTags: a.techniqueTags,
       colorTags: a.colorTags,
       images: media
-        .filter((m) => m.artworkId === a.id && m.url)
+        .filter((m) => m.artworkId === a.id && m.url && m.role !== AUDIO_ROLE)
         .map((m) => ({ url: m.url!, alt: m.alt ?? m.assetAlt ?? displayTitle(a), width: m.width, height: m.height, role: m.role, caption: m.caption })),
+      audio: media.find((m) => m.artworkId === a.id && m.role === AUDIO_ROLE && m.url)?.url ?? null,
+      showcase: a.showcase,
       hotspots: hotspots.filter((h) => h.artworkId === a.id).map((h) => ({ x: Number(h.x), y: Number(h.y), w: Number(h.w), h: Number(h.h), caption: h.caption })),
       collections: cols.filter((c) => c.artworkId === a.id).map((c) => ({ slug: c.slug, title: c.title, nucleus: c.nucleus })),
       availability,
@@ -128,7 +137,21 @@ export async function listFeaturedArtworks(limit = 16): Promise<PublicArtwork[]>
   const rows = await db
     .select()
     .from(schema.artworks)
-    .where(and(publicWhere, eq(schema.artworks.featured, true)))
+    .where(and(publicWhere, eq(schema.artworks.featured, true), eq(schema.artworks.showcase, false)))
+    .orderBy(asc(schema.artworks.featuredPosition), asc(schema.artworks.inventoryCode))
+    .limit(limit);
+  return hydrate(rows);
+}
+
+/** Obras só de apreciação, para os totens de acrílico da galeria virtual. */
+export async function listShowcaseArtworks(limit = 6): Promise<PublicArtwork[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("art");
+  const rows = await db
+    .select()
+    .from(schema.artworks)
+    .where(and(publicWhere, eq(schema.artworks.showcase, true)))
     .orderBy(asc(schema.artworks.featuredPosition), asc(schema.artworks.inventoryCode))
     .limit(limit);
   return hydrate(rows);

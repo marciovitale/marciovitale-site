@@ -409,6 +409,7 @@ function ArtPanel({ it, holoTrue, setHoloTrue }: { it: Extract<WallItem, { kind:
   return (
     <>
       <h2 id="gs-p-t">{it.title}</h2>
+      {it.totem && <p className="gs-badge">Obra para apreciação · não está à venda</p>}
       {it.caption && <p className="gs-cap">{it.caption}</p>}
       {it.text && <p className="gs-text">{it.text}</p>}
       <AudioDescription title={it.title} text={it.text} audio={it.audio} />

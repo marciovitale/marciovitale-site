@@ -56,6 +56,10 @@ export function place(items: WallItem[]): Placed[] {
   return items.map((it, idx) => {
     const [w, h] = SIZE(it);
     const left = it.side === "L";
+    if (it.kind === "art" && it.totem) {
+      // Totem: peça em pé, afastada da parede, voltada para o centro do salão.
+      return { it, idx, x: left ? -(HW - 0.9) : HW - 0.9, y: 0.55 + h / 2, z: zOf(it.d), w, h, rotY: left ? Math.PI / 2 : -Math.PI / 2, nx: left ? 1 : -1 };
+    }
     const y = it.kind === "plaque" || it.kind === "link" ? 1.55 : it.kind === "tv" ? 1.85 : 1.7;
     return { it, idx, x: left ? -HW + 0.06 : HW - 0.06, y, z: zOf(it.d), w, h, rotY: left ? Math.PI / 2 : -Math.PI / 2, nx: left ? 1 : -1 };
   });
@@ -71,7 +75,7 @@ export function viewNodes(placed: Placed[]): ViewNode[] {
   const nodes: ViewNode[] = [{ id: "start", x: 0, z: START_Z, yaw: 0, label: "Entrada" }];
   for (const p of placed) {
     if (p.it.kind === "plaque") continue;
-    const dist = p.it.kind === "tv" ? 2.9 : p.it.kind === "art" || p.it.kind === "album" ? 3.3 + Math.max(0, p.h - 1.6) : 2.3;
+    const dist = p.it.kind === "art" && p.it.totem ? 3.1 : p.it.kind === "tv" ? 2.9 : p.it.kind === "art" || p.it.kind === "album" ? 3.3 + Math.max(0, p.h - 1.6) : 2.3;
     nodes.push({ id: `i${p.idx}`, x: p.x + p.nx * dist, z: p.z, yaw: p.nx > 0 ? Math.PI / 2 : -Math.PI / 2, label: "title" in p.it ? p.it.title : "Spotify", item: p.idx });
   }
   nodes.sort((a, b) => b.z - a.z);
@@ -100,15 +104,15 @@ export type Ambience = {
   light: string;
   sky?: string;
   dark?: boolean;
-  /** peças de ambientação: bancos, pedestais, vitrines, totens, estantes, plantas */
-  furniture: ("bench" | "pedestal" | "vitrine" | "totem" | "shelf" | "plant" | "sofa" | "desk")[];
+  /** peças de ambientação: bancos, vitrines (merchandising), estantes, plantas e UMA escultura abstrata */
+  furniture: ("bench" | "sculpture" | "vitrine" | "shelf" | "plant" | "sofa" | "desk")[];
 };
 
 export const AMBIENCE: Record<string, Ambience> = {
-  terreo: { floor: "#d9d3c7", floorRough: 0.35, wall: "#f1efe9", ceiling: "#f7f5f0", trim: "#2d2c47", light: "#fff3e0", furniture: ["desk", "plant", "bench", "vitrine", "pedestal"] },
-  destaques: { floor: "#cfc6b8", floorRough: 0.55, wall: "#f6f5f1", ceiling: "#fbfaf7", trim: "#1d1d1d", light: "#fff6e8", furniture: ["bench", "pedestal", "totem", "bench", "pedestal", "totem"] },
-  musica: { floor: "#3a2b22", floorRough: 0.6, wall: "#3d3b47", ceiling: "#26252d", trim: "#c9a46a", light: "#ffd9a0", dark: true, furniture: ["sofa", "shelf", "pedestal", "vitrine", "sofa"] },
-  palavras: { floor: "#7a5a3d", floorRough: 0.65, wall: "#e6e0d2", ceiling: "#f4f0e6", trim: "#3d4a3a", light: "#ffefd2", furniture: ["shelf", "bench", "shelf", "plant", "shelf"] },
-  gestao: { floor: "#8e9497", floorRough: 0.4, wall: "#e8ebec", ceiling: "#f5f7f8", trim: "#2d2c47", light: "#f3f7ff", furniture: ["desk", "plant", "sofa", "vitrine"] },
-  terraco: { floor: "#b8ad98", floorRough: 0.8, wall: "#f2efe6", ceiling: "#ffffff", trim: "#5b6b4c", light: "#fff8ea", sky: "#a9c7e0", furniture: ["plant", "bench", "plant", "plant", "bench", "plant"] },
+  terreo: { floor: "#d9d3c7", floorRough: 0.35, wall: "#f1efe9", ceiling: "#f7f5f0", trim: "#2d2c47", light: "#fff3e0", furniture: ["desk", "plant", "bench", "vitrine", "sculpture"] },
+  destaques: { floor: "#cfc6b8", floorRough: 0.55, wall: "#f6f5f1", ceiling: "#fbfaf7", trim: "#1d1d1d", light: "#fff6e8", furniture: ["bench", "vitrine", "sculpture", "bench"] },
+  musica: { floor: "#3a2b22", floorRough: 0.6, wall: "#3d3b47", ceiling: "#26252d", trim: "#c9a46a", light: "#ffd9a0", dark: true, furniture: ["sofa", "shelf", "sculpture", "vitrine", "sofa"] },
+  palavras: { floor: "#7a5a3d", floorRough: 0.65, wall: "#e6e0d2", ceiling: "#f4f0e6", trim: "#3d4a3a", light: "#ffefd2", furniture: ["shelf", "bench", "sculpture", "shelf", "plant", "shelf"] },
+  gestao: { floor: "#8e9497", floorRough: 0.4, wall: "#e8ebec", ceiling: "#f5f7f8", trim: "#2d2c47", light: "#f3f7ff", furniture: ["desk", "plant", "sculpture", "sofa", "vitrine"] },
+  terraco: { floor: "#b8ad98", floorRough: 0.8, wall: "#f2efe6", ceiling: "#ffffff", trim: "#5b6b4c", light: "#fff8ea", sky: "#a9c7e0", furniture: ["plant", "bench", "sculpture", "plant", "bench", "plant"] },
 };

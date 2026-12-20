@@ -12,7 +12,7 @@ const csp = [
   "font-src 'self' data:",
   "connect-src 'self'",
   "frame-src https://open.spotify.com",
-  "media-src 'self'",
+  "media-src 'self' https://*.public.blob.vercel-storage.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

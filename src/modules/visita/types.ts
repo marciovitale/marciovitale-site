@@ -17,6 +17,8 @@ export type WallItem =
       text?: string | null;
       /** Áudio gravado da audiodescrição, quando existir. */
       audio?: string | null;
+      /** Só apreciação: exibida num totem de acrílico no meio do salão, nunca à venda. */
+      totem?: boolean;
     }
   | { kind: "link"; side: Side; d: number; title: string; sub: string; href: string; dark?: boolean }
   | { kind: "tv"; side: Side; d: number; title: string; loop: string; full: string; poster: string; cta: { href: string; label: string } }

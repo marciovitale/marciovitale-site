@@ -19,6 +19,10 @@ const schema = z.object({
   EMAIL_REPLY_TO: z.string().optional(),
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
   DEMO_MODE: z.string().optional(),
+  ELEVENLABS_API_KEY: z.string().optional(),
+  ELEVENLABS_VOICE_ID: z.string().optional(),
+  ELEVENLABS_VOICE_NAME: z.string().optional(),
+  ELEVENLABS_MODEL_ID: z.string().optional(),
 });
 
 export type AppConfig = z.infer<typeof schema> & {

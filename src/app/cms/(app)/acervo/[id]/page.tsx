@@ -100,6 +100,7 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
               <Check name="isPublic" label="Visível no site" defaultChecked={a.isPublic} hint="Exige status Publicada e direitos Liberados (regra do banco)." />
               <Check name="featured" label="Obra em destaque (1º pavimento da galeria virtual)" defaultChecked={a.featured} hint="Só aparece se a obra também estiver visível no site." />
               <Field label="Ordem no destaque" name="featuredPosition" type="number" min={0} max={999} defaultValue={a.featuredPosition} hint="Menor número aparece primeiro na caminhada." />
+              <Check name="showcase" label="Só apreciação (totem de acrílico na galeria virtual)" defaultChecked={a.showcase} hint="A obra aparece num totem premium, sem preço nem compra. Bloqueia ofertas de venda." />
               <Button>Atualizar</Button>
             </ActionForm>
           </Section>

@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable react-hooks/refs, react-hooks/immutability, react-hooks/set-state-in-effect -- a cena 3D é controlada de forma imperativa (estado mutável fora do React, como no R3F) */
+/* eslint-disable react-hooks/immutability -- a cena 3D é controlada de forma imperativa (estado mutável fora do React, como no R3F) */
 
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -328,6 +328,130 @@ function Tv({ p, selected, onSelect, video }: PieceProps & { video: HTMLVideoEle
   );
 }
 
+
+/** Totem de acrílico: obra só de apreciação, em pé no salão, com base preta, filete dourado e luz no topo. */
+function Totem({ p, amb, selected, onSelect }: PieceProps) {
+  const it = p.it;
+  const tex = useTex(it.kind === "art" ? it.img?.url : null);
+  const title = "title" in it ? it.title : "";
+  const label = useTextTex({ title, sub: "para apreciação · não está à venda", bg: "#141414", fg: "#f3e6c8", w: 0.9, h: 0.3, size: 0.85 });
+  const slabH = p.h + 0.4;
+  const top = p.y + slabH / 2;
+  const click = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    onSelect(p.idx);
+  };
+  return (
+    <group position={[p.x, 0, p.z]} rotation={[0, p.rotY, 0]}>
+      {/* luz no piso */}
+      <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[2.4, 2.4]} />
+        <meshBasicMaterial map={lightPoolTexture()} transparent blending={THREE.AdditiveBlending} depthWrite={false} opacity={amb.dark ? 0.5 : 0.3} color={amb.light} />
+      </mesh>
+      {/* base preta com filete dourado */}
+      <mesh position={[0, 0.225, 0]}>
+        <boxGeometry args={[p.w + 0.5, 0.45, 0.62]} />
+        <meshStandardMaterial color="#141414" roughness={0.35} metalness={0.2} />
+      </mesh>
+      <mesh position={[0, 0.465, 0]}>
+        <boxGeometry args={[p.w + 0.54, 0.03, 0.66]} />
+        <meshStandardMaterial color={selected ? "#f3c969" : "#c9a46a"} roughness={0.25} metalness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.26, 0.312]}>
+        <planeGeometry args={[0.9, 0.3]} />
+        <meshBasicMaterial map={label} toneMapped={false} />
+      </mesh>
+      {/* bloco de acrílico */}
+      <mesh position={[0, p.y, 0]} onClick={click} onPointerOver={hover(true)} onPointerOut={hover(false)}>
+        <boxGeometry args={[p.w + 0.3, slabH, 0.1]} />
+        <meshStandardMaterial color="#eaf4ff" roughness={0.04} metalness={0.1} transparent opacity={0.14} depthWrite={false} />
+      </mesh>
+      {[1, -1].map((f) => (
+        <mesh key={f} position={[0, p.y, 0.053 * f]} rotation={[0, f > 0 ? 0 : Math.PI, 0]} onClick={click} onPointerOver={hover(true)} onPointerOut={hover(false)}>
+          <planeGeometry args={[p.w, p.h]} />
+          {tex ? <meshStandardMaterial key="t" map={tex} roughness={0.35} /> : <meshStandardMaterial key="c" color="#e9e5dc" roughness={0.9} />}
+        </mesh>
+      ))}
+      {/* filete de luz no topo */}
+      <mesh position={[0, top + 0.02, 0]}>
+        <boxGeometry args={[p.w + 0.34, 0.04, 0.12]} />
+        <meshStandardMaterial color="#fff7e6" emissive={amb.light} emissiveIntensity={selected ? 3 : 1.8} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Pseudoaleatório determinístico: a mesma escultura sempre que o pavimento é visitado. */
+function rng(seed: string) {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  return () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+}
+
+type SculptPart = { kind: "torus" | "box" | "ico" | "rod" | "cone" | "ring"; pos: [number, number, number]; rot: [number, number, number]; s: number; color: string; metal: number };
+
+/** Uma escultura abstrata por pavimento, gerada a partir do nome do andar (formas, cores e giro lento). */
+function Sculpture({ seed, amb, reduce }: { seed: string; amb: Ambience; reduce: boolean }) {
+  const parts = useMemo(() => {
+    const r = rng(seed);
+    const palette = [amb.trim, "#c9a46a", "#d9dade", amb.dark ? "#e8d9c0" : "#2b2b2b", "#b5523b"];
+    const kinds: SculptPart["kind"][] = ["torus", "box", "ico", "rod", "cone", "ring"];
+    const n = 4 + Math.floor(r() * 3);
+    const out: SculptPart[] = [];
+    for (let i = 0; i < n; i++) {
+      const a = r() * Math.PI * 2;
+      const rad = 0.05 + r() * 0.28;
+      out.push({
+        kind: kinds[Math.floor(r() * kinds.length)],
+        pos: [Math.cos(a) * rad, 0.15 + (i / n) * 1.1 + r() * 0.15, Math.sin(a) * rad],
+        rot: [r() * Math.PI, r() * Math.PI, r() * Math.PI],
+        s: 0.14 + r() * 0.2,
+        color: palette[Math.floor(r() * palette.length)],
+        metal: r() > 0.4 ? 0.85 : 0.15,
+      });
+    }
+    return out;
+  }, [seed, amb]);
+  const g = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    if (g.current && !reduce) g.current.rotation.y += dt * 0.18;
+  });
+  return (
+    <group>
+      <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[2.2, 2.2]} />
+        <meshBasicMaterial map={lightPoolTexture()} transparent blending={THREE.AdditiveBlending} depthWrite={false} opacity={amb.dark ? 0.45 : 0.25} color={amb.light} />
+      </mesh>
+      <mesh position={[0, 0.45, 0]}>
+        <boxGeometry args={[0.75, 0.9, 0.75]} />
+        <meshStandardMaterial color={amb.dark ? "#1c1b21" : "#f4f3ef"} roughness={0.6} />
+      </mesh>
+      <group ref={g} position={[0, 0.9, 0]}>
+        {/* haste central que sustenta as formas */}
+        <mesh position={[0, 0.65, 0]}>
+          <cylinderGeometry args={[0.015, 0.015, 1.3, 8]} />
+          <meshStandardMaterial color="#1b1b1b" metalness={0.8} roughness={0.3} />
+        </mesh>
+        {parts.map((q, i) => (
+          <mesh key={i} position={q.pos} rotation={q.rot}>
+            {q.kind === "torus" && <torusGeometry args={[q.s, q.s * 0.28, 16, 48]} />}
+            {q.kind === "ring" && <torusGeometry args={[q.s * 1.3, 0.02, 8, 64]} />}
+            {q.kind === "box" && <boxGeometry args={[q.s * 1.4, q.s * 0.4, q.s * 0.9]} />}
+            {q.kind === "ico" && <icosahedronGeometry args={[q.s * 0.8, 0]} />}
+            {q.kind === "rod" && <cylinderGeometry args={[0.025, 0.025, q.s * 4, 10]} />}
+            {q.kind === "cone" && <coneGeometry args={[q.s * 0.6, q.s * 1.6, 4]} />}
+            <meshStandardMaterial color={q.color} metalness={q.metal} roughness={q.metal > 0.5 ? 0.25 : 0.7} flatShading={q.kind === "ico" || q.kind === "cone"} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
 /* ------------------------------------------------------------- ambientação */
 function Placeholder({ text, w = 0.8 }: { text: string; w?: number }) {
   const t = useTextTex({ title: text, bg: "#ffffff", fg: "#555", w, h: 0.22, align: "center", size: 0.8 });
@@ -339,13 +463,16 @@ function Placeholder({ text, w = 0.8 }: { text: string; w?: number }) {
   );
 }
 
-function Furniture({ amb, placed, end, preview }: { amb: Ambience; placed: Placed[]; end: number; preview: boolean }) {
+function Furniture({ amb, placed, end, preview, seed, reduce }: { amb: Ambience; placed: Placed[]; end: number; preview: boolean; seed: string; reduce: boolean }) {
   // Distribui as peças pelo corredor, alternando os lados, longe das paredes ocupadas.
   const spots = useMemo(() => {
     const out: { kind: Ambience["furniture"][number]; x: number; z: number }[] = [];
     const n = amb.furniture.length;
+    // O salão dos totens fica livre: os móveis param antes do primeiro totem.
+    const totemZ = placed.filter((p) => p.it.kind === "art" && p.it.totem).reduce((m, p) => Math.max(m, p.z), -Infinity);
+    const stop = Number.isFinite(totemZ) ? Math.max(totemZ + 2, end + 4) : end + 4;
     amb.furniture.forEach((kind, i) => {
-      const z = -3.6 + ((end + 4) - -3.6) * ((i + 0.5) / n);
+      const z = -3.6 + (stop - -3.6) * ((i + 0.5) / n);
       const center = kind === "bench" || kind === "sofa";
       const side = i % 2 ? 1 : -1;
       const near = placed.some((p) => Math.abs(p.z - z) < 1.4 && Math.sign(p.x) === side);
@@ -384,25 +511,7 @@ function Furniture({ amb, placed, end, preview }: { amb: Ambience; placed: Place
               </mesh>
             </>
           )}
-          {s.kind === "pedestal" && (
-            <>
-              <mesh position={[0, 0.55, 0]}>
-                <boxGeometry args={[0.6, 1.1, 0.6]} />
-                {white}
-              </mesh>
-              {preview && (
-                <group position={[0, 1.45, 0]} rotation={[0, s.x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
-                  <mesh>
-                    <icosahedronGeometry args={[0.28, 0]} />
-                    <meshStandardMaterial color="#c8c3b8" roughness={0.4} metalness={0.2} wireframe />
-                  </mesh>
-                  <group position={[0, -0.45, 0.33]}>
-                    <Placeholder text="espaço para escultura" />
-                  </group>
-                </group>
-              )}
-            </>
-          )}
+          {s.kind === "sculpture" && <Sculpture seed={seed} amb={amb} reduce={reduce} />}
           {s.kind === "vitrine" && (
             <>
               <mesh position={[0, 0.45, 0]}>
@@ -416,23 +525,6 @@ function Furniture({ amb, placed, end, preview }: { amb: Ambience; placed: Place
               {preview && (
                 <group position={[s.x < 0 ? 0.36 : -0.36, 0.7, 0]} rotation={[0, s.x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
                   <Placeholder text="display de produtos" />
-                </group>
-              )}
-            </>
-          )}
-          {s.kind === "totem" && (
-            <>
-              <mesh position={[0, 0.05, 0]}>
-                <boxGeometry args={[0.7, 0.1, 0.5]} />
-                <meshStandardMaterial color="#1b1b1b" />
-              </mesh>
-              <mesh position={[0, 1.05, 0]}>
-                <boxGeometry args={[0.04, 1.9, 0.9]} />
-                <meshStandardMaterial color="#e9f3ff" roughness={0.08} metalness={0.1} transparent opacity={0.3} depthWrite={false} />
-              </mesh>
-              {preview && (
-                <group position={[s.x < 0 ? 0.05 : -0.05, 0.4, 0]} rotation={[0, s.x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
-                  <Placeholder text="totem de acrílico" />
                 </group>
               )}
             </>
@@ -538,6 +630,11 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
   const tex = useTex(url);
   const g = useRef<THREE.Group>(null);
   const beam = useRef<THREE.MeshBasicMaterial>(null);
+  const totem = it.kind === "art" && !!it.totem;
+  // Emissor: no topo do totem, ou abaixo do quadro na parede.
+  const emY = totem ? p.y + (p.h + 0.4) / 2 + 0.06 : p.y - p.h / 2 - 0.25;
+  const emX = p.x + p.nx * (totem ? 0 : 0.06);
+  const reach = totem ? 0.9 : 1.45;
   const ar = p.w / p.h;
   const hh = Math.min(1.1, 1.5 / ar);
   const hw = hh * ar;
@@ -575,14 +672,14 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
     uniforms.uReveal.value = e;
     uniforms.uTrue.value = ctl.holoTrue ? (ctl.reduce ? 1 : Math.min(1, Math.max(0, (t - 1.5) / 0.9))) : 0;
     if (g.current) {
-      const out = 0.15 + 1.45 * e;
+      const out = 0.15 + reach * e;
       const bob = ctl.reduce ? 0 : Math.sin(s.clock.elapsedTime * 1.4) * 0.025 * e;
       g.current.position.set(p.x + p.nx * out, p.y + (EYE + 0.3 - p.y) * e + bob, p.z);
       const sc = 0.35 + 0.65 * e;
       g.current.scale.set(sc, sc, sc);
       g.current.updateMatrixWorld();
       // pirâmide: emissor -> 4 cantos
-      const ex = p.x + p.nx * 0.06, ey = p.y - p.h / 2 - 0.25, ez = p.z;
+      const ex = emX, ey = emY, ez = p.z;
       const pos = beamGeo.attributes.position as THREE.BufferAttribute;
       const cs = [[-hw / 2, -hh / 2], [hw / 2, -hh / 2], [hw / 2, hh / 2], [-hw / 2, hh / 2]].map(([cx, cy]) => corner.set(cx, cy, 0).applyMatrix4(g.current!.matrixWorld).clone());
       for (let k = 0; k < 4; k++) {
@@ -598,7 +695,7 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
   return (
     <group>
       {/* emissor na parede */}
-      <mesh position={[p.x + p.nx * 0.05, p.y - p.h / 2 - 0.25, p.z]} rotation={[0, 0, p.nx > 0 ? -Math.PI / 2 : Math.PI / 2]}>
+      <mesh position={[emX, emY, p.z]} rotation={totem ? [0, 0, 0] : [0, 0, p.nx > 0 ? -Math.PI / 2 : Math.PI / 2]}>
         <cylinderGeometry args={[0.07, 0.11, 0.08, 20]} />
         <meshStandardMaterial color="#0f1a22" emissive="#49c6ff" emissiveIntensity={1.4} />
       </mesh>
@@ -660,9 +757,11 @@ export function World({
       <directionalLight position={[2, 6, 3]} intensity={amb.dark ? 0.35 : 0.8} color={amb.light} />
       <Room amb={amb} end={end} floorLabel={floorLabel} />
       <Elevator ctl={ctl} dark={amb.dark} />
-      <Furniture amb={amb} placed={placed} end={end} preview={preview} />
+      <Furniture amb={amb} placed={placed} end={end} preview={preview} seed={floorSlug} reduce={ctl.reduce} />
       {placed.map((p) =>
-        p.it.kind === "art" || p.it.kind === "album" ? (
+        p.it.kind === "art" && p.it.totem ? (
+          <Totem key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} />
+        ) : p.it.kind === "art" || p.it.kind === "album" ? (
           <Frame key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} />
         ) : p.it.kind === "tv" ? (
           <Tv key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} video={videos[p.idx] ?? null} />
