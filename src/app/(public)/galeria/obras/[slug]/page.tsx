@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs, Container, Loading } from "@/components/ui/States";
-import { getPublicArtwork } from "@/modules/art/queries";
+import { getPublicArtwork, resolveArtworkRedirect } from "@/modules/art/queries";
 import { AVAILABILITY_LABEL, formatDimensions } from "@/modules/art/display";
 import { ArtViewer } from "@/components/art/ArtViewer";
 import { AddToCart } from "@/components/commerce/AddToCart";
@@ -13,8 +13,13 @@ import { Narration } from "@/components/narration/Narration";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  const a = await getPublicArtwork((await params).slug);
-  if (!a) return { title: "Obra não encontrada" };
+  const { slug } = await params;
+  const a = await getPublicArtwork(slug);
+  if (!a) {
+    const current = await resolveArtworkRedirect(slug);
+    if (current) permanentRedirect(`/galeria/obras/${current}`);
+    return { title: "Obra não encontrada" };
+  }
   const img = a.images[0];
   return {
     title: a.title,
@@ -25,8 +30,13 @@ export async function generateMetadata({ params }: Props) {
 }
 
 async function Artwork({ params }: Props) {
-  const a = await getPublicArtwork((await params).slug);
-  if (!a) notFound();
+  const { slug } = await params;
+  const a = await getPublicArtwork(slug);
+  if (!a) {
+    const current = await resolveArtworkRedirect(slug);
+    if (current) permanentRedirect(`/galeria/obras/${current}`);
+    notFound();
+  }
   const front = a.images.find((i) => i.role === "front") ?? a.images[0];
   const others = a.images.filter((i) => i !== front);
   const dims = formatDimensions(a.widthMm, a.heightMm);

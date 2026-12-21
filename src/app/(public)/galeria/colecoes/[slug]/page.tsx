@@ -1,7 +1,7 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs, Container, EmptyState, Loading } from "@/components/ui/States";
-import { getPublicCollection } from "@/modules/art/queries";
+import { getPublicCollection, resolveCollectionRedirect } from "@/modules/art/queries";
 import { ArtworkCard } from "@/components/art/ArtworkCard";
 import { FlipbookViewer } from "@/components/art/FlipbookViewer";
 import { renderMarkdown } from "@/lib/markdown";
@@ -11,13 +11,23 @@ import { speechFromMarkdown } from "@/modules/narration/text";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  const c = await getPublicCollection((await params).slug);
+  const { slug } = await params;
+  const c = await getPublicCollection(slug);
+  if (!c) {
+    const current = await resolveCollectionRedirect(slug);
+    if (current) permanentRedirect(`/galeria/colecoes/${current}`);
+  }
   return c ? { title: c.title, description: c.summary ?? undefined, alternates: { canonical: `/galeria/colecoes/${c.slug}` } } : { title: "Coleção não encontrada" };
 }
 
 async function Collection({ params }: Props) {
-  const c = await getPublicCollection((await params).slug);
-  if (!c) notFound();
+  const { slug } = await params;
+  const c = await getPublicCollection(slug);
+  if (!c) {
+    const current = await resolveCollectionRedirect(slug);
+    if (current) permanentRedirect(`/galeria/colecoes/${current}`);
+    notFound();
+  }
   const pages = c.artworks.flatMap((a) => {
     const img = a.images.find((i) => i.role === "front") ?? a.images[0];
     return img ? [{ url: img.url, alt: img.alt, caption: a.title }] : [];
@@ -27,7 +37,9 @@ async function Collection({ params }: Props) {
     <Container className="py-12 md:py-20">
       <Breadcrumbs items={[{ href: "/galeria", label: "Galeria" }, { label: c.title }]} />
       <header className="mb-12 max-w-3xl">
-        <p className="mb-3 text-sm uppercase tracking-[0.2em] text-muted">Coleção</p>
+        <p className="mb-3 text-sm uppercase tracking-[0.2em] text-muted">
+          Coleção · <span className="font-mono normal-case tracking-normal">{c.code}</span> · {c.artworks.length} {c.artworks.length === 1 ? "obra" : "obras"}
+        </p>
         <h1 className="text-4xl text-navy md:text-6xl">{c.title}</h1>
         {c.summary && <p className="mt-5 text-xl text-ink/80">{c.summary}</p>}
       </header>

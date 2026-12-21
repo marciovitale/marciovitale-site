@@ -277,6 +277,8 @@ export const contentVersions = pgTable(
 /* ---------------------------------------------------------------- acervo */
 export const collections = pgTable("collections", {
   id: id(),
+  /** Identificador estável da coleção (ex.: MV-GC), base para oferta "coleção completa", catálogos e livros. */
+  code: text("code").notNull().unique(),
   slug: text("slug").notNull().unique(),
   title: text("title").notNull(),
   summary: text("summary"),
@@ -404,6 +406,8 @@ export const skus = pgTable("skus", {
   code: text("code").notNull().unique(),
   kind: skuKindEnum("kind").notNull(),
   artworkId: uuid("artwork_id").references(() => artworks.id),
+  /** Oferta da coleção inteira (kind original) ou do catálogo/livro da coleção (kind book). */
+  collectionId: uuid("collection_id").references(() => collections.id),
   title: text("title").notNull(),
   description: text("description"),
   fulfillment: text("fulfillment").notNull().default("physical"),
@@ -807,4 +811,17 @@ export const searchDocuments = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.entityType, t.entityId] })],
+);
+
+/* --------------------------------------------------- endereços antigos */
+/** Slugs antigos continuam funcionando (redirect 308) quando o slug muda no CMS. */
+export const slugRedirects = pgTable(
+  "slug_redirects",
+  {
+    entityType: text("entity_type").notNull(),
+    oldSlug: text("old_slug").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.entityType, t.oldSlug] }), index("slug_redirect_entity_idx").on(t.entityType, t.entityId)],
 );
