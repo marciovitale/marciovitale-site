@@ -165,6 +165,20 @@ export async function getPublicArtwork(slug: string): Promise<PublicArtwork | nu
   return (await hydrate(rows))[0] ?? null;
 }
 
+/** Slug atual de uma obra pública cujo endereço antigo foi trocado no CMS, ou null. */
+export async function resolveArtworkRedirect(oldSlug: string): Promise<string | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("art", `art:${oldSlug}`);
+  const [row] = await db
+    .select({ slug: schema.artworks.slug })
+    .from(schema.slugRedirects)
+    .innerJoin(schema.artworks, eq(schema.artworks.id, schema.slugRedirects.entityId))
+    .where(and(eq(schema.slugRedirects.entityType, "artwork"), eq(schema.slugRedirects.oldSlug, oldSlug), publicWhere))
+    .limit(1);
+  return row && row.slug !== oldSlug ? row.slug : null;
+}
+
 export type PublicCollection = {
   id: string;
   slug: string;

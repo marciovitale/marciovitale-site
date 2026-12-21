@@ -82,6 +82,7 @@ export async function updateArtworkAction(id: string, _: ActionState, fd: FormDa
         .update(schema.artworks)
         .set({ ...f, slug, curatorialTitleApprovedAt: f.curatorialTitle ? (approveTitle ? (before.curatorialTitleApprovedAt ?? new Date()) : null) : null, updatedAt: new Date() })
         .where(eq(schema.artworks.id, id));
+      if (before.slug !== slug) await rememberOldSlug(id, before.slug, slug);
       await audit({ actorId: u.userId, action: "artwork.update", entityType: "artwork", entityId: id, diff: f });
       if (before.isPublic) await syncSearch(id);
     });
@@ -92,11 +93,22 @@ export async function updateArtworkAction(id: string, _: ActionState, fd: FormDa
   }
 }
 
+/** O endereço antigo passa a redirecionar para o novo; o novo slug deixa de ser um apelido. */
+async function rememberOldSlug(id: string, oldSlug: string, newSlug: string) {
+  await db.transaction(async (tx) => {
+    await tx
+      .insert(schema.slugRedirects)
+      .values({ entityType: "artwork", oldSlug, entityId: id })
+      .onConflictDoUpdate({ target: [schema.slugRedirects.entityType, schema.slugRedirects.oldSlug], set: { entityId: id, createdAt: new Date() } });
+    await tx.delete(schema.slugRedirects).where(and(eq(schema.slugRedirects.entityType, "artwork"), eq(schema.slugRedirects.oldSlug, newSlug)));
+  });
+}
+
 async function syncSearch(id: string) {
   const [a] = await db.select().from(schema.artworks).where(eq(schema.artworks.id, id));
   await db.transaction(async (tx) => {
     if (a.isPublic) {
-      await upsertSearchDocument(tx, { entityType: "artwork", entityId: a.id, url: `/galeria/obras/${a.slug}`, title: displayTitle(a), summary: a.narrativeShort, vertical: "design-ilustracao", body: [a.medium, a.narrativeLong].filter(Boolean).join(" ") });
+      await upsertSearchDocument(tx, { entityType: "artwork", entityId: a.id, url: `/galeria/obras/${a.slug}`, title: displayTitle(a), summary: a.narrativeShort, vertical: "design-ilustracao", body: [a.inventoryCode, a.medium, a.narrativeLong].filter(Boolean).join(" ") });
     } else {
       await removeSearchDocument(tx, "artwork", a.id);
     }

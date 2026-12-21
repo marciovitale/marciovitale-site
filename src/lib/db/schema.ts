@@ -808,3 +808,16 @@ export const searchDocuments = pgTable(
   },
   (t) => [primaryKey({ columns: [t.entityType, t.entityId] })],
 );
+
+/* --------------------------------------------------- endereços antigos */
+/** Slugs antigos continuam funcionando (redirect 308) quando o slug muda no CMS. */
+export const slugRedirects = pgTable(
+  "slug_redirects",
+  {
+    entityType: text("entity_type").notNull(),
+    oldSlug: text("old_slug").notNull(),
+    entityId: uuid("entity_id").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.entityType, t.oldSlug] }), index("slug_redirect_entity_idx").on(t.entityType, t.entityId)],
+);
