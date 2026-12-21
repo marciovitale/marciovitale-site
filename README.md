@@ -6,6 +6,10 @@ Especificação completa em [`docs/spec/`](docs/spec/). Estado real da implement
 **Stack:** Next.js 16 (App Router, Cache Components) + TypeScript · Drizzle ORM · Postgres (Neon em produção) ·
 Vercel (hospedagem, Cron, Blob) · Stripe Checkout (somente modo teste) · Vitest + Playwright.
 
+## Venda desligada por padrão
+
+**Venda só com autorização expressa do Marcio Vitale.** Nenhuma obra, coleção, edição, livro ou catálogo pode ser posto à venda, ganhar preço público ou opção de compra sem autorização expressa dele. A estrutura comercial (SKUs, preços, checkout, oferta de coleção completa) pode existir no código e no banco, mas fica desligada por padrão: SKU com `saleApproved=false` e `inquiryOnly=true`, flag `commerce.checkout` desligada. No painel, só o papel OWNER aprova venda ou liga flags `commerce.*`. Agentes nunca ligam venda, preço público ou checkout por conta própria, nem por SQL. Ver `docs/adr/0006-venda-somente-com-autorizacao.md`.
+
 ## Rodar localmente
 
 Pré-requisitos: Node 22, pnpm 10, Postgres 16 local (ou um branch Neon de dev). Para importar PDFs: poppler-utils

@@ -261,6 +261,7 @@ export async function saleFlagsAction(skuId: string, _: ActionState, fd: FormDat
       const saleApproved = bool(fd, "saleApproved");
       const inquiryOnly = bool(fd, "inquiryOnly");
       const active = bool(fd, "active");
+      if (saleApproved && !u.roles.includes("OWNER")) throw new Error("Só o proprietário (OWNER) pode autorizar a venda.");
       if (saleApproved && !bool(fd, "confirmChecklist")) throw new Error("Confirme que preço, medidas, condição e direitos foram validados.");
       await db.update(schema.skus).set({ saleApproved, inquiryOnly, active, updatedAt: new Date() }).where(eq(schema.skus.id, skuId));
       await audit({ actorId: u.userId, action: "sku.flags", entityType: "sku", entityId: skuId, diff: { saleApproved, inquiryOnly, active } });

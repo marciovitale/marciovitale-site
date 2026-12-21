@@ -34,6 +34,7 @@ export async function flagAction(key: string, _: ActionState, fd: FormData): Pro
     await guarded("admin:users", async (u) => {
       const enabled = bool(fd, "enabled");
       if (!bool(fd, "confirm")) throw new Error("Confirme a alteração.");
+      if (enabled && key.startsWith("commerce.") && !u.roles.includes("OWNER")) throw new Error("Só o proprietário (OWNER) pode ligar recursos de venda.");
       await db.insert(schema.featureFlags).values({ key, enabled, description: str(fd, "description", 300) }).onConflictDoUpdate({ target: schema.featureFlags.key, set: { enabled, updatedAt: new Date() } });
       await audit({ actorId: u.userId, action: "flag.set", entityType: "feature_flag", entityId: key, diff: { enabled } });
     });
