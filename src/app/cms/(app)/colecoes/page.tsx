@@ -12,9 +12,10 @@ async function List() {
     .from(schema.collections)
     .orderBy(asc(schema.collections.sort));
   return (
-    <Table head={["Coleção", "Obras", "Pública"]}>
+    <Table head={["Código", "Coleção", "Obras", "Pública"]}>
       {rows.map(({ c, n }) => (
         <tr key={c.id}>
+          <td className="px-3 py-2 font-mono text-xs">{c.code}</td>
           <td className="px-3 py-2"><Link href={`/cms/colecoes/${c.id}`} className="text-navy underline">{c.title}</Link></td>
           <td className="px-3 py-2">{n}</td>
           <td className="px-3 py-2"><Badge tone={c.isPublic ? "ok" : "warn"}>{c.isPublic ? "sim" : "não"}</Badge></td>

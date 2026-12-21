@@ -31,6 +31,7 @@ const PAGES = [
 
 const COLLECTIONS = [
   {
+    code: "MV-GC",
     slug: "geometria-caotica",
     title: "Geometria Caótica",
     summary: "Entre a precisão da geometria e a liberdade do gesto.",
@@ -41,6 +42,7 @@ const COLLECTIONS = [
     sort: 1,
   },
   {
+    code: "MV-AA",
     slug: "abstrato-absurdo",
     title: "Abstrato-Absurdo",
     summary: "Gestualidade, formas orgânicas, humor e combinações improváveis.",

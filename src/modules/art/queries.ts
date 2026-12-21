@@ -179,8 +179,23 @@ export async function resolveArtworkRedirect(oldSlug: string): Promise<string | 
   return row && row.slug !== oldSlug ? row.slug : null;
 }
 
+/** Slug atual de uma coleção pública cujo endereço antigo foi trocado no CMS, ou null. */
+export async function resolveCollectionRedirect(oldSlug: string): Promise<string | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("art", `collection:${oldSlug}`);
+  const [row] = await db
+    .select({ slug: schema.collections.slug })
+    .from(schema.slugRedirects)
+    .innerJoin(schema.collections, eq(schema.collections.id, schema.slugRedirects.entityId))
+    .where(and(eq(schema.slugRedirects.entityType, "collection"), eq(schema.slugRedirects.oldSlug, oldSlug), eq(schema.collections.isPublic, true)))
+    .limit(1);
+  return row && row.slug !== oldSlug ? row.slug : null;
+}
+
 export type PublicCollection = {
   id: string;
+  code: string;
   slug: string;
   title: string;
   summary: string | null;
@@ -190,17 +205,26 @@ export type PublicCollection = {
   artworks: (PublicArtwork & { nucleus: string | null; position: number })[];
 };
 
+/** Sem capa escolhida no CMS, usa a imagem da primeira obra pública da coleção (pela ordem). */
+const firstArtworkImage = sql<string | null>`(
+  select s.url from collection_artworks ca
+  join artworks a on a.id = ca.artwork_id and a.is_public and a.status = 'published' and a.rights_status = 'cleared'
+  join artwork_media m on m.artwork_id = a.id and m.role = 'front'
+  join assets s on s.id = m.asset_id and s.visibility = 'public' and s.approved and s.rights_status = 'cleared'
+  where ca.collection_id = ${schema.collections.id}
+  order by ca.position asc limit 1)`;
+
 export async function listPublicCollections(): Promise<Omit<PublicCollection, "artworks">[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("art");
   const rows = await db
-    .select({ c: schema.collections, coverUrl: schema.assets.url, coverVis: schema.assets.visibility })
+    .select({ c: schema.collections, coverUrl: schema.assets.url, coverVis: schema.assets.visibility, fallbackCover: firstArtworkImage })
     .from(schema.collections)
     .leftJoin(schema.assets, eq(schema.assets.id, schema.collections.coverAssetId))
     .where(eq(schema.collections.isPublic, true))
     .orderBy(asc(schema.collections.sort));
-  return rows.map((r) => ({ ...r.c, coverUrl: r.coverVis === "public" ? r.coverUrl : null }));
+  return rows.map((r) => ({ ...r.c, coverUrl: (r.coverVis === "public" ? r.coverUrl : null) ?? r.fallbackCover }));
 }
 
 export async function getPublicCollection(slug: string): Promise<PublicCollection | null> {
@@ -226,7 +250,9 @@ export async function getPublicCollection(slug: string): Promise<PublicCollectio
       return { ...a, nucleus: l.nucleus, position: l.position };
     })
     .sort((a, b) => a.position - b.position);
-  return { ...row.c, coverUrl: row.coverVis === "public" ? row.coverUrl : null, artworks };
+  const first = artworks.find((a) => a.images.length > 0);
+  const fallback = first ? (first.images.find((i) => i.role === "front") ?? first.images[0]).url : null;
+  return { ...row.c, coverUrl: (row.coverVis === "public" ? row.coverUrl : null) ?? fallback, artworks };
 }
 
 export async function getCertificate(code: string) {
