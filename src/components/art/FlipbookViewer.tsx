@@ -1,23 +1,86 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  backMatrix,
+  clipPolygon,
+  constrainToSpine,
+  foldLine,
+  mirrorSpine,
+  polygonCss,
+  rectPolygon,
+  reflect,
+  turnProgress,
+  type Rect,
+  type Vec,
+} from "./flipbook-geometry";
 
 export type FlipPage = { url: string; alt: string; caption?: string | null; href?: string };
 
+type FaceContent = FlipPage | "blank" | null;
+
+/** Uma virada em andamento: qual folha se move, o que há no verso, embaixo e na página oposta. */
+type Flip = {
+  sheet: Rect;
+  backRect: Rect;
+  oppositeRect: Rect | null;
+  front: FlipPage;
+  back: FaceContent;
+  under: FaceContent;
+  opposite: FaceContent;
+  spineX: number;
+  /** "turned": a mudança de página acontece quando a folha termina de virar. "flat": quando volta a ficar plana. */
+  commitAt: "turned" | "flat";
+  delta: number;
+};
+
+type Motion =
+  | { kind: "idle" }
+  | { kind: "drag" }
+  | { kind: "spring"; target: Vec; turned: boolean; startedAt: number }
+  | { kind: "tween"; from: Vec; to: Vec; lift: number; startedAt: number; duration: number; turned: boolean };
+
+const SPRING_K = 240;
+const SPRING_C = 2 * Math.sqrt(SPRING_K) * 0.92;
+const FLING_SPEED = 380; // px/s
+const DRAG_SLOP = 6; // px
+const TWEEN_MS = 720;
+
 /**
- * Flipbook: dupla página no desktop, página única no mobile. Arraste com prévia, animação
- * interrompível, teclado, sumário, contador, e modo leitura simples (sem animação).
- * Respeita prefers-reduced-motion. Não promete física perfeita (ver ADR-0005).
+ * Flipbook: dupla página no desktop, página única no mobile. A folha dobra de verdade a partir do ponto
+ * que o leitor segura (em qualquer parte da página), com verso, sombra e soltura com mola e inércia.
+ * Teclado, botões, clique, sumário, contador e modo leitura simples (sem animação).
+ * Respeita prefers-reduced-motion. Ver ADR-0005.
  */
 export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: string }) {
   const [spread, setSpread] = useState(2);
   const [index, setIndex] = useState(0);
   const [simple, setSimple] = useState(false);
-  const [dragX, setDragX] = useState(0);
   const [toc, setToc] = useState(false);
   const [reduced, setReduced] = useState(false);
-  const start = useRef<number | null>(null);
-  const [dragging, setDragging] = useState(false);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [flip, setFlip] = useState<Flip | null>(null);
+  const [grabbing, setGrabbing] = useState(false);
+
   const rootRef = useRef<HTMLDivElement>(null);
+  const frontRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<HTMLDivElement>(null);
+  const backWrapRef = useRef<HTMLDivElement>(null);
+  const flapShadeRef = useRef<HTMLDivElement>(null);
+  const flapGradRef = useRef<HTMLDivElement>(null);
+  const castRef = useRef<HTMLDivElement>(null);
+  const castGradRef = useRef<HTMLDivElement>(null);
+
+  const flipRef = useRef<Flip | null>(null);
+  const p0 = useRef<Vec>({ x: 0, y: 0 });
+  const p = useRef<Vec>({ x: 0, y: 0 });
+  const vel = useRef<Vec>({ x: 0, y: 0 });
+  const motion = useRef<Motion>({ kind: "idle" });
+  const raf = useRef<number | null>(null);
+  const lastT = useRef(0);
+  const tickRef = useRef<(now: number) => void>(() => {});
+  const pointer = useRef<{ id: number; start: Vec; pending: boolean; samples: { t: number; x: number; y: number }[] } | null>(null);
+  const swipeX = useRef<number | null>(null);
+  const queued = useRef<{ dir: 1 | -1; grabY?: number } | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 900px)");
@@ -35,10 +98,233 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
     };
   }, []);
 
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    setSize({ w: el.clientWidth, h: el.clientHeight });
+    return () => ro.disconnect();
+  }, []);
+
+  useEffect(() => () => { if (raf.current != null) cancelAnimationFrame(raf.current); }, []);
+
   const step = simple ? 1 : spread;
   const first = Math.floor(index / step) * step;
   const visible = pages.slice(first, first + step);
-  const go = useCallback((dir: 1 | -1) => setIndex((i) => Math.max(0, Math.min(pages.length - 1, Math.floor(i / step) * step + dir * step))), [pages.length, step]);
+  const book = !simple; // modo livro (com dobra)
+  const W = step === 2 ? size.w / 2 : size.w;
+  const H = size.h;
+  const spineX = step === 2 ? W : 0;
+  const leftRect: Rect = { x: 0, y: 0, w: W, h: H };
+  const rightRect: Rect = { x: W, y: 0, w: W, h: H };
+
+  // Pré-carrega as páginas vizinhas para o verso e a página de baixo aparecerem na hora.
+  useEffect(() => {
+    for (let i = Math.max(0, first - 2); i < Math.min(pages.length, first + step + 2); i++) {
+      const img = new Image();
+      img.src = pages[i].url;
+    }
+  }, [first, step, pages]);
+
+  /** Monta a virada para a direção pedida, ou null se não há página para virar. */
+  const buildFlip = useCallback(
+    (dir: 1 | -1): Flip | null => {
+      if (W <= 0 || H <= 0) return null;
+      if (step === 2) {
+        if (dir === 1) {
+          const front = pages[first + 1];
+          if (!front || !pages[first + 2]) return null;
+          return { sheet: rightRect, backRect: leftRect, oppositeRect: leftRect, front, back: pages[first + 2], under: pages[first + 3] ?? null, opposite: pages[first] ?? null, spineX, commitAt: "turned", delta: 2 };
+        }
+        if (first === 0) return null;
+        const front = pages[first];
+        return { sheet: leftRect, backRect: rightRect, oppositeRect: pages[first + 1] ? rightRect : null, front, back: pages[first - 1] ?? null, under: pages[first - 2] ?? null, opposite: pages[first + 1] ?? null, spineX, commitAt: "turned", delta: -2 };
+      }
+      // Página única: a lombada é a borda esquerda; a folha que sai vai para fora do quadro.
+      const offRect: Rect = { x: -W, y: 0, w: W, h: H };
+      if (dir === 1) {
+        if (!pages[first + 1]) return null;
+        return { sheet: leftRect, backRect: offRect, oppositeRect: null, front: pages[first], back: "blank", under: pages[first + 1], opposite: null, spineX: 0, commitAt: "turned", delta: 1 };
+      }
+      if (first === 0) return null;
+      return { sheet: leftRect, backRect: offRect, oppositeRect: null, front: pages[first - 1], back: "blank", under: pages[first], opposite: null, spineX: 0, commitAt: "flat", delta: -1 };
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [W, H, step, first, pages, spineX],
+  );
+
+  /** Desenha a dobra para a posição atual de P (escrita direta no DOM, sem re-render). */
+  const paint = useCallback(() => {
+    const f = flipRef.current;
+    const front = frontRef.current;
+    const back = backRef.current;
+    const backWrap = backWrapRef.current;
+    const flapShade = flapShadeRef.current;
+    const cast = castRef.current;
+    if (!f || !front || !back || !backWrap || !flapShade || !cast) return;
+    const s = Math.sign(f.sheet.x + f.sheet.w / 2 - f.spineX) || 1;
+    const fold = (p0.current.x - p.current.x) * s > 0.5 ? foldLine(p0.current, p.current) : null;
+    if (!fold) {
+      front.style.clipPath = "none";
+      backWrap.style.visibility = "hidden";
+      cast.style.visibility = "hidden";
+      return;
+    }
+    const sheetPoly = rectPolygon(f.sheet);
+    const stay = clipPolygon(sheetPoly, fold, -1);
+    const folded = clipPolygon(sheetPoly, fold, 1);
+    front.style.clipPath = polygonCss(stay);
+
+    const [a, b, c, d, e, g] = backMatrix(fold, f.spineX);
+    back.style.transform = `matrix(${a}, ${b}, ${c}, ${d}, ${e}, ${g})`;
+    back.style.clipPath = polygonCss(folded.map((q) => mirrorSpine(q, f.spineX)));
+    flapShade.style.clipPath = polygonCss(folded.map((q) => reflect(q, fold)));
+    backWrap.style.visibility = "visible";
+
+    cast.style.clipPath = polygonCss(folded);
+    cast.style.visibility = "visible";
+
+    const reach = Math.max(24, Math.hypot(p0.current.x - p.current.x, p0.current.y - p.current.y) / 2);
+    const progress = turnProgress(p0.current, p.current, f.spineX);
+    const strength = 0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, progress * 1.15));
+    const place = (el: HTMLDivElement | null, axis: Vec) => {
+      if (!el) return;
+      const angle = (Math.atan2(axis.y, axis.x) * 180) / Math.PI;
+      el.style.transform = `translate(${fold.mid.x}px, ${fold.mid.y}px) rotate(${angle}deg) translate(0, -5000px)`;
+    };
+    // Verso: leve sombra na dobra, brilho logo depois (a curvatura do papel) e escurece no fim.
+    place(flapGradRef.current, { x: -fold.normal.x, y: -fold.normal.y });
+    if (flapGradRef.current)
+      flapGradRef.current.style.background = `linear-gradient(to right, rgba(0,0,0,${0.22 * strength}) 0px, rgba(255,255,255,${0.16 * strength}) ${reach * 0.18}px, rgba(255,255,255,0) ${reach * 0.55}px, rgba(0,0,0,${0.08 * strength}) ${reach}px)`;
+    // Sombra que a folha projeta na página que aparece embaixo.
+    place(castGradRef.current, fold.normal);
+    if (castGradRef.current)
+      castGradRef.current.style.background = `linear-gradient(to right, rgba(0,0,0,${0.5 * strength}) 0px, rgba(0,0,0,${0.18 * strength}) ${Math.min(36, reach * 0.3)}px, rgba(0,0,0,0) ${Math.min(140, reach)}px)`;
+  }, []);
+
+  const finish = useCallback(
+    (turned: boolean) => {
+      const f = flipRef.current;
+      if (raf.current != null) cancelAnimationFrame(raf.current);
+      raf.current = null;
+      motion.current = { kind: "idle" };
+      flipRef.current = null;
+      if (f && turned === (f.commitAt === "turned")) setIndex(Math.max(0, Math.min(pages.length - 1, first + f.delta)));
+      setFlip(null);
+    },
+    [first, pages.length],
+  );
+
+  const tick = useCallback(
+    (now: number) => {
+      const f = flipRef.current;
+      const m = motion.current;
+      if (!f || m.kind === "idle" || m.kind === "drag") {
+        raf.current = null;
+        return;
+      }
+      const dt = Math.min(1 / 30, Math.max(0.001, (now - lastT.current) / 1000));
+      lastT.current = now;
+      if (m.kind === "tween") {
+        const t = Math.min(1, (now - m.startedAt) / m.duration);
+        const k = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const raw = { x: m.from.x + (m.to.x - m.from.x) * k, y: m.from.y + (m.to.y - m.from.y) * k - Math.sin(Math.PI * k) * m.lift };
+        p.current = constrainToSpine(raw, p0.current, f.spineX, H);
+        paint();
+        if (t >= 1) return finish(m.turned);
+      } else {
+        // Mola amortecida em 2D, com subpassos para estabilidade.
+        const n = 4;
+        const h = dt / n;
+        let { x, y } = p.current;
+        let { x: vx, y: vy } = vel.current;
+        for (let i = 0; i < n; i++) {
+          vx += (SPRING_K * (m.target.x - x) - SPRING_C * vx) * h;
+          vy += (SPRING_K * (m.target.y - y) - SPRING_C * vy) * h;
+          x += vx * h;
+          y += vy * h;
+        }
+        const c = constrainToSpine({ x, y }, p0.current, f.spineX, H);
+        p.current = c;
+        vel.current = { x: vx, y: vy };
+        paint();
+        const close = Math.hypot(m.target.x - c.x, m.target.y - c.y) < 0.75 && Math.hypot(vx, vy) < 30;
+        if (close || now - m.startedAt > 1600) return finish(m.turned);
+      }
+      raf.current = requestAnimationFrame((t) => tickRef.current(t));
+    },
+    [H, paint, finish],
+  );
+  useEffect(() => {
+    tickRef.current = tick;
+  }, [tick]);
+
+  const run = useCallback(
+    (m: Motion) => {
+      motion.current = m;
+      lastT.current = performance.now();
+      if (raf.current == null) raf.current = requestAnimationFrame((t) => tickRef.current(t));
+    },
+    [],
+  );
+
+  /** Termina na hora qualquer virada em andamento (para um novo gesto ou comando não esperar). */
+  const settleNow = useCallback(() => {
+    const m = motion.current;
+    if (!flipRef.current) return;
+    if (m.kind === "spring" || m.kind === "tween") finish(m.turned);
+    else finish(false);
+  }, [finish]);
+
+  // Quando a virada é montada, aplica a geometria inicial antes da pintura do navegador.
+  useLayoutEffect(() => {
+    flipRef.current = flip;
+    if (flip) paint();
+  }, [flip, paint]);
+
+  const startTween = useCallback(
+    (f: Flip, grabY: number) => {
+      const s = Math.sign(f.sheet.x + f.sheet.w / 2 - f.spineX) || 1;
+      const outerX = s > 0 ? f.sheet.x + f.sheet.w : f.sheet.x;
+      const y = Math.max(H * 0.08, Math.min(H * 0.96, grabY));
+      p0.current = { x: outerX - s * 0.5, y };
+      const turnedPos = mirrorSpine(p0.current, f.spineX);
+      const fromTurned = f.commitAt === "flat";
+      p.current = fromTurned ? turnedPos : { ...p0.current };
+      vel.current = { x: 0, y: 0 };
+      flipRef.current = f;
+      setFlip(f);
+      run({ kind: "tween", from: p.current, to: fromTurned ? p0.current : turnedPos, lift: H * 0.08 * (y / H), startedAt: performance.now(), duration: TWEEN_MS, turned: !fromTurned });
+    },
+    [H, run],
+  );
+
+  const go = useCallback(
+    (dir: 1 | -1, grabY?: number) => {
+      if (flipRef.current) {
+        // Uma virada ainda está em curso: termina agora e vira de novo logo depois de atualizar a página.
+        queued.current = { dir, grabY };
+        settleNow();
+        return;
+      }
+      if (!book || reduced) {
+        setIndex((i) => Math.max(0, Math.min(pages.length - 1, Math.floor(i / step) * step + dir * step)));
+        return;
+      }
+      const f = buildFlip(dir);
+      if (!f) return;
+      startTween(f, grabY ?? H * 0.88);
+    },
+    [settleNow, book, reduced, pages.length, step, buildFlip, startTween, H],
+  );
+
+  useEffect(() => {
+    if (flip || !queued.current) return;
+    const q = queued.current;
+    queued.current = null;
+    go(q.dir, q.grabY);
+  }, [flip, go]);
 
   function onKey(e: React.KeyboardEvent) {
     if (e.key === "ArrowRight" || e.key === "PageDown") go(1);
@@ -49,26 +335,114 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
     e.preventDefault();
   }
 
+  const local = (e: React.PointerEvent): Vec => {
+    const r = rootRef.current!.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  };
+
   function onPointerDown(e: React.PointerEvent) {
-    start.current = e.clientX;
-    setDragging(true);
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (!book) {
+      swipeX.current = e.clientX;
+      return;
+    }
+    settleNow();
+    const pt = local(e);
+    pointer.current = { id: e.pointerId, start: pt, pending: true, samples: [{ t: e.timeStamp, ...pt }] };
+    rootRef.current?.setPointerCapture(e.pointerId);
   }
+
   function onPointerMove(e: React.PointerEvent) {
-    if (start.current == null) return;
-    setDragX(e.clientX - start.current);
+    const ptr = pointer.current;
+    if (!ptr || ptr.id !== e.pointerId) return;
+    const pt = local(e);
+    ptr.samples.push({ t: e.timeStamp, ...pt });
+    if (ptr.samples.length > 8) ptr.samples.shift();
+    const dx = pt.x - ptr.start.x;
+    const dy = pt.y - ptr.start.y;
+    if (ptr.pending) {
+      if (Math.hypot(dx, dy) < DRAG_SLOP) return;
+      ptr.pending = false;
+      const dir: 1 | -1 = step === 2 ? (ptr.start.x >= spineX ? 1 : -1) : dx < 0 ? 1 : -1;
+      const f = buildFlip(dir);
+      if (!f) {
+        pointer.current = null;
+        return;
+      }
+      if (f.commitAt === "flat") {
+        // Folha que volta (página única): segura pela borda externa, que vem de fora do quadro.
+        p0.current = { x: f.sheet.x + f.sheet.w, y: ptr.start.y };
+      } else {
+        p0.current = {
+          x: Math.max(f.sheet.x + 1, Math.min(f.sheet.x + f.sheet.w - 1, ptr.start.x)),
+          y: Math.max(1, Math.min(H - 1, ptr.start.y)),
+        };
+      }
+      flipRef.current = f;
+      motion.current = { kind: "drag" };
+      setGrabbing(true);
+      setFlip(f);
+    }
+    const f = flipRef.current;
+    if (!f) return;
+    // Papel preso na lombada gira pouco quando seguro pelo meio e livremente pelos cantos:
+    // o movimento vertical é amortecido conforme a distância do ponto segurado até o centro da altura.
+    const edge = Math.min(1, Math.abs(p0.current.y - H / 2) / (H / 2));
+    const dyEff = dy * (0.3 + 0.7 * edge * edge);
+    const raw =
+      f.commitAt === "flat"
+        ? { x: mirrorSpine(p0.current, f.spineX).x + 2 * dx, y: p0.current.y + dyEff }
+        : { x: p0.current.x + dx, y: p0.current.y + dyEff };
+    p.current = constrainToSpine(raw, p0.current, f.spineX, H);
+    if (raf.current == null) {
+      raf.current = requestAnimationFrame(() => {
+        raf.current = null;
+        paint();
+      });
+    }
   }
-  function onPointerUp() {
-    if (start.current == null) return;
-    const width = rootRef.current?.clientWidth ?? 600;
-    if (Math.abs(dragX) > width * 0.18) go(dragX < 0 ? 1 : -1); // passou do limiar → vira; senão reverte
-    start.current = null;
-    setDragging(false);
-    setDragX(0);
+
+  function onPointerUp(e: React.PointerEvent) {
+    if (!book) {
+      if (swipeX.current == null) return;
+      const dx = e.clientX - swipeX.current;
+      swipeX.current = null;
+      if (Math.abs(dx) > (rootRef.current?.clientWidth ?? 600) * 0.18) go(dx < 0 ? 1 : -1);
+      return;
+    }
+    const ptr = pointer.current;
+    if (!ptr || ptr.id !== e.pointerId) return;
+    pointer.current = null;
+    setGrabbing(false);
+    if (ptr.pending) {
+      // Clique/toque sem arrastar: vira a partir da altura do clique.
+      if (e.type === "pointercancel") return;
+      const forward = step === 2 ? ptr.start.x >= spineX : ptr.start.x >= W / 2;
+      go(forward ? 1 : -1, ptr.start.y);
+      return;
+    }
+    const f = flipRef.current;
+    if (!f) return;
+    if (raf.current != null) cancelAnimationFrame(raf.current);
+    raf.current = null;
+    // Velocidade a partir das últimas amostras (~100 ms).
+    const now = ptr.samples[ptr.samples.length - 1];
+    const old = ptr.samples.find((smp) => now.t - smp.t <= 100) ?? ptr.samples[0];
+    const span = Math.max(1, now.t - old.t) / 1000;
+    const scaleX = f.commitAt === "flat" ? 2 : 1;
+    vel.current = { x: ((now.x - old.x) / span) * scaleX, y: (now.y - old.y) / span };
+    const s = Math.sign(f.sheet.x + f.sheet.w / 2 - f.spineX) || 1;
+    const progress = turnProgress(p0.current, p.current, f.spineX);
+    const towardSpine = -vel.current.x * s;
+    const turned = towardSpine > FLING_SPEED ? true : towardSpine < -FLING_SPEED ? false : progress > 0.5;
+    if (reduced) return finish(turned);
+    run({ kind: "spring", target: turned ? mirrorSpine(p0.current, f.spineX) : { ...p0.current }, turned, startedAt: performance.now() });
   }
 
   if (pages.length === 0) return null;
-  const tilt = reduced || simple ? 0 : Math.max(-14, Math.min(14, dragX / 25));
   const label = visible.length > 1 ? `Páginas ${first + 1}–${first + visible.length} de ${pages.length}` : `Página ${first + 1} de ${pages.length}`;
+  const canPrev = first > 0;
+  const canNext = first + step < pages.length;
 
   return (
     <section aria-label={`Catálogo: ${title}`} className="dark-surface rounded-sm bg-dark-canvas p-4 text-dark-ink md:p-8">
@@ -76,13 +450,13 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
         <p aria-live="polite">{label}</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setToc((t) => !t)} aria-expanded={toc} className="rounded border border-white/30 px-3 py-1">Sumário</button>
-          <button type="button" onClick={() => setSimple((s) => !s)} aria-pressed={simple} className="rounded border border-white/30 px-3 py-1">{simple ? "Modo livro" : "Modo leitura simples"}</button>
+          <button type="button" onClick={() => { settleNow(); setSimple((s) => !s); }} aria-pressed={simple} className="rounded border border-white/30 px-3 py-1">{simple ? "Modo livro" : "Modo leitura simples"}</button>
         </div>
       </div>
       {toc && (
         <ol className="mb-4 grid max-h-56 grid-cols-2 gap-1 overflow-auto rounded bg-white/5 p-3 text-sm md:grid-cols-4">
-          {pages.map((p, i) => (
-            <li key={i}><button type="button" onClick={() => { setIndex(i); setToc(false); }} className="hover:underline">{i + 1}. {p.caption ?? p.alt}</button></li>
+          {pages.map((pg, i) => (
+            <li key={i}><button type="button" onClick={() => { settleNow(); setIndex(i); setToc(false); }} className="hover:underline">{i + 1}. {pg.caption ?? pg.alt}</button></li>
           ))}
         </ol>
       )}
@@ -91,35 +465,61 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
         tabIndex={0}
         role="group"
         aria-roledescription="livro"
-        aria-label="Use as setas do teclado ou arraste para virar as páginas"
+        aria-label="Use as setas do teclado, clique ou arraste qualquer parte da página para virar"
         onKeyDown={onKey}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="relative mx-auto flex aspect-[16/9] w-full max-w-6xl touch-pan-y select-none items-stretch justify-center gap-0 [perspective:2000px]"
+        className={`relative mx-auto w-full max-w-6xl ${step === 1 ? "aspect-[4/5] max-h-[75vh]" : "aspect-[16/9]"} touch-pan-y select-none ${step === 1 ? "overflow-hidden" : ""} ${book ? (grabbing ? "cursor-grabbing" : "cursor-grab") : ""}`}
       >
-        {visible.map((p, i) => (
-          <figure
-            key={first + i}
-            className="relative flex flex-1 items-center justify-center bg-[#fbfaf6] p-3 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] md:p-6"
-            style={{
-              transform: `rotateY(${i === visible.length - 1 && dragX < 0 ? tilt : i === 0 && dragX > 0 ? tilt : 0}deg)`,
-              transformOrigin: i === 0 && visible.length > 1 ? "right center" : "left center",
-              transition: !dragging ? "transform 250ms ease-out" : "none",
-              backgroundImage: visible.length > 1 ? (i === 0 ? "linear-gradient(to left, rgba(0,0,0,0.12), transparent 8%)" : "linear-gradient(to right, rgba(0,0,0,0.12), transparent 8%)") : undefined,
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.url} alt={p.alt} draggable={false} className="max-h-full max-w-full object-contain" />
-            {p.caption && <figcaption className="absolute bottom-2 left-0 right-0 text-center text-xs text-ink/70">{p.caption}</figcaption>}
-          </figure>
+        {size.w > 0 && !flip && visible.map((pg, i) => (
+          <PageFace key={first + i} page={pg} rect={i === 0 ? leftRect : rightRect} spine={step === 2 ? (i === 0 ? "right" : "left") : null} />
         ))}
+        {flip && (
+          <>
+            {flip.oppositeRect && <PageFace page={flip.opposite} rect={flip.oppositeRect} spine={step === 2 ? (flip.oppositeRect.x < spineX ? "right" : "left") : null} />}
+            <PageFace page={flip.under} rect={flip.sheet} spine={step === 2 ? (flip.sheet.x < spineX ? "right" : "left") : null} />
+            <div ref={castRef} className="pointer-events-none absolute inset-0 overflow-hidden" style={{ visibility: "hidden" }}>
+              <div ref={castGradRef} className="absolute left-0 top-0 h-[10000px] w-[4000px] origin-top-left" />
+            </div>
+            <div ref={frontRef} className="pointer-events-none absolute inset-0" style={{ willChange: "clip-path" }}>
+              <PageFace page={flip.front} rect={flip.sheet} spine={step === 2 ? (flip.sheet.x < spineX ? "right" : "left") : null} />
+            </div>
+            <div ref={backWrapRef} className="pointer-events-none absolute inset-0" style={{ visibility: "hidden", filter: "drop-shadow(0 3px 10px rgba(0,0,0,0.35))" }}>
+              <div ref={backRef} className="absolute inset-0 origin-top-left" style={{ willChange: "transform, clip-path" }}>
+                <PageFace page={flip.back} rect={flip.backRect} spine={step === 2 ? (flip.backRect.x < spineX ? "right" : "left") : null} />
+              </div>
+              <div ref={flapShadeRef} className="absolute inset-0 overflow-hidden">
+                <div ref={flapGradRef} className="absolute left-0 top-0 h-[10000px] w-[4000px] origin-top-left" />
+              </div>
+            </div>
+          </>
+        )}
       </div>
       <div className="mt-4 flex items-center justify-center gap-3">
-        <button type="button" onClick={() => go(-1)} disabled={first === 0} className="rounded border border-white/30 px-4 py-2 disabled:opacity-40">← Anterior</button>
-        <button type="button" onClick={() => go(1)} disabled={first + step >= pages.length} className="rounded border border-white/30 px-4 py-2 disabled:opacity-40">Próxima →</button>
+        <button type="button" onClick={() => go(-1)} disabled={!canPrev} className="rounded border border-white/30 px-4 py-2 disabled:opacity-40">← Anterior</button>
+        <button type="button" onClick={() => go(1)} disabled={!canNext} className="rounded border border-white/30 px-4 py-2 disabled:opacity-40">Próxima →</button>
       </div>
     </section>
+  );
+}
+
+function PageFace({ page, rect, spine }: { page: FaceContent; rect: Rect; spine: "left" | "right" | null }) {
+  if (!page) return null;
+  const gutter = spine === "right" ? "linear-gradient(to left, rgba(0,0,0,0.14), transparent 9%)" : spine === "left" ? "linear-gradient(to right, rgba(0,0,0,0.14), transparent 9%)" : undefined;
+  return (
+    <figure
+      className="pointer-events-none absolute m-0 flex items-center justify-center bg-[#fbfaf6] p-3 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] md:p-6"
+      style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, backgroundImage: page === "blank" ? "linear-gradient(to right, #f1efe8, #fbfaf6)" : gutter }}
+    >
+      {page !== "blank" && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={page.url} alt={page.alt} draggable={false} className="max-h-full max-w-full object-contain" />
+          {page.caption && <figcaption className="absolute bottom-2 left-0 right-0 text-center text-xs text-ink/70">{page.caption}</figcaption>}
+        </>
+      )}
+    </figure>
   );
 }
