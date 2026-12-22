@@ -81,3 +81,13 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 
 - `/cms/flipbooks`: criar, montar (arrastar, setas, posição), incluir obras, imagens da Mídia e páginas de texto, legendas, prévia com a virada real, liberar e retirar do site. Ver ADR-0007.
 - Migração `0006_flipbooks`: Geometria Caótica continua no ar com as mesmas páginas; os demais começam não liberados.
+
+## Três coleções em PDF importadas como rascunho (2026-12-22)
+
+- Fonte: PDFs enviados pelo autor, uma obra por página. `content-import/abstrato-absurdo` (169, coleção MV-AA já existente), `content-import/art-e-abstrart-2019` (127, nova MV-AE) e `content-import/monsters-by-vitale` (39, nova MV-MO). Imagens em webp, 2048 px de largura.
+- `pnpm import:catalog` cria tudo em RASCUNHO: obra não pública, direitos `pending`, imagem `approved=false`, coleção não pública, sem preço nem SKU. Rodar de novo não duplica nem sobrescreve edições do CMS.
+- Título: o texto escrito na obra entra como designação provisória (124 obras); as demais ficam "Sem título (código)". Nenhum título foi confirmado pelo autor.
+- O ano lido na assinatura fica em `artwork_facts` (`ano_na_assinatura`), sem preencher a data da obra. Técnica, suporte e dimensões seguem vazios.
+- Núcleos (Organismos e conexões, Abstração e estruturas, Palavra e imagem, Figuras e personagens, Cenas e objetos, Monstros, Bichos) e descrições são proposta de curadoria, pendentes de revisão.
+- 33 obras têm o fato `conferir_antes_de_publicar`: fotografias e versos de terceiros, retratos de pessoas reais, temas pessoais, variações e páginas sem assinatura.
+- Pendente do autor: revisar e liberar cada coleção no CMS.
