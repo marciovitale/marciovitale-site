@@ -21,6 +21,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { FlipbookPageSpec } from "../../modules/art/flipbook-pages";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -364,6 +365,29 @@ export const collectionArtworks = pgTable(
     nucleus: text("nucleus"),
   },
   (t) => [primaryKey({ columns: [t.collectionId, t.artworkId] })],
+);
+
+/**
+ * Flipbooks montados no CMS. `draftPages` é a montagem em curadoria; `published` é a cópia liberada
+ * para o site (null = não liberado). Salvar o rascunho nunca muda o que está no ar. Ver ADR-0007.
+ */
+export const flipbooks = pgTable(
+  "flipbooks",
+  {
+    id: id(),
+    collectionId: uuid("collection_id").notNull().references(() => collections.id),
+    title: text("title").notNull(),
+    sort: integer("sort").notNull().default(0),
+    draftPages: jsonb("draft_pages").$type<FlipbookPageSpec[]>().notNull().default(sql`'[]'::jsonb`),
+    published: jsonb("published").$type<{ title: string; pages: FlipbookPageSpec[] }>(),
+    publishedAt: tsz("published_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("flipbooks_collection_idx").on(t.collectionId, t.sort),
+    check("flipbook_pages_array", sql`jsonb_typeof(${t.draftPages}) = 'array'`),
+  ],
 );
 
 export const artworkMedia = pgTable(

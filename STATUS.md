@@ -76,3 +76,8 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Totens premium: obras marcadas "Só apreciação" no CMS (`artworks.showcase`, migração 0003) aparecem no salão final do 1º pavimento em totem de acrílico com base preta, filete dourado e luz no topo; mesmo holograma e painel, com selo "não está à venda". O CMS impede oferta/SKU em obra de totem e impede marcar totem em obra com oferta. Saem da parede de destaques.
 - Audiodescrição: `pnpm audio:generate` (no vercel-build) gera MP3 com a ElevenLabs a partir do texto curatorial (anunciado como leitura curatorial), vozes Carla, Rafaella e Isabela alternadas por andar e Christine para textos longos (`src/modules/visita/voices.ts`; `ELEVENLABS_VOICE_ID` força uma voz única), modelo `eleven_multilingual_v2`; sobe ao Blob e liga à obra como mídia `audio_description`. Sem a chave, não faz nada e o site usa a voz do navegador. Limite de 25 por build; nunca derruba o build. Também gera as boas-vindas faladas de cada andar (botão "Ouvir boas-vindas", sem autoplay).
 - Pendente do autor: ELEVENLABS_API_KEY no Vercel (e a voz Carla na biblioteca da conta), lista de produtos dos displays (links, obra relacionada, se é afiliado), quais obras vão para os totens, aprovação da ambientação e do estilo do holograma.
+
+## Flipbooks no CMS (2026-12-22)
+
+- `/cms/flipbooks`: criar, montar (arrastar, setas, posição), incluir obras, imagens da Mídia e páginas de texto, legendas, prévia com a virada real, liberar e retirar do site. Ver ADR-0007.
+- Migração `0006_flipbooks`: Geometria Caótica continua no ar com as mesmas páginas; os demais começam não liberados.

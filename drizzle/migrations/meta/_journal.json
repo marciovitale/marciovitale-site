@@ -43,6 +43,13 @@
       "when": 1797851503164,
       "tag": "0005_collection_code",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797968396532,
+      "tag": "0006_flipbooks",
+      "breakpoints": true
     }
   ]
 }

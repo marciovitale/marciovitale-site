@@ -28,10 +28,6 @@ async function Collection({ params }: Props) {
     if (current) permanentRedirect(`/galeria/colecoes/${current}`);
     notFound();
   }
-  const pages = c.artworks.flatMap((a) => {
-    const img = a.images.find((i) => i.role === "front") ?? a.images[0];
-    return img ? [{ url: img.url, alt: img.alt, caption: a.title }] : [];
-  });
   const nuclei = [...new Set(c.artworks.map((a) => a.nucleus).filter(Boolean))] as string[];
   return (
     <Container className="py-12 md:py-20">
@@ -46,7 +42,12 @@ async function Collection({ params }: Props) {
       {(c.bodyMd || c.curatorialNote) && <Narration text={[`${c.title}.`, c.bodyMd ? speechFromMarkdown(c.bodyMd) : null, c.curatorialNote].filter(Boolean).join("\n\n")} label="Ouvir sobre a coleção" />}
       {c.bodyMd && <div className="prose-mv mb-6 text-lg" dangerouslySetInnerHTML={{ __html: renderMarkdown(c.bodyMd) }} />}
       {c.curatorialNote && <p className="mb-12 max-w-3xl border-l-2 border-accent pl-4 text-sm text-muted">{c.curatorialNote}</p>}
-      {pages.length > 0 && <div className="mb-16"><FlipbookViewer pages={pages} title={c.title} /></div>}
+      {c.flipbooks.map((f) => (
+        <div key={f.id} className="mb-16">
+          {f.title !== c.title && <h2 className="mb-6 text-2xl text-navy">{f.title}</h2>}
+          <FlipbookViewer pages={f.pages} title={f.title} />
+        </div>
+      ))}
       {c.artworks.length === 0 ? (
         <EmptyState title="Obras em revisão">As obras desta coleção estão em catalogação.</EmptyState>
       ) : nuclei.length > 0 ? (
