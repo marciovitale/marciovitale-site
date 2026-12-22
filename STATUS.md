@@ -98,6 +98,11 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - 211 títulos propostos para obras sem texto, como designação provisória; leitura curatorial das 335; cores calculadas; texto alternativo e descrição para busca.
 - Ano vem da assinatura (331 obras; 4 sem assinatura visível ficam sem ano). Técnica "Desenho digital" é dedução a partir das imagens de iPad: falta o autor confirmar. Dimensões físicas não se aplicam.
 - Direitos continuam `pending` e nada foi publicado por este passo.
+
+## Flipbook em tela cheia (2026-12-22)
+
+- Botão "Tela cheia" no leitor (site e prévia do CMS). Usa a API nativa do navegador; onde ela não existe (iPhone), o livro cobre a janela inteira. Sai pelo botão ou por Esc e volta à mesma página do livro e ao mesmo ponto da rolagem.
+- No celular deitado, a tela cheia mostra página dupla.
 ## Galeria virtual: coleções (2026-12-22)
 
 - Mezanino (`/visita/colecoes`): salão com um portal por coleção pública (capa, nº de obras). Fora de produção, coleções em rascunho também aparecem, marcadas como rascunho.
