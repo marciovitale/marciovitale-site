@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db, schema } from "@/lib/db";
-import { importCatalog, type Catalog } from "../../scripts/import-catalog";
+import { fillRecords, importCatalog, type Catalog } from "../../scripts/import-catalog";
 import { resetDb } from "../fixtures/db";
 
 const CONTENT = join(process.cwd(), "content-import");
@@ -46,6 +46,26 @@ describe("import:catalog", () => {
     expect(collection.title).toBe("Nome novo");
   });
 
+  it("completa as fichas uma única vez, sem publicar nem desfazer edições do CMS", async () => {
+    const dir = join(CONTENT, "monsters-by-vitale");
+    await importCatalog(dir);
+    const one = (code: string) => db.select().from(schema.artworks).where(eq(schema.artworks.inventoryCode, code)).then((r) => r[0]);
+    await db.update(schema.artworks).set({ provisionalTitle: "Nome do autor", medium: "Nanquim" }).where(eq(schema.artworks.inventoryCode, "MV-MO-P06"));
+    await fillRecords(dir);
+
+    expect(await one("MV-MO-P05")).toMatchObject({ provisionalTitle: "Pinguim Laranja", creationYear: 2020, creationPrecision: "ano", medium: "Desenho digital", status: "draft", isPublic: false });
+    expect(await one("MV-MO-P03")).toMatchObject({ provisionalTitle: "Monstro" });
+    expect(await one("MV-MO-P06")).toMatchObject({ provisionalTitle: "Nome do autor", medium: "Nanquim" });
+    // Sem assinatura visível: ano e assinatura continuam vazios.
+    expect(await one("MV-MO-P39")).toMatchObject({ creationYear: null, creationDate: null, signature: null });
+    const arts = await db.select().from(schema.artworks);
+    expect(arts.every((a) => a.narrativeLong && a.seoDescription && a.colorTags.length > 0 && !a.isPublic && a.rightsStatus === "pending")).toBe(true);
+
+    await db.update(schema.artworks).set({ narrativeLong: null }).where(eq(schema.artworks.inventoryCode, "MV-MO-P05"));
+    await fillRecords(dir);
+    expect((await one("MV-MO-P05")).narrativeLong).toBeNull();
+  });
+
   it("mantém códigos e endereços da Geometria Caótica", async () => {
     await importCatalog(join(CONTENT, "geometria-caotica"));
     const arts = await db.select().from(schema.artworks);
@@ -65,5 +85,6 @@ describe("import:catalog", () => {
     const { records } = readCatalog(slug);
     expect(records.map((r) => r.id)).toEqual(Array.from({ length: total }, (_, i) => i + 1));
     expect(records.every((r) => r.description.length > 10 && r.w > 0 && r.h > 0)).toBe(true);
+    expect(records.every((r) => (r.reading ?? "").length > 40 && Boolean(r.title || r.proposedTitle) && !(r.title && r.proposedTitle))).toBe(true);
   });
 });
