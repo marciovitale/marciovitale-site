@@ -92,6 +92,12 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - 33 obras têm o fato `conferir_antes_de_publicar`: fotografias e versos de terceiros, retratos de pessoas reais, temas pessoais, variações e páginas sem assinatura.
 - Pendente do autor: revisar e liberar cada coleção no CMS.
 
+## Fichas das três coleções preenchidas (2026-12-22)
+
+- Pedido do autor: obras completas e analisadas, prontas para publicação. `pnpm import:catalog` completa uma vez cada ficha em rascunho (fato `ficha_preenchida`) e só toca campo vazio ou ainda com o valor da importação.
+- 211 títulos propostos para obras sem texto, como designação provisória; leitura curatorial das 335; cores calculadas; texto alternativo e descrição para busca.
+- Ano vem da assinatura (331 obras; 4 sem assinatura visível ficam sem ano). Técnica "Desenho digital" é dedução a partir das imagens de iPad: falta o autor confirmar. Dimensões físicas não se aplicam.
+- Direitos continuam `pending` e nada foi publicado por este passo.
 ## Galeria virtual: coleções (2026-12-22)
 
 - Mezanino (`/visita/colecoes`): salão com um portal por coleção pública (capa, nº de obras). Fora de produção, coleções em rascunho também aparecem, marcadas como rascunho.

@@ -22,6 +22,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { put } from "@vercel/blob";
 import { db, schema } from "@/lib/db";
 import { config } from "@/lib/config";
+import { displayTitle } from "@/modules/art/display";
 
 type CatalogRecord = {
   id: number;
@@ -36,9 +37,18 @@ type CatalogRecord = {
   signatureYear?: number | null;
   /** Ponto que o autor precisa conferir antes de publicar (direitos de terceiros, tema pessoal, variação). */
   review?: string;
+  /** Título proposto para obra sem texto; entra como designação provisória. */
+  proposedTitle?: string;
+  /** Leitura curatorial, publicada como texto da obra. */
+  reading?: string;
+  /** Técnica deduzida das imagens, a confirmar pelo autor. */
+  medium?: string;
+  /** Cores predominantes, calculadas da imagem. */
+  colors?: string[];
 };
+type CollectionTexts = { bodyMd: string; curatorialNote: string };
 type NewCollection = { title: string; summary: string; bodyMd: string; curatorialNote: string; sort: number };
-export type Catalog = { source: string; collection: string; note: string; codePrefix?: string; newCollection?: NewCollection; records: CatalogRecord[] };
+export type Catalog = { source: string; collection: string; note: string; codePrefix?: string; newCollection?: NewCollection; collectionText?: CollectionTexts & { replaces: CollectionTexts }; records: CatalogRecord[] };
 
 const ROOT = resolve(process.cwd(), "content-import");
 const COMPLEMENTARY = "Acervo complementar";
@@ -202,11 +212,100 @@ export async function importCatalog(dir: string) {
   console.log(`import:catalog ${catalog.collection}: ${created} obras novas em rascunho, ${skipped} já existentes.`);
 }
 
+/** Marca a ficha já preenchida: depois disso o que valer é o CMS, mesmo que o autor apague um campo. */
+const FILLED = "ficha_preenchida";
+
+const seoFor = (title: string, r: CatalogRecord, collection: string) => {
+  const text = `${title}: ${r.description} Obra de Marcio Vitale, coleção ${collection}.`;
+  return text.length <= 300 ? text : `${text.slice(0, 297).replace(/\s+\S*$/, "")}…`;
+};
+
+/**
+ * Completa as fichas importadas em rascunho: título proposto, leitura, ano da assinatura, técnica, cores e busca.
+ * Só preenche campo vazio (ou ainda com o valor da importação) e só uma vez por obra. Não publica nada.
+ */
+export async function fillRecords(dir: string) {
+  const catalog = JSON.parse(readFileSync(join(dir, "catalog.json"), "utf8")) as Catalog;
+  if (!catalog.codePrefix) return;
+  const pad = padder(catalog.records);
+  const [collection] = await db.select().from(schema.collections).where(eq(schema.collections.slug, catalog.collection));
+  if (!collection) throw new Error(`coleção ${catalog.collection} não encontrada`);
+
+  const texts = catalog.collectionText;
+  if (texts) {
+    const patch: Partial<CollectionTexts> = {};
+    if (collection.bodyMd === texts.replaces.bodyMd) patch.bodyMd = texts.bodyMd;
+    if (collection.curatorialNote === texts.replaces.curatorialNote) patch.curatorialNote = texts.curatorialNote;
+    if (Object.keys(patch).length) await db.update(schema.collections).set({ ...patch, updatedAt: new Date() }).where(eq(schema.collections.id, collection.id));
+  }
+
+  const sourceOf = (r: CatalogRecord) => `${catalog.source}#p${pad(r.id)}`;
+  const arts = await db.select().from(schema.artworks).where(inArray(schema.artworks.importSource, catalog.records.map(sourceOf)));
+  const done = new Set(
+    arts.length
+      ? (await db.select({ id: schema.artworkFacts.artworkId }).from(schema.artworkFacts).where(and(eq(schema.artworkFacts.field, FILLED), inArray(schema.artworkFacts.artworkId, arts.map((a) => a.id))))).map((f) => f.id)
+      : [],
+  );
+  const bySource = new Map(arts.map((a) => [a.importSource, a]));
+  const pending = catalog.records.flatMap((r) => {
+    const a = bySource.get(sourceOf(r));
+    return a && a.status === "draft" && !done.has(a.id) && r.reading ? [{ r, a }] : [];
+  });
+  const total = pending.length;
+
+  const fill = async ({ r, a }: (typeof pending)[number]) => {
+    const placeholder = namingFor(catalog, r, pad(r.id)).provisionalTitle;
+    const provisionalTitle = r.proposedTitle && a.provisionalTitle === placeholder ? r.proposedTitle : a.provisionalTitle;
+    const title = displayTitle({ ...a, provisionalTitle });
+    const year = r.signatureYear ?? null;
+    const dated = a.creationDate !== null || a.creationYear !== null;
+    const source = sourceOf(r);
+    await db.transaction(async (tx) => {
+      await tx
+        .update(schema.artworks)
+        .set({
+          provisionalTitle,
+          ...(year && !dated ? { creationDate: String(year), creationPrecision: "ano", creationYear: year } : {}),
+          medium: a.medium ?? r.medium ?? null,
+          support: a.support ?? "Arquivo digital",
+          signature: a.signature ?? (year ? `"byVitale${year} @marciovitale", na frente` : null),
+          narrativeLong: a.narrativeLong ?? r.reading,
+          techniqueTags: a.techniqueTags.length ? a.techniqueTags : ["digital-ipad"],
+          colorTags: a.colorTags.length ? a.colorTags : (r.colors ?? []),
+          seoDescription: a.seoDescription ?? seoFor(title, r, collection.title),
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.artworks.id, a.id));
+      // Texto alternativo descreve a imagem; o título vem antes para situar quem usa leitor de tela.
+      await tx.update(schema.assets).set({ alt: `${title}. ${r.description}` }).where(eq(schema.assets.sourceLocator, source));
+      const facts: FactInput[] = [
+        { field: "tecnica_data_dimensoes", value: `${r.medium}, deduzido das imagens (páginas de iPad); ano lido na assinatura. Imagem recebida: ${r.w} × ${r.h} px. A confirmar pelo autor.`, evidenceStatus: "pending" },
+        { field: FILLED, value: "2026-12-22: título proposto, leitura, técnica, cores e busca", evidenceStatus: "pending" },
+      ];
+      for (const f of facts) {
+        await tx
+          .insert(schema.artworkFacts)
+          .values({ ...f, artworkId: a.id, source })
+          .onConflictDoUpdate({ target: [schema.artworkFacts.artworkId, schema.artworkFacts.field], set: { value: f.value, evidenceStatus: f.evidenceStatus } });
+      }
+    });
+  };
+  await Promise.all(
+    Array.from({ length: CONCURRENCY }, async () => {
+      for (let p = pending.shift(); p; p = pending.shift()) await fill(p);
+    }),
+  );
+  console.log(`import:catalog ${catalog.collection}: ${total} fichas preenchidas.`);
+}
+
 async function main() {
   if (!existsSync(ROOT)) return;
   for (const entry of readdirSync(ROOT, { withFileTypes: true })) {
     const dir = join(ROOT, entry.name);
-    if (entry.isDirectory() && existsSync(join(dir, "catalog.json"))) await importCatalog(dir);
+    if (entry.isDirectory() && existsSync(join(dir, "catalog.json"))) {
+      await importCatalog(dir);
+      await fillRecords(dir);
+    }
   }
 }
 
