@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, schema } from "@/lib/db";
+import { listPublicFlipbooks, type PublicFlipbook } from "./flipbooks";
 import { deriveAvailability, displayTitle, type Availability } from "./display";
 
 export type PublicImage = { url: string; alt: string; width: number | null; height: number | null; role: string; caption: string | null };
@@ -203,6 +204,8 @@ export type PublicCollection = {
   curatorialNote: string | null;
   coverUrl: string | null;
   artworks: (PublicArtwork & { nucleus: string | null; position: number })[];
+  /** Só os flipbooks liberados no CMS. */
+  flipbooks: PublicFlipbook[];
 };
 
 /** Sem capa escolhida no CMS, usa a imagem da primeira obra pública da coleção (pela ordem). */
@@ -214,7 +217,7 @@ const firstArtworkImage = sql<string | null>`(
   where ca.collection_id = ${schema.collections.id}
   order by ca.position asc limit 1)`;
 
-export async function listPublicCollections(): Promise<Omit<PublicCollection, "artworks">[]> {
+export async function listPublicCollections(): Promise<Omit<PublicCollection, "artworks" | "flipbooks">[]> {
   "use cache";
   cacheLife("hours");
   cacheTag("art");
@@ -252,7 +255,7 @@ export async function getPublicCollection(slug: string): Promise<PublicCollectio
     .sort((a, b) => a.position - b.position);
   const first = artworks.find((a) => a.images.length > 0);
   const fallback = first ? (first.images.find((i) => i.role === "front") ?? first.images[0]).url : null;
-  return { ...row.c, coverUrl: (row.coverVis === "public" ? row.coverUrl : null) ?? fallback, artworks };
+  return { ...row.c, coverUrl: (row.coverVis === "public" ? row.coverUrl : null) ?? fallback, artworks, flipbooks: await listPublicFlipbooks(row.c.id) };
 }
 
 export async function getCertificate(code: string) {

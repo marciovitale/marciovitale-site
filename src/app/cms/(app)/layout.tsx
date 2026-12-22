@@ -11,6 +11,7 @@ const NAV = [
   ["/cms/conteudo", "Conteúdo", "content:write"],
   ["/cms/acervo", "Acervo", "art:write"],
   ["/cms/colecoes", "Coleções", "art:write"],
+  ["/cms/flipbooks", "Flipbooks", "art:write"],
   ["/cms/midia", "Mídia", "art:write"],
   ["/cms/loja", "Loja e pedidos", "commerce:orders"],
   ["/cms/eventos", "Eventos", "events:write"],

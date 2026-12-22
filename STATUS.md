@@ -77,6 +77,11 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Audiodescrição: `pnpm audio:generate` (no vercel-build) gera MP3 com a ElevenLabs a partir do texto curatorial (anunciado como leitura curatorial), vozes Carla, Rafaella e Isabela alternadas por andar e Christine para textos longos (`src/modules/visita/voices.ts`; `ELEVENLABS_VOICE_ID` força uma voz única), modelo `eleven_multilingual_v2`; sobe ao Blob e liga à obra como mídia `audio_description`. Sem a chave, não faz nada e o site usa a voz do navegador. Limite de 25 por build; nunca derruba o build. Também gera as boas-vindas faladas de cada andar (botão "Ouvir boas-vindas", sem autoplay).
 - Pendente do autor: ELEVENLABS_API_KEY no Vercel (e a voz Carla na biblioteca da conta), lista de produtos dos displays (links, obra relacionada, se é afiliado), quais obras vão para os totens, aprovação da ambientação e do estilo do holograma.
 
+## Flipbooks no CMS (2026-12-22)
+
+- `/cms/flipbooks`: criar, montar (arrastar, setas, posição), incluir obras, imagens da Mídia e páginas de texto, legendas, prévia com a virada real, liberar e retirar do site. Ver ADR-0007.
+- Migração `0006_flipbooks`: Geometria Caótica continua no ar com as mesmas páginas; os demais começam não liberados.
+
 ## Três coleções em PDF importadas como rascunho (2026-12-22)
 
 - Fonte: PDFs enviados pelo autor, uma obra por página. `content-import/abstrato-absurdo` (169, coleção MV-AA já existente), `content-import/art-e-abstrart-2019` (127, nova MV-AE) e `content-import/monsters-by-vitale` (39, nova MV-MO). Imagens em webp, 2048 px de largura.

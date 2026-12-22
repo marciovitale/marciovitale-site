@@ -14,7 +14,8 @@ import {
   type Vec,
 } from "./flipbook-geometry";
 
-export type FlipPage = { url: string; alt: string; caption?: string | null; href?: string };
+/** Página com imagem (`url`) ou página de texto (`text`; título e corpo vazios = página em branco). */
+export type FlipPage = { url: string | null; alt: string; caption?: string | null; text?: { title: string; body: string } };
 
 type FaceContent = FlipPage | "blank" | null;
 
@@ -110,7 +111,8 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
   useEffect(() => () => { if (raf.current != null) cancelAnimationFrame(raf.current); }, []);
 
   const step = simple ? 1 : spread;
-  const first = Math.floor(index / step) * step;
+  // No CMS a prévia pode perder páginas enquanto está aberta: nunca aponta para além do fim.
+  const first = Math.floor(Math.max(0, Math.min(index, pages.length - 1)) / step) * step;
   const visible = pages.slice(first, first + step);
   const book = !simple; // modo livro (com dobra)
   const W = step === 2 ? size.w / 2 : size.w;
@@ -122,8 +124,10 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
   // Pré-carrega as páginas vizinhas para o verso e a página de baixo aparecerem na hora.
   useEffect(() => {
     for (let i = Math.max(0, first - 2); i < Math.min(pages.length, first + step + 2); i++) {
+      const { url } = pages[i];
+      if (!url) continue;
       const img = new Image();
-      img.src = pages[i].url;
+      img.src = url;
     }
   }, [first, step, pages]);
 
@@ -515,8 +519,14 @@ function PageFace({ page, rect, spine }: { page: FaceContent; rect: Rect; spine:
     >
       {page !== "blank" && (
         <>
+          {page.text && (
+            <div className="max-h-full w-full max-w-md overflow-hidden px-2 text-center text-ink">
+              {page.text.title && <p className="font-serif text-2xl text-navy md:text-4xl">{page.text.title}</p>}
+              {page.text.body && <p className="mt-4 whitespace-pre-line text-xs leading-relaxed md:text-base">{page.text.body}</p>}
+            </div>
+          )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={page.url} alt={page.alt} draggable={false} className="max-h-full max-w-full object-contain" />
+          {page.url && <img src={page.url} alt={page.alt} draggable={false} className="max-h-full max-w-full object-contain" />}
           {page.caption && <figcaption className="absolute bottom-2 left-0 right-0 text-center text-xs text-ink/70">{page.caption}</figcaption>}
         </>
       )}
