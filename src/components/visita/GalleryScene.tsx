@@ -170,7 +170,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
     const c = ctlRef.current;
     if (!c) return;
     setPanel(null);
-    if (slug === floor.slug) return;
+    if (slug === (floor.parent ?? floor.slug) && !floor.parent) return;
     animate(c, { doors: 1 }, 1.0);
     animate(c, { z: CAR_Z, x: 0 }, 1.4);
     animate(c, { yaw: 0 }, 0.9);
@@ -311,7 +311,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
           <ul>
             {floors.map((f) => (
               <li key={f.slug}>
-                <button type="button" aria-current={f.slug === floor.slug ? "true" : undefined} onClick={() => ride(f.slug)}>
+                <button type="button" aria-current={f.slug === (floor.parent ?? floor.slug) ? "true" : undefined} onClick={() => ride(f.slug)}>
                   <b>{f.name}</b> {f.title}
                 </button>
               </li>

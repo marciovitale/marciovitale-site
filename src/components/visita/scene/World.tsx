@@ -303,6 +303,47 @@ function Card({ p, onSelect }: PieceProps) {
   );
 }
 
+/** Portal de coleção: capa emoldurada com faixa de título; tocar leva à sala da coleção. */
+function Portal({ p, amb, selected, onSelect }: PieceProps) {
+  const it = p.it;
+  const url = it.kind === "link" ? (it.img ?? null) : null;
+  const tex = useTex(url);
+  const title = it.kind === "link" ? it.title : "";
+  const sub = it.kind === "link" ? it.sub : "";
+  const band = useTextTex({ title, sub, bg: "#2d2c47", fg: "#ffffff", w: p.w, h: 0.55, align: "center", size: 1.25 });
+  const coverH = p.h - 0.62;
+  const click = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    onSelect(p.idx);
+  };
+  return (
+    <group position={[p.x, p.y, p.z]} rotation={[0, p.rotY, 0]}>
+      <mesh position={[0, p.h * 0.1, 0.012]}>
+        <planeGeometry args={[p.w + 1.4, p.h + 1.2]} />
+        <meshBasicMaterial map={lightPoolTexture()} transparent blending={THREE.AdditiveBlending} depthWrite={false} opacity={amb.dark ? 0.45 : 0.26} color={amb.light} />
+      </mesh>
+      {/* moldura em arco de portal */}
+      <mesh position={[0, 0, 0.05]} onClick={click} onPointerOver={hover(true)} onPointerOut={hover(false)}>
+        <boxGeometry args={[p.w + 0.16, p.h + 0.16, 0.08]} />
+        <meshStandardMaterial color={selected ? "#f3c969" : amb.trim} roughness={0.45} metalness={0.2} />
+      </mesh>
+      <mesh position={[0, p.h / 2 - coverH / 2, 0.095]} onClick={click} onPointerOver={hover(true)} onPointerOut={hover(false)}>
+        <planeGeometry args={[p.w, coverH]} />
+        {tex ? <meshStandardMaterial key="t" map={tex} roughness={0.85} /> : <meshStandardMaterial key="c" color="#d8d3c8" roughness={0.9} />}
+      </mesh>
+      <mesh position={[0, -p.h / 2 + 0.29, 0.096]} onClick={click} onPointerOver={hover(true)} onPointerOut={hover(false)}>
+        <planeGeometry args={[p.w, 0.55]} />
+        <meshBasicMaterial map={band} toneMapped={false} />
+      </mesh>
+      {/* tapete de entrada, convida a se aproximar */}
+      <mesh position={[0, -p.y + 0.012, 0.9]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[p.w, 1.2]} />
+        <meshStandardMaterial color={amb.trim} roughness={0.9} transparent opacity={0.55} />
+      </mesh>
+    </group>
+  );
+}
+
 function Tv({ p, selected, onSelect, video }: PieceProps & { video: HTMLVideoElement | null }) {
   const tex = useMemo(() => {
     if (!video) return null;
@@ -741,7 +782,7 @@ export function World({
   videos: Record<number, HTMLVideoElement>;
   fadeRef: React.RefObject<HTMLDivElement | null>;
 }) {
-  const amb = AMBIENCE[floorSlug] ?? AMBIENCE.destaques;
+  const amb = AMBIENCE[floorSlug] ?? (floorSlug.startsWith("colecao-") ? AMBIENCE.colecao : AMBIENCE.destaques);
   const end = corridorEnd(placed);
   const { scene } = useThree();
   useEffect(() => {
@@ -763,6 +804,8 @@ export function World({
           <Totem key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} />
         ) : p.it.kind === "art" || p.it.kind === "album" ? (
           <Frame key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} />
+        ) : p.it.kind === "link" && p.it.img !== undefined ? (
+          <Portal key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} />
         ) : p.it.kind === "tv" ? (
           <Tv key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} video={videos[p.idx] ?? null} />
         ) : (

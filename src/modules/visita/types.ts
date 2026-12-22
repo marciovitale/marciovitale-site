@@ -20,7 +20,17 @@ export type WallItem =
       /** Só apreciação: exibida num totem de acrílico no meio do salão, nunca à venda. */
       totem?: boolean;
     }
-  | { kind: "link"; side: Side; d: number; title: string; sub: string; href: string; dark?: boolean }
+  | {
+      kind: "link";
+      side: Side;
+      d: number;
+      title: string;
+      sub: string;
+      href: string;
+      dark?: boolean;
+      /** Com capa, vira um portal emoldurado (ex.: entrada de uma coleção no salão das coleções). */
+      img?: string | null;
+    }
   | { kind: "tv"; side: Side; d: number; title: string; loop: string; full: string; poster: string; cta: { href: string; label: string } }
   | { kind: "spotify"; side: Side; d: number; artistId: string; url: string }
   | {
@@ -45,6 +55,8 @@ export type Floor = {
   items: WallItem[];
   /** Boas-vindas faladas do andar (ElevenLabs), quando já geradas. */
   intro?: { url: string; voice: string } | null;
+  /** Andar do elevador a que esta sala pertence (salas de coleção ficam no Mezanino). */
+  parent?: string;
 };
 
 export type FloorRef = { slug: string; name: string; title: string };

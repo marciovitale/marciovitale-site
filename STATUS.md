@@ -91,3 +91,9 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Núcleos (Organismos e conexões, Abstração e estruturas, Palavra e imagem, Figuras e personagens, Cenas e objetos, Monstros, Bichos) e descrições são proposta de curadoria, pendentes de revisão.
 - 33 obras têm o fato `conferir_antes_de_publicar`: fotografias e versos de terceiros, retratos de pessoas reais, temas pessoais, variações e páginas sem assinatura.
 - Pendente do autor: revisar e liberar cada coleção no CMS.
+
+## Galeria virtual: coleções (2026-12-22)
+
+- Mezanino (`/visita/colecoes`): salão com um portal por coleção pública (capa, nº de obras). Fora de produção, coleções em rascunho também aparecem, marcadas como rascunho.
+- Sala da coleção (`/visita/colecoes/<slug>`, salas seguintes em `/<n>`): até 14 obras por sala, na ordem da coleção; no fim do corredor, próxima/anterior, flipbook liberado e página da coleção.
+- Atalhos para o Mezanino no térreo e na entrada do 1º pavimento (que continua só com destaques).

@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/States";
-import { buildFloor, FLOORS } from "@/modules/visita/floors";
+import { buildCollectionFloor, buildFloor, FLOORS } from "@/modules/visita/floors";
 import { GallerySceneLoader } from "./GallerySceneLoader";
 
 /** Um pavimento da galeria virtual: caminhada 3D + a mesma informação em HTML simples logo abaixo. */
-export async function VisitaFloor({ slug }: { slug: string }) {
-  const floor = await buildFloor(slug);
+export async function VisitaFloor({ slug, collection }: { slug: string; collection?: { slug: string; room: number } }) {
+  const floor = collection ? await buildCollectionFloor(collection.slug, collection.room) : await buildFloor(slug);
   if (!floor) notFound();
   const refs = FLOORS.map(({ slug, name, title }) => ({ slug, name, title }));
   const links = floor.items.filter((i) => (i.kind === "link" || i.kind === "art") && i.href);
@@ -32,7 +32,7 @@ export async function VisitaFloor({ slug }: { slug: string }) {
             <ul className="mt-4 space-y-2">
               {refs.map((f) => (
                 <li key={f.slug}>
-                  <Link className="text-navy underline underline-offset-4" href={f.slug === "terreo" ? "/visita" : `/visita/${f.slug}`} aria-current={f.slug === floor.slug ? "page" : undefined}>
+                  <Link className="text-navy underline underline-offset-4" href={f.slug === "terreo" ? "/visita" : `/visita/${f.slug}`} aria-current={f.slug === (floor.parent ?? floor.slug) ? "page" : undefined}>
                     {f.name} · {f.title}
                   </Link>
                 </li>
