@@ -1,0 +1,69 @@
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { eq } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vitest";
+import { db, schema } from "@/lib/db";
+import { importCatalog, type Catalog } from "../../scripts/import-catalog";
+import { resetDb } from "../fixtures/db";
+
+const CONTENT = join(process.cwd(), "content-import");
+const readCatalog = (slug: string) => JSON.parse(readFileSync(join(CONTENT, slug, "catalog.json"), "utf8")) as Catalog;
+
+describe("import:catalog", () => {
+  beforeEach(resetDb);
+
+  it("importa Monsters By Vitale como rascunho, sem nada público nem à venda, e não duplica ao repetir", async () => {
+    const dir = join(CONTENT, "monsters-by-vitale");
+    await importCatalog(dir);
+    await importCatalog(dir);
+
+    const [collection] = await db.select().from(schema.collections).where(eq(schema.collections.slug, "monsters-by-vitale"));
+    expect(collection).toMatchObject({ code: "MV-MO", isPublic: false });
+    const arts = await db.select().from(schema.artworks);
+    expect(arts).toHaveLength(39);
+    expect(arts.every((a) => a.status === "draft" && !a.isPublic && a.rightsStatus === "pending" && !a.featured)).toBe(true);
+    // O ano da assinatura não vira data da obra.
+    expect(arts.every((a) => a.creationYear === null && a.creationDate === null && a.medium === null)).toBe(true);
+    expect((await db.select().from(schema.assets)).every((a) => !a.approved)).toBe(true);
+    expect(await db.select().from(schema.collectionArtworks)).toHaveLength(39);
+    expect(await db.select().from(schema.skus)).toHaveLength(0);
+
+    const untitled = arts.find((a) => a.inventoryCode === "MV-MO-P05");
+    expect(untitled?.provisionalTitle).toBe("Sem título (MV-MO-P05)");
+    expect(arts.find((a) => a.inventoryCode === "MV-MO-P03")?.provisionalTitle).toBe("Monstro");
+  });
+
+  it("preserva o que foi editado no CMS ao rodar de novo", async () => {
+    const dir = join(CONTENT, "monsters-by-vitale");
+    await importCatalog(dir);
+    await db.update(schema.artworks).set({ originalTitle: "Título do autor" }).where(eq(schema.artworks.inventoryCode, "MV-MO-P05"));
+    await db.update(schema.collections).set({ title: "Nome novo" }).where(eq(schema.collections.code, "MV-MO"));
+    await importCatalog(dir);
+    const [art] = await db.select().from(schema.artworks).where(eq(schema.artworks.inventoryCode, "MV-MO-P05"));
+    const [collection] = await db.select().from(schema.collections).where(eq(schema.collections.code, "MV-MO"));
+    expect(art.originalTitle).toBe("Título do autor");
+    expect(collection.title).toBe("Nome novo");
+  });
+
+  it("mantém códigos e endereços da Geometria Caótica", async () => {
+    await importCatalog(join(CONTENT, "geometria-caotica"));
+    const arts = await db.select().from(schema.artworks);
+    expect(arts).toHaveLength(73);
+    expect(arts.find((a) => a.inventoryCode === "MV-GC-P06")).toMatchObject({ slug: "anatomia-das-conexoes", curatorialTitle: "Anatomia das Conexões", provisionalTitle: null });
+    expect(arts.find((a) => a.inventoryCode === "MV-GC-P01")).toMatchObject({ slug: "geometria-caotica-registro-01", curatorialTitle: null, provisionalTitle: "Registro 01" });
+  });
+
+  it("recusa catálogo cuja coleção não existe", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "catalogo-"));
+    writeFileSync(join(dir, "catalog.json"), JSON.stringify({ ...readCatalog("abstrato-absurdo"), collection: "inexistente" }));
+    await expect(importCatalog(dir)).rejects.toThrow(/não encontrada/);
+    expect(await db.select().from(schema.artworks)).toHaveLength(0);
+  });
+
+  it.each([["abstrato-absurdo", 169], ["art-e-abstrart-2019", 127], ["monsters-by-vitale", 39]] as const)("catálogo %s tem %i páginas em sequência, com descrição", (slug, total) => {
+    const { records } = readCatalog(slug);
+    expect(records.map((r) => r.id)).toEqual(Array.from({ length: total }, (_, i) => i + 1));
+    expect(records.every((r) => r.description.length > 10 && r.w > 0 && r.h > 0)).toBe(true);
+  });
+});

@@ -76,3 +76,13 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Totens premium: obras marcadas "Só apreciação" no CMS (`artworks.showcase`, migração 0003) aparecem no salão final do 1º pavimento em totem de acrílico com base preta, filete dourado e luz no topo; mesmo holograma e painel, com selo "não está à venda". O CMS impede oferta/SKU em obra de totem e impede marcar totem em obra com oferta. Saem da parede de destaques.
 - Audiodescrição: `pnpm audio:generate` (no vercel-build) gera MP3 com a ElevenLabs a partir do texto curatorial (anunciado como leitura curatorial), vozes Carla, Rafaella e Isabela alternadas por andar e Christine para textos longos (`src/modules/visita/voices.ts`; `ELEVENLABS_VOICE_ID` força uma voz única), modelo `eleven_multilingual_v2`; sobe ao Blob e liga à obra como mídia `audio_description`. Sem a chave, não faz nada e o site usa a voz do navegador. Limite de 25 por build; nunca derruba o build. Também gera as boas-vindas faladas de cada andar (botão "Ouvir boas-vindas", sem autoplay).
 - Pendente do autor: ELEVENLABS_API_KEY no Vercel (e a voz Carla na biblioteca da conta), lista de produtos dos displays (links, obra relacionada, se é afiliado), quais obras vão para os totens, aprovação da ambientação e do estilo do holograma.
+
+## Três coleções em PDF importadas como rascunho (2026-12-22)
+
+- Fonte: PDFs enviados pelo autor, uma obra por página. `content-import/abstrato-absurdo` (169, coleção MV-AA já existente), `content-import/art-e-abstrart-2019` (127, nova MV-AE) e `content-import/monsters-by-vitale` (39, nova MV-MO). Imagens em webp, 2048 px de largura.
+- `pnpm import:catalog` cria tudo em RASCUNHO: obra não pública, direitos `pending`, imagem `approved=false`, coleção não pública, sem preço nem SKU. Rodar de novo não duplica nem sobrescreve edições do CMS.
+- Título: o texto escrito na obra entra como designação provisória (124 obras); as demais ficam "Sem título (código)". Nenhum título foi confirmado pelo autor.
+- O ano lido na assinatura fica em `artwork_facts` (`ano_na_assinatura`), sem preencher a data da obra. Técnica, suporte e dimensões seguem vazios.
+- Núcleos (Organismos e conexões, Abstração e estruturas, Palavra e imagem, Figuras e personagens, Cenas e objetos, Monstros, Bichos) e descrições são proposta de curadoria, pendentes de revisão.
+- 33 obras têm o fato `conferir_antes_de_publicar`: fotografias e versos de terceiros, retratos de pessoas reais, temas pessoais, variações e páginas sem assinatura.
+- Pendente do autor: revisar e liberar cada coleção no CMS.

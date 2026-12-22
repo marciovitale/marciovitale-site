@@ -5,7 +5,10 @@
  * Regras (05 §3–4):
  * - Tudo entra como RASCUNHO, não público, direitos "pending". Nada recebe preço, SKU ou certificado.
  * - Técnica, data, suporte e dimensões ficam vazios: o material de origem não os informa.
- * - Títulos curatoriais (adotados pelo autor) ficam em curatorial_title; os demais, "Registro NN" provisório.
+ * - Geometria Caótica: títulos curatoriais (adotados pelo autor) ficam em curatorial_title; os demais, "Registro NN" provisório.
+ * - Catálogos com codePrefix (PDFs de 2026-12-22): o texto escrito na obra vira designação provisória; sem texto,
+ *   "Sem título (código)". O ano lido na assinatura fica em artwork_facts, sem preencher a data da obra.
+ *   newCollection cria a coleção, não pública, se ela ainda não existir.
  * - A descrição do flipbook é leitura curatorial, registrada como tal em artwork_facts.
  * - A imagem de exibição vai para o Blob, mas o asset nasce approved=false: não aparece no site
  *   até ser aprovado na Mídia e a obra ser publicada.
@@ -15,7 +18,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { put } from "@vercel/blob";
 import { db, schema } from "@/lib/db";
 import { config } from "@/lib/config";
@@ -29,13 +32,24 @@ type CatalogRecord = {
   featured: boolean;
   w: number;
   h: number;
+  /** Ano lido na assinatura da imagem; não é data confirmada. */
+  signatureYear?: number | null;
+  /** Ponto que o autor precisa conferir antes de publicar (direitos de terceiros, tema pessoal, variação). */
+  review?: string;
 };
-type Catalog = { source: string; collection: string; note: string; records: CatalogRecord[] };
+type NewCollection = { title: string; summary: string; bodyMd: string; curatorialNote: string; sort: number };
+export type Catalog = { source: string; collection: string; note: string; codePrefix?: string; newCollection?: NewCollection; records: CatalogRecord[] };
 
 const ROOT = resolve(process.cwd(), "content-import");
 const COMPLEMENTARY = "Acervo complementar";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+/** Obras gravadas ao mesmo tempo; abaixo do limite padrão do pool (DB_POOL_MAX=5). */
+const CONCURRENCY = 4;
+
+const padder = (records: CatalogRecord[]) => {
+  const width = Math.max(2, ...records.map((r) => String(r.id).length));
+  return (n: number) => String(n).padStart(width, "0");
+};
 const slugify = (s: string) =>
   s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /** "II · Anatomia das conexões" → "Anatomia das conexões" */
@@ -51,24 +65,81 @@ async function storeImage(key: string, buf: Buffer): Promise<{ url: string; stor
   return { url: blob.url, storageKey: blob.pathname };
 }
 
-async function importCatalog(dir: string) {
-  const catalog = JSON.parse(readFileSync(join(dir, "catalog.json"), "utf8")) as Catalog;
-  const [collection] = await db.select().from(schema.collections).where(eq(schema.collections.slug, catalog.collection));
-  let created = 0;
-  let skipped = 0;
+type Naming = Pick<typeof schema.artworks.$inferInsert, "inventoryCode" | "slug" | "curatorialTitle" | "curatorialTitleApprovedAt" | "provisionalTitle">;
 
-  for (const r of catalog.records) {
-    const importSource = `${catalog.source}#p${pad(r.id)}`;
-    const [existing] = await db.select({ id: schema.artworks.id }).from(schema.artworks).where(eq(schema.artworks.importSource, importSource));
-    if (existing) {
-      skipped++;
-      continue;
-    }
+function namingFor(catalog: Catalog, r: CatalogRecord, page: string): Naming {
+  if (catalog.codePrefix) {
+    const inventoryCode = `${catalog.codePrefix}-P${page}`;
+    return {
+      inventoryCode,
+      slug: `${catalog.collection}-registro-${page}`,
+      curatorialTitle: null,
+      curatorialTitleApprovedAt: null,
+      provisionalTitle: r.title || `Sem título (${inventoryCode})`,
+    };
+  }
+  const isTitled = r.section !== COMPLEMENTARY;
+  return {
+    inventoryCode: `MV-GC-P${page}`,
+    slug: isTitled ? slugify(r.title) : `geometria-caotica-registro-${page}`,
+    curatorialTitle: isTitled ? r.title : null,
+    // 05 §3: títulos curatoriais foram adotados pelo autor na conversa.
+    curatorialTitleApprovedAt: isTitled ? new Date() : null,
+    provisionalTitle: isTitled ? null : r.title,
+  };
+}
+
+type FactInput = { field: string; value: string | null; evidenceStatus: "documented" | "pending" };
+
+function factsFor(catalog: Catalog, r: CatalogRecord): FactInput[] {
+  if (!catalog.codePrefix) {
+    return [
+      { field: "leitura_curatorial", value: "Descrição do flipbook: leitura curatorial, não intenção declarada do artista.", evidenceStatus: "documented" },
+      { field: "familia_visual", value: r.family, evidenceStatus: "documented" },
+      { field: "tecnica_data_dimensoes", value: null, evidenceStatus: "pending" },
+    ];
+  }
+  const facts: FactInput[] = [
+    { field: "leitura_curatorial", value: "Descrição visual proposta na importação: não é intenção declarada do artista.", evidenceStatus: "pending" },
+    { field: "familia_visual", value: r.family, evidenceStatus: "pending" },
+    { field: "tecnica_data_dimensoes", value: null, evidenceStatus: "pending" },
+  ];
+  if (r.title) facts.push({ field: "texto_na_obra", value: r.title, evidenceStatus: "documented" });
+  if (r.signatureYear) facts.push({ field: "ano_na_assinatura", value: String(r.signatureYear), evidenceStatus: "documented" });
+  if (r.review) facts.push({ field: "conferir_antes_de_publicar", value: r.review, evidenceStatus: "pending" });
+  return facts;
+}
+
+export async function importCatalog(dir: string) {
+  const catalog = JSON.parse(readFileSync(join(dir, "catalog.json"), "utf8")) as Catalog;
+  const pad = padder(catalog.records);
+  if (catalog.newCollection && catalog.codePrefix) {
+    await db
+      .insert(schema.collections)
+      .values({ ...catalog.newCollection, code: catalog.codePrefix, slug: catalog.collection, isPublic: false })
+      .onConflictDoNothing();
+  }
+  const [collection] = await db.select().from(schema.collections).where(eq(schema.collections.slug, catalog.collection));
+  // Sem a coleção, as obras ficariam soltas e a próxima execução as pularia.
+  if (!collection && catalog.codePrefix) throw new Error(`coleção ${catalog.collection} não encontrada`);
+  const sourceOf = (r: CatalogRecord) => `${catalog.source}#p${pad(r.id)}`;
+  const existing = await db
+    .select({ importSource: schema.artworks.importSource })
+    .from(schema.artworks)
+    .where(inArray(schema.artworks.importSource, catalog.records.map(sourceOf)));
+  const known = new Set(existing.map((e) => e.importSource));
+  const queue = catalog.records.filter((r) => !known.has(sourceOf(r)));
+  const created = queue.length;
+  const skipped = catalog.records.length - created;
+
+  const importRecord = async (r: CatalogRecord) => {
+    const importSource = sourceOf(r);
 
     const file = join(dir, `${pad(r.id)}.webp`);
     const buf = readFileSync(file);
     const checksum = createHash("sha256").update(buf).digest("hex");
-    const isTitled = r.section !== COMPLEMENTARY;
+    const naming = namingFor(catalog, r, pad(r.id));
+    const altTitle = naming.curatorialTitle ?? (catalog.codePrefix ? r.title : "");
     const nucleus = nucleusOf(r.section);
     const { url, storageKey } = await storeImage(`art/${catalog.collection}/${checksum.slice(0, 16)}.webp`, buf);
 
@@ -85,7 +156,7 @@ async function importCatalog(dir: string) {
           width: r.w,
           height: r.h,
           bytes: buf.length,
-          alt: isTitled ? `${r.title}, de Marcio Vitale` : null,
+          alt: altTitle ? `${altTitle}, de Marcio Vitale` : catalog.codePrefix ? r.description : null,
           credit: "Marcio Vitale",
           source: catalog.source,
           sourceLocator: importSource,
@@ -102,12 +173,7 @@ async function importCatalog(dir: string) {
       const [art] = await tx
         .insert(schema.artworks)
         .values({
-          inventoryCode: `MV-GC-P${pad(r.id)}`,
-          slug: isTitled ? slugify(r.title) : `geometria-caotica-registro-${pad(r.id)}`,
-          curatorialTitle: isTitled ? r.title : null,
-          // 05 §3: títulos curatoriais foram adotados pelo autor na conversa.
-          curatorialTitleApprovedAt: isTitled ? new Date() : null,
-          provisionalTitle: isTitled ? null : r.title,
+          ...naming,
           status: "draft",
           isPublic: false,
           rightsStatus: "pending",
@@ -117,11 +183,7 @@ async function importCatalog(dir: string) {
         .returning({ id: schema.artworks.id });
 
       await tx.insert(schema.artworkMedia).values({ artworkId: art.id, assetId, role: "front" });
-      await tx.insert(schema.artworkFacts).values([
-        { artworkId: art.id, field: "leitura_curatorial", value: "Descrição do flipbook: leitura curatorial, não intenção declarada do artista.", source: importSource, evidenceStatus: "documented" },
-        { artworkId: art.id, field: "familia_visual", value: r.family, source: importSource, evidenceStatus: "documented" },
-        { artworkId: art.id, field: "tecnica_data_dimensoes", value: null, source: importSource, evidenceStatus: "pending" },
-      ]);
+      await tx.insert(schema.artworkFacts).values(factsFor(catalog, r).map((f) => ({ ...f, artworkId: art.id, source: importSource })));
       if (collection) {
         await tx
           .insert(schema.collectionArtworks)
@@ -129,8 +191,14 @@ async function importCatalog(dir: string) {
           .onConflictDoNothing();
       }
     });
-    created++;
-  }
+  };
+
+  const pending = [...queue];
+  await Promise.all(
+    Array.from({ length: CONCURRENCY }, async () => {
+      for (let r = pending.shift(); r; r = pending.shift()) await importRecord(r);
+    }),
+  );
   console.log(`import:catalog ${catalog.collection}: ${created} obras novas em rascunho, ${skipped} já existentes.`);
 }
 
@@ -142,9 +210,12 @@ async function main() {
   }
 }
 
-main()
-  .then(() => process.exit(0))
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  });
+// Só roda como script; os testes importam importCatalog diretamente.
+if (process.argv[1]?.endsWith("import-catalog.ts")) {
+  main()
+    .then(() => process.exit(0))
+    .catch((e) => {
+      console.error(e);
+      process.exit(1);
+    });
+}
