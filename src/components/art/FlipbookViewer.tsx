@@ -50,6 +50,7 @@ const TWEEN_MS = 720;
  * Flipbook: dupla página no desktop, página única no mobile. A folha dobra de verdade a partir do ponto
  * que o leitor segura (em qualquer parte da página), com verso, sombra e soltura com mola e inércia.
  * Teclado, botões, clique, sumário, contador e modo leitura simples (sem animação).
+ * Tela cheia: API nativa quando existe; onde não existe (iPhone), o livro cobre a janela inteira.
  * Respeita prefers-reduced-motion. Ver ADR-0005.
  */
 export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: string }) {
@@ -62,6 +63,12 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
   const [flip, setFlip] = useState<Flip | null>(null);
   const [grabbing, setGrabbing] = useState(false);
 
+  /** Tela cheia: altura que o livro ocupava na página (guarda o lugar para a rolagem não pular), ou null. */
+  const [fullFrom, setFullFrom] = useState<number | null>(null);
+  const full = fullFrom != null;
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const fullButtonRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const frontRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLDivElement>(null);
@@ -84,7 +91,8 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
   const queued = useRef<{ dir: 1 | -1; grabY?: number } | null>(null);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 900px)");
+    // Em tela cheia, o celular deitado também mostra a página dupla.
+    const mq = window.matchMedia(full ? "(min-width: 900px), (min-width: 560px) and (orientation: landscape)" : "(min-width: 900px)");
     const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const apply = () => {
       setSpread(mq.matches ? 2 : 1);
@@ -97,7 +105,48 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
       mq.removeEventListener("change", apply);
       rm.removeEventListener("change", apply);
     };
+  }, [full]);
+
+  // Sair pela tecla Esc ou pelo gesto do sistema encerra a tela cheia nativa sem passar pelo botão.
+  useEffect(() => {
+    let native = false;
+    const onChange = () => {
+      const now = document.fullscreenElement === sectionRef.current;
+      if (native && !now) setFullFrom(null);
+      native = now;
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
+
+  // Enquanto está em tela cheia: trava a rolagem da página, mantém o foco dentro do livro e o devolve ao sair.
+  useEffect(() => {
+    if (!full) return;
+    const button = fullButtonRef.current;
+    const html = document.documentElement;
+    const overflow = html.style.overflow;
+    html.style.overflow = "hidden";
+    rootRef.current?.focus({ preventScroll: true });
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (!document.fullscreenElement) setFullFrom(null);
+        return;
+      }
+      if (e.key !== "Tab" || !sectionRef.current) return;
+      const items = [...sectionRef.current.querySelectorAll<HTMLElement>("button:not(:disabled), [tabindex='0']")];
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      if (at === -1 || at === (e.shiftKey ? 0 : items.length - 1)) {
+        e.preventDefault();
+        items[e.shiftKey ? items.length - 1 : 0]?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      html.style.overflow = overflow;
+      button?.focus({ preventScroll: true });
+    };
+  }, [full]);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -330,6 +379,20 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
     go(q.dir, q.grabY);
   }, [flip, go]);
 
+  function toggleFull() {
+    settleNow();
+    if (full) {
+      setFullFrom(null);
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      return;
+    }
+    const el = sectionRef.current;
+    if (!el) return;
+    setFullFrom(el.offsetHeight);
+    // Sem suporte ou recusada pelo navegador: fica a versão que cobre a janela.
+    if (document.fullscreenEnabled) el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+  }
+
   function onKey(e: React.KeyboardEvent) {
     if (e.key === "ArrowRight" || e.key === "PageDown") go(1);
     else if (e.key === "ArrowLeft" || e.key === "PageUp") go(-1);
@@ -447,65 +510,81 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
   const label = visible.length > 1 ? `Páginas ${first + 1}–${first + visible.length} de ${pages.length}` : `Página ${first + 1} de ${pages.length}`;
   const canPrev = first > 0;
   const canNext = first + step < pages.length;
+  // Em tela cheia o livro cresce até encostar na largura ou na altura livre, sem deformar a página.
+  const stageSize = full
+    ? `touch-none ${simple ? "h-full w-full" : step === 1 ? "aspect-[4/5] w-[min(100cqw,80cqh)]" : "aspect-[16/9] w-[min(100cqw,calc(100cqh*16/9))]"}`
+    : `touch-pan-y w-full max-w-6xl ${step === 1 ? "aspect-[4/5] max-h-[75vh]" : "aspect-[16/9]"}`;
+  // Celular deitado: os botões vão para os lados do livro, que fica com a altura toda.
+  const sideNav = full && !simple ? "[@media(max-height:500px)_and_(min-width:780px)]:absolute [@media(max-height:500px)_and_(min-width:780px)]:inset-x-3 [@media(max-height:500px)_and_(min-width:780px)]:bottom-2 [@media(max-height:500px)_and_(min-width:780px)]:justify-between [@media(max-height:500px)_and_(min-width:780px)]:pointer-events-none [@media(max-height:500px)_and_(min-width:780px)]:*:pointer-events-auto" : "";
 
   return (
-    <section aria-label={`Catálogo: ${title}`} className="dark-surface rounded-sm bg-dark-canvas p-4 text-dark-ink md:p-8">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p aria-live="polite">{label}</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setToc((t) => !t)} aria-expanded={toc} className="rounded border border-white/30 px-3 py-1">Sumário</button>
-          <button type="button" onClick={() => { settleNow(); setSimple((s) => !s); }} aria-pressed={simple} className="rounded border border-white/30 px-3 py-1">{simple ? "Modo livro" : "Modo leitura simples"}</button>
-        </div>
-      </div>
-      {toc && (
-        <ol className="mb-4 grid max-h-56 grid-cols-2 gap-1 overflow-auto rounded bg-white/5 p-3 text-sm md:grid-cols-4">
-          {pages.map((pg, i) => (
-            <li key={i}><button type="button" onClick={() => { settleNow(); setIndex(i); setToc(false); }} className="hover:underline">{i + 1}. {pg.caption ?? pg.alt}</button></li>
-          ))}
-        </ol>
-      )}
-      <div
-        ref={rootRef}
-        tabIndex={0}
-        role="group"
-        aria-roledescription="livro"
-        aria-label="Use as setas do teclado, clique ou arraste qualquer parte da página para virar"
-        onKeyDown={onKey}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        className={`relative mx-auto w-full max-w-6xl ${step === 1 ? "aspect-[4/5] max-h-[75vh]" : "aspect-[16/9]"} touch-pan-y select-none ${step === 1 ? "overflow-hidden" : ""} ${book ? (grabbing ? "cursor-grabbing" : "cursor-grab") : ""}`}
+    <div style={full ? { minHeight: fullFrom } : undefined}>
+      <section
+        ref={sectionRef}
+        aria-label={`Catálogo: ${title}`}
+        onKeyDown={full ? onKey : undefined}
+        className={`dark-surface bg-dark-canvas text-dark-ink ${full ? "fixed inset-0 z-[100] flex flex-col px-3 py-2 md:px-6 md:py-4" : "rounded-sm p-4 md:p-8"}`}
       >
-        {size.w > 0 && !flip && visible.map((pg, i) => (
-          <PageFace key={first + i} page={pg} rect={i === 0 ? leftRect : rightRect} spine={step === 2 ? (i === 0 ? "right" : "left") : null} />
-        ))}
-        {flip && (
-          <>
-            {flip.oppositeRect && <PageFace page={flip.opposite} rect={flip.oppositeRect} spine={step === 2 ? (flip.oppositeRect.x < spineX ? "right" : "left") : null} />}
-            <PageFace page={flip.under} rect={flip.sheet} spine={step === 2 ? (flip.sheet.x < spineX ? "right" : "left") : null} />
-            <div ref={castRef} className="pointer-events-none absolute inset-0 overflow-hidden" style={{ visibility: "hidden" }}>
-              <div ref={castGradRef} className="absolute left-0 top-0 h-[10000px] w-[4000px] origin-top-left" />
-            </div>
-            <div ref={frontRef} className="pointer-events-none absolute inset-0" style={{ willChange: "clip-path" }}>
-              <PageFace page={flip.front} rect={flip.sheet} spine={step === 2 ? (flip.sheet.x < spineX ? "right" : "left") : null} />
-            </div>
-            <div ref={backWrapRef} className="pointer-events-none absolute inset-0" style={{ visibility: "hidden", filter: "drop-shadow(0 3px 10px rgba(0,0,0,0.35))" }}>
-              <div ref={backRef} className="absolute inset-0 origin-top-left" style={{ willChange: "transform, clip-path" }}>
-                <PageFace page={flip.back} rect={flip.backRect} spine={step === 2 ? (flip.backRect.x < spineX ? "right" : "left") : null} />
-              </div>
-              <div ref={flapShadeRef} className="absolute inset-0 overflow-hidden">
-                <div ref={flapGradRef} className="absolute left-0 top-0 h-[10000px] w-[4000px] origin-top-left" />
-              </div>
-            </div>
-          </>
+        <div className={`${full ? "mb-2" : "mb-4"} flex flex-wrap items-center justify-between gap-3 text-sm`}>
+          <p aria-live="polite">{label}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setToc((t) => !t)} aria-expanded={toc} className="rounded border border-white/30 px-3 py-1">Sumário</button>
+            <button type="button" onClick={() => { settleNow(); setSimple((s) => !s); }} aria-pressed={simple} className="rounded border border-white/30 px-3 py-1">{simple ? "Modo livro" : "Modo leitura simples"}</button>
+            <button ref={fullButtonRef} type="button" onClick={toggleFull} className="rounded border border-white/30 px-3 py-1">{full ? "Sair da tela cheia" : "Tela cheia"}</button>
+          </div>
+        </div>
+        {toc && (
+          <ol className={`${full ? "mb-2 max-h-[40%] shrink-0" : "mb-4 max-h-56"} grid grid-cols-2 gap-1 overflow-auto rounded bg-white/5 p-3 text-sm md:grid-cols-4`}>
+            {pages.map((pg, i) => (
+              <li key={i}><button type="button" onClick={() => { settleNow(); setIndex(i); setToc(false); }} className="hover:underline">{i + 1}. {pg.caption ?? pg.alt}</button></li>
+            ))}
+          </ol>
         )}
-      </div>
-      <div className="mt-4 flex items-center justify-center gap-3">
-        <button type="button" onClick={() => go(-1)} disabled={!canPrev} className="rounded border border-white/30 px-4 py-2 disabled:opacity-40">← Anterior</button>
-        <button type="button" onClick={() => go(1)} disabled={!canNext} className="rounded border border-white/30 px-4 py-2 disabled:opacity-40">Próxima →</button>
-      </div>
-    </section>
+        <div className={full ? "flex min-h-0 flex-1 items-center justify-center [container-type:size]" : undefined}>
+          <div
+            ref={rootRef}
+            tabIndex={0}
+            role="group"
+            aria-roledescription="livro"
+            aria-label="Use as setas do teclado, clique ou arraste qualquer parte da página para virar"
+            onKeyDown={full ? undefined : onKey}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            className={`relative mx-auto ${stageSize} select-none ${step === 1 ? "overflow-hidden" : ""} ${book ? (grabbing ? "cursor-grabbing" : "cursor-grab") : ""}`}
+          >
+            {size.w > 0 && !flip && visible.map((pg, i) => (
+              <PageFace key={first + i} page={pg} rect={i === 0 ? leftRect : rightRect} spine={step === 2 ? (i === 0 ? "right" : "left") : null} />
+            ))}
+            {flip && (
+              <>
+                {flip.oppositeRect && <PageFace page={flip.opposite} rect={flip.oppositeRect} spine={step === 2 ? (flip.oppositeRect.x < spineX ? "right" : "left") : null} />}
+                <PageFace page={flip.under} rect={flip.sheet} spine={step === 2 ? (flip.sheet.x < spineX ? "right" : "left") : null} />
+                <div ref={castRef} className="pointer-events-none absolute inset-0 overflow-hidden" style={{ visibility: "hidden" }}>
+                  <div ref={castGradRef} className="absolute left-0 top-0 h-[10000px] w-[4000px] origin-top-left" />
+                </div>
+                <div ref={frontRef} className="pointer-events-none absolute inset-0" style={{ willChange: "clip-path" }}>
+                  <PageFace page={flip.front} rect={flip.sheet} spine={step === 2 ? (flip.sheet.x < spineX ? "right" : "left") : null} />
+                </div>
+                <div ref={backWrapRef} className="pointer-events-none absolute inset-0" style={{ visibility: "hidden", filter: "drop-shadow(0 3px 10px rgba(0,0,0,0.35))" }}>
+                  <div ref={backRef} className="absolute inset-0 origin-top-left" style={{ willChange: "transform, clip-path" }}>
+                    <PageFace page={flip.back} rect={flip.backRect} spine={step === 2 ? (flip.backRect.x < spineX ? "right" : "left") : null} />
+                  </div>
+                  <div ref={flapShadeRef} className="absolute inset-0 overflow-hidden">
+                    <div ref={flapGradRef} className="absolute left-0 top-0 h-[10000px] w-[4000px] origin-top-left" />
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+        <div className={`${full ? "mt-2" : "mt-4"} flex items-center justify-center gap-3 ${sideNav}`}>
+          <button type="button" onClick={() => go(-1)} disabled={!canPrev} className="rounded border border-white/30 px-4 py-2 disabled:opacity-40">← Anterior</button>
+          <button type="button" onClick={() => go(1)} disabled={!canNext} className="rounded border border-white/30 px-4 py-2 disabled:opacity-40">Próxima →</button>
+        </div>
+      </section>
+    </div>
   );
 }
 
