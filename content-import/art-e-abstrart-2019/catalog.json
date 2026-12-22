@@ -5,11 +5,19 @@
  "newCollection": {
   "title": "2019 - Art e Abstrart",
   "summary": "Letreiros, personagens, cenas e abstrações em desenho.",
-  "bodyMd": "",
-  "curatorialNote": "Coleção criada a partir do PDF enviado pelo autor em 2026-12-22. Título conforme o nome do arquivo. Quatro obras têm assinatura de 2020 ou 2022 (páginas 124 a 127): confirmar se permanecem aqui.",
+  "bodyMd": "Palavras, personagens, cenas e abstrações dividem o mesmo caderno. O desenho comenta o cotidiano, a música, o trabalho, o afeto e os acontecimentos do seu tempo, ora com humor, ora com indignação.\n\nQuase todas as obras trazem assinatura de 2019. Quatro delas, no fim da sequência, são de 2020 e 2022.",
+  "curatorialNote": "As descrições e leituras são curatoriais, assim como os títulos das obras sem inscrição. Não representam uma intenção declarada pelo artista.",
   "sort": 3
  },
- "note": "Extraído do PDF enviado pelo autor em 2026-12-22, uma obra por página. title = texto escrito na própria obra (não é título confirmado pelo autor); vazio quando não há texto. description = descrição visual para revisão. section = agrupamento proposto. signatureYear = ano lido na assinatura, não é data confirmada. review = ponto a conferir antes de publicar.",
+ "note": "Extraído do PDF enviado pelo autor em 2026-12-22, uma obra por página. title = texto escrito na própria obra (não é título confirmado pelo autor); vazio quando não há texto. description = descrição visual para revisão. section = agrupamento proposto. signatureYear = ano lido na assinatura, não é data confirmada. review = ponto a conferir antes de publicar. proposedTitle e reading = título e leitura curatorial propostos. medium = técnica deduzida das imagens, a confirmar. colors = cores predominantes, calculadas.",
+ "collectionText": {
+  "replaces": {
+   "bodyMd": "",
+   "curatorialNote": "Coleção criada a partir do PDF enviado pelo autor em 2026-12-22. Título conforme o nome do arquivo. Quatro obras têm assinatura de 2020 ou 2022 (páginas 124 a 127): confirmar se permanecem aqui."
+  },
+  "bodyMd": "Palavras, personagens, cenas e abstrações dividem o mesmo caderno. O desenho comenta o cotidiano, a música, o trabalho, o afeto e os acontecimentos do seu tempo, ora com humor, ora com indignação.\n\nQuase todas as obras trazem assinatura de 2019. Quatro delas, no fim da sequência, são de 2020 e 2022.",
+  "curatorialNote": "As descrições e leituras são curatoriais, assim como os títulos das obras sem inscrição. Não representam uma intenção declarada pelo artista."
+ },
  "records": [
   {
    "id": 1,
@@ -17,11 +25,20 @@
    "section": "Palavra e imagem",
    "description": "Palavras sobrepostas em laranja e verde sobre fundo vermelho.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As duas palavras se atravessam e compartilham o mesmo centro. As transparências criam uma terceira forma, nascida da soma dos idiomas.",
+   "medium": "Desenho digital",
+   "colors": [
+    "vermelho",
+    "laranja",
+    "azul",
+    "verde"
+   ]
   },
   {
    "id": 2,
@@ -29,11 +46,19 @@
    "section": "Palavra e imagem",
    "description": "Letras roxas sobrepostas em fundo azul.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A palavra maior abriga a menor em seu interior. A frase laranja, fina e leve, abre espaço para a esperança.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "roxo",
+    "branco"
+   ]
   },
   {
    "id": 3,
@@ -41,11 +66,20 @@
    "section": "Palavra e imagem",
    "description": "Letreiro vermelho em fundo escuro.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As barras superiores formam um sinal de diferente, e a palavra central recebe todo o peso. O texto passa da constatação ao convite para agir.",
+   "medium": "Desenho digital",
+   "colors": [
+    "cinza",
+    "vermelho",
+    "laranja",
+    "marrom"
+   ]
   },
   {
    "id": 4,
@@ -53,11 +87,18 @@
    "section": "Abstração e estruturas",
    "description": "Placas azuis penduradas em níveis por pequenos fios, em fundo verde-limão.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Mobile de Placas",
+   "reading": "As peças se penduram umas nas outras como em um organograma. O equilíbrio depende de fios mínimos.",
+   "medium": "Desenho digital",
+   "colors": [
+    "verde",
+    "azul"
+   ]
   },
   {
    "id": 5,
@@ -65,11 +106,20 @@
    "section": "Abstração e estruturas",
    "description": "Plantas e formas pontudas coloridas sobre uma linha inclinada em fundo grafite.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Jardim Anguloso",
+   "reading": "Plantas e lâminas dividem a mesma base inclinada. As cores acesas dão energia a formas cortantes.",
+   "medium": "Desenho digital",
+   "colors": [
+    "cinza",
+    "laranja",
+    "rosa",
+    "roxo"
+   ]
   },
   {
    "id": 6,
@@ -77,11 +127,19 @@
    "section": "Cenas e objetos",
    "description": "Duas formas semelhantes a seios projetam luz sobre silhuetas em movimento.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Holofotes",
+   "reading": "As formas arredondadas se tornam fontes de luz e palco. As silhuetas pequenas acrescentam movimento e ambiguidade à cena.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "roxo",
+    "bege"
+   ]
   },
   {
    "id": 7,
@@ -89,11 +147,20 @@
    "section": "Abstração e estruturas",
    "description": "Faixas de cor contornam um círculo azul central com borda esfumada.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Olho do Arco-Íris",
+   "reading": "As faixas desviam ao encontrar o círculo central. A borda esfumada dá à cor um aspecto de vibração.",
+   "medium": "Desenho digital",
+   "colors": [
+    "cinza",
+    "amarelo",
+    "azul",
+    "rosa"
+   ]
   },
   {
    "id": 8,
@@ -101,11 +168,20 @@
    "section": "Abstração e estruturas",
    "description": "Campos de linhas coloridas em várias direções sobre fundo roxo.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Terreno de Linhas",
+   "reading": "Cada área tem sua própria direção e densidade. O conjunto lembra campos cultivados vistos do alto.",
+   "medium": "Desenho digital",
+   "colors": [
+    "roxo",
+    "rosa",
+    "vermelho",
+    "marrom"
+   ]
   },
   {
    "id": 9,
@@ -113,11 +189,19 @@
    "section": "Cenas e objetos",
    "description": "Árvores escuras com flores vermelhas, laranja e azuis em paisagem cinza.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Jardim de Inverno",
+   "reading": "As flores concentram a cor em uma paisagem quase sem luz. As linhas dos galhos repetem o desenho de mãos abertas.",
+   "medium": "Desenho digital",
+   "colors": [
+    "cinza",
+    "preto",
+    "vermelho"
+   ]
   },
   {
    "id": 10,
@@ -125,11 +209,19 @@
    "section": "Palavra e imagem",
    "description": "Letreiro vermelho em fundo roxo.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As letras inclinadas dão volume e impulso à palavra. O espaçamento da última linha faz a frase se expandir.",
+   "medium": "Desenho digital",
+   "colors": [
+    "roxo",
+    "vermelho",
+    "rosa"
+   ]
   },
   {
    "id": 11,
@@ -137,11 +229,20 @@
    "section": "Cenas e objetos",
    "description": "Bandeira do Brasil aberta e amarrada por fios em fundo preto.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A bandeira aparece aberta e presa por fios. A imagem fala de ruptura e de reparo ao mesmo tempo.",
+   "medium": "Desenho digital",
+   "colors": [
+    "preto",
+    "amarelo",
+    "laranja",
+    "azul"
+   ]
   },
   {
    "id": 12,
@@ -149,11 +250,18 @@
    "section": "Palavra e imagem",
    "description": "Frase em letras cinza, vermelhas e azuis sobre fundo laranja.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O tamanho das palavras conduz a leitura da permanência à luta. A cor vermelha marca o ponto de decisão.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "cinza"
+   ]
   },
   {
    "id": 13,
@@ -161,11 +269,19 @@
    "section": "Abstração e estruturas",
    "description": "Losangos azuis entre curvas e feixes de traços laranja.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Cometa Azul",
+   "reading": "Os losangos parecem avançar entre as curvas. Os feixes laranja funcionam como rastro e contraste.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "azul",
+    "laranja"
+   ]
   },
   {
    "id": 14,
@@ -173,11 +289,19 @@
    "section": "Figuras e personagens",
    "description": "Menina de coroa amarela e vestido listrado com os braços erguidos.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Pequena Rainha",
+   "reading": "O traço lembra o desenho infantil e preserva sua espontaneidade. A coroa e os braços erguidos dão à figura um ar de vitória.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "vermelho",
+    "bege"
+   ]
   },
   {
    "id": 15,
@@ -185,11 +309,18 @@
    "section": "Figuras e personagens",
    "description": "Peixe laranja de olho grande em fundo azul-escuro.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Peixe Curioso",
+   "reading": "O olho grande concentra a expressão do personagem. O laranja se destaca no fundo frio e vazio.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "laranja"
+   ]
   },
   {
    "id": 16,
@@ -197,11 +328,20 @@
    "section": "Cenas e objetos",
    "description": "Hambúrguer, ketchup e mostarda sobre uma mesa de madeira.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Lanche em Cena",
+   "reading": "Os frascos ladeiam o hambúrguer como coadjuvantes. A mesa transforma o lanche em natureza-morta popular.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "marrom",
+    "laranja",
+    "amarelo"
+   ]
   },
   {
    "id": 17,
@@ -209,11 +349,20 @@
    "section": "Figuras e personagens",
    "description": "Homem ruivo de tapa-olho e cavanhaque diante de um céu com nuvens.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Pirata de Domingo",
+   "reading": "O enquadramento de retrato dá seriedade ao personagem. O céu claro e a poltrona criam um contraste bem-humorado.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "laranja",
+    "marrom",
+    "vermelho"
+   ]
   },
   {
    "id": 18,
@@ -221,11 +370,20 @@
    "section": "Palavra e imagem",
    "description": "Lâmpada acesa entre as palavras em fundo azul.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A lâmpada divide a frase e ilumina suas partes. O desenho afirma o que o texto diz sobre ideias com luz própria.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "amarelo",
+    "bege",
+    "verde"
+   ]
   },
   {
    "id": 19,
@@ -233,11 +391,20 @@
    "section": "Palavra e imagem",
    "description": "A palavra amor em vários idiomas, em letras sobrepostas.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As palavras formam um bloco compacto, como uma parede de vozes. A repetição afirma o sentido comum entre as línguas.",
+   "medium": "Desenho digital",
+   "colors": [
+    "preto",
+    "vermelho",
+    "marrom",
+    "rosa"
+   ]
   },
   {
    "id": 20,
@@ -245,11 +412,20 @@
    "section": "Palavra e imagem",
    "description": "Quatro palavras empilhadas sobre uma mancha amarela em fundo preto.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A sequência desce como uma escala de consequências. A mancha em desgaste atrás do texto reforça a ideia de colapso.",
+   "medium": "Desenho digital",
+   "colors": [
+    "preto",
+    "azul",
+    "amarelo",
+    "vermelho"
+   ]
   },
   {
    "id": 21,
@@ -257,11 +433,20 @@
    "section": "Abstração e estruturas",
    "description": "Lâminas pretas e vermelhas cruzadas por linhas com pontos.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Duelo de Lâminas",
+   "reading": "Preto e vermelho se enfrentam em curvas pontudas. As linhas finas nos lados funcionam como eco do movimento.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza",
+    "vermelho",
+    "preto"
+   ]
   },
   {
    "id": 22,
@@ -269,11 +454,20 @@
    "section": "Cenas e objetos",
    "description": "Caneca de cerveja com um sorriso na espuma.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Brinde",
+   "reading": "O sorriso na espuma transforma a caneca em personagem. As poucas cores mantêm a imagem direta e festiva.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "amarelo",
+    "cinza",
+    "laranja"
+   ]
   },
   {
    "id": 23,
@@ -281,11 +475,19 @@
    "section": "Abstração e estruturas",
    "description": "Forma vermelha segmentada, como uma concha ou leque, em fundo azul.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Concha Partida",
+   "reading": "Os raios brancos dividem o vermelho em segmentos. A forma parece girar em torno do próprio eixo.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "vermelho",
+    "rosa"
+   ]
   },
   {
    "id": 24,
@@ -293,11 +495,19 @@
    "section": "Organismos e conexões",
    "description": "Linhas verdes, laranja e brancas se abrem em curvas com pontas de pontos.",
    "family": "Organismos e conexões",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Fibras de Luz",
+   "reading": "As curvas se concentram e depois se dispersam. Os pontos nas extremidades lembram sinais em transmissão.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "verde",
+    "cinza"
+   ]
   },
   {
    "id": 25,
@@ -305,11 +515,20 @@
    "section": "Cenas e objetos",
    "description": "Vagões de mina sobre trilhos diante de montanhas.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Trem da Mina",
+   "reading": "Os vagões vazios atravessam uma paisagem seca. A terra escura em primeiro plano sugere o que fica abaixo da superfície.",
+   "medium": "Desenho digital",
+   "colors": [
+    "marrom",
+    "azul",
+    "laranja",
+    "bege"
+   ]
   },
   {
    "id": 26,
@@ -317,11 +536,20 @@
    "section": "Cenas e objetos",
    "description": "Cacto verde diante de um sol amarelo com nuvens.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O sol emoldura o cacto e simplifica a cena. O letreiro na base dá à imagem o caráter de cartaz.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "laranja",
+    "verde",
+    "branco"
+   ]
   },
   {
    "id": 27,
@@ -329,11 +557,19 @@
    "section": "Figuras e personagens",
    "description": "Inseto marrom de asas abertas em fundo vermelho.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Asas de Ferrugem",
+   "reading": "Tons próximos aproximam o inseto do fundo. As transparências das asas dão leveza a um corpo pesado.",
+   "medium": "Desenho digital",
+   "colors": [
+    "vermelho",
+    "marrom",
+    "laranja"
+   ]
   },
   {
    "id": 28,
@@ -341,11 +577,20 @@
    "section": "Palavra e imagem",
    "description": "Frase em letras coloridas sobre fundo laranja.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A diferença entre as letras dá entonação à frase. O conselho começa como ordem e termina como reflexão.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "vermelho",
+    "azul",
+    "marrom"
+   ]
   },
   {
    "id": 29,
@@ -353,11 +598,20 @@
    "section": "Palavra e imagem",
    "description": "Manchas em tons de pele ligadas por setas a uma única mancha vermelha.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Os tons diferentes apontam para uma mesma cor interna. As setas tornam visual a ideia de igualdade.",
+   "medium": "Desenho digital",
+   "colors": [
+    "preto",
+    "marrom",
+    "vermelho",
+    "verde"
+   ]
   },
   {
    "id": 30,
@@ -365,11 +619,19 @@
    "section": "Palavra e imagem",
    "description": "Bolso de calça jeans com as palavras em preto e azul.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O bolso funciona como suporte da palavra. O nome une a roupa e a música em um só jogo.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "amarelo",
+    "preto"
+   ]
   },
   {
    "id": 31,
@@ -377,11 +639,20 @@
    "section": "Organismos e conexões",
    "description": "Núcleo vermelho com halos amarelo e roxo que se prolongam nos cantos.",
    "family": "Organismos e conexões",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Eclipse em Brasa",
+   "reading": "O centro vermelho parece aceso atrás dos halos. Os prolongamentos amarelos sugerem mãos ou explosão.",
+   "medium": "Desenho digital",
+   "colors": [
+    "preto",
+    "amarelo",
+    "vermelho",
+    "marrom"
+   ]
   },
   {
    "id": 32,
@@ -389,11 +660,20 @@
    "section": "Figuras e personagens",
    "description": "Três rostos de perfil, um deles azul, entre as palavras.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Os três perfis recusam uma única aparência. A frase ganha ironia diante de rostos tão diferentes.",
+   "medium": "Desenho digital",
+   "colors": [
+    "cinza",
+    "bege",
+    "azul",
+    "verde"
+   ]
   },
   {
    "id": 33,
@@ -401,11 +681,20 @@
    "section": "Cenas e objetos",
    "description": "Silhueta da cidade de São Paulo com sol e letreiro vermelho.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A cidade aparece em silhueta sob um sol quadrado. O letreiro transforma o aniversário em festa urbana.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "preto",
+    "laranja",
+    "branco"
+   ]
   },
   {
    "id": 34,
@@ -413,11 +702,20 @@
    "section": "Cenas e objetos",
    "description": "Dinamite com pavio aceso sob um sol amarelo.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Pavio",
+   "reading": "A chama ainda distante cria expectativa. A paisagem tranquila contrasta com o que pode acontecer.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "bege",
+    "amarelo",
+    "branco"
+   ]
   },
   {
    "id": 35,
@@ -425,11 +723,19 @@
    "section": "Figuras e personagens",
    "description": "Quatro personagens falam enquanto um coro canta ao fundo.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Cada balão revela um estado de espírito diferente. O coro ao fundo dá trilha sonora ao encontro.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza",
+    "bege"
+   ]
   },
   {
    "id": 36,
@@ -437,11 +743,19 @@
    "section": "Cenas e objetos",
    "description": "Congresso Nacional sobre uma gota de sangue em forma de balança.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A arquitetura vira balança e pesa sobre o vermelho. A palavra curta soa insuficiente diante da imagem.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "vermelho",
+    "cinza"
+   ]
   },
   {
    "id": 37,
@@ -449,11 +763,19 @@
    "section": "Cenas e objetos",
    "description": "Congresso Nacional sobre uma gota de sangue, com menção a Mariana e Brumadinho.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "Variação da página 36. Comentário sobre tragédias reais.",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O fundo escuro torna a versão mais grave. A pergunta e os nomes dos lugares ligam o desenho à memória das tragédias.",
+   "medium": "Desenho digital",
+   "colors": [
+    "vermelho",
+    "rosa",
+    "cinza"
+   ]
   },
   {
    "id": 38,
@@ -461,11 +783,19 @@
    "section": "Palavra e imagem",
    "description": "Letras sobre molas em fundo azul.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As molas mantêm as letras em equilíbrio instável. A palavra parece pronta para saltar.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "amarelo",
+    "cinza"
+   ]
   },
   {
    "id": 39,
@@ -473,11 +803,20 @@
    "section": "Palavra e imagem",
    "description": "Setas com corações atravessam planos amarelos em fundo laranja.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As linhas partem em várias direções, com o amor nas pontas. O risco ganha forma de rede.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "amarelo",
+    "vermelho",
+    "marrom"
+   ]
   },
   {
    "id": 40,
@@ -485,11 +824,20 @@
    "section": "Palavra e imagem",
    "description": "Bloco em três camadas: fazer a coisa certa, do jeito certo e com amor.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O bloco colorido organiza três princípios em camadas. A linguagem direta aproxima o desenho da facilitação visual.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza",
+    "roxo",
+    "rosa"
+   ]
   },
   {
    "id": 41,
@@ -497,11 +845,20 @@
    "section": "Figuras e personagens",
    "description": "Perfil caricato de nariz quadrado com brinco azul.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Perfil Quadrado",
+   "reading": "O nariz domina o rosto e define o personagem. O brinco azul é o único ponto de cor fria.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "bege",
+    "preto",
+    "cinza"
+   ]
   },
   {
    "id": 42,
@@ -509,11 +866,20 @@
    "section": "Figuras e personagens",
    "description": "Palhaço de gola roxa e nariz vermelho.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A mensagem alegre convive com um olhar difícil de decifrar. O contraste dá ao palhaço uma presença ambígua.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "roxo",
+    "vermelho",
+    "cinza"
+   ]
   },
   {
    "id": 43,
@@ -521,11 +887,19 @@
    "section": "Abstração e estruturas",
    "description": "Quadrados amarelos e cinza atravessados por linhas pretas.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Deslocamento",
+   "reading": "Os quadrados se dispersam a partir das linhas pretas. O amarelo parece leve diante do bloco cinza.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ]
   },
   {
    "id": 44,
@@ -533,11 +907,20 @@
    "section": "Abstração e estruturas",
    "description": "Planos azuis e amarelos em perspectiva sobre fundo preto.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Corredor",
+   "reading": "Os planos criam um espaço por onde o olhar avança. O preto funciona como vazio e como arquitetura.",
+   "medium": "Desenho digital",
+   "colors": [
+    "preto",
+    "azul",
+    "amarelo",
+    "laranja"
+   ]
   },
   {
    "id": 45,
@@ -545,11 +928,19 @@
    "section": "Figuras e personagens",
    "description": "Pessoa mergulhando em água azul, vista de cima.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Mergulho",
+   "reading": "As manchas de azul dissolvem o contorno do corpo. O ponto de vista do alto dá sensação de entrega à água.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "preto",
+    "verde"
+   ]
   },
   {
    "id": 46,
@@ -557,11 +948,20 @@
    "section": "Abstração e estruturas",
    "description": "Formas arredondadas amarela, vermelha e verde se sobrepõem.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Três Vizinhos",
+   "reading": "Cada sobreposição produz uma cor nova. As linhas soltas ao redor mantêm o caráter de esboço.",
+   "medium": "Desenho digital",
+   "colors": [
+    "bege",
+    "amarelo",
+    "vermelho",
+    "verde"
+   ]
   },
   {
    "id": 47,
@@ -569,11 +969,19 @@
    "section": "Palavra e imagem",
    "description": "Pincel deixa uma faixa amarela em fundo azul-escuro.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A tinta do pincel vira caminho para a frase. O fundo escuro reforça a presença da cor.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "amarelo",
+    "rosa"
+   ]
   },
   {
    "id": 48,
@@ -581,11 +989,18 @@
    "section": "Cenas e objetos",
    "description": "Porta cinza isolada sobre uma linha de horizonte.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Uma porta sem parede separa dois espaços iguais. A placa com a palavra vida transforma a cena em pergunta.",
+   "medium": "Desenho digital",
+   "colors": [
+    "amarelo",
+    "bege"
+   ]
   },
   {
    "id": 49,
@@ -593,11 +1008,20 @@
    "section": "Figuras e personagens",
    "description": "Pássaro laranja pousado em um galho.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Pássaro Laranja",
+   "reading": "O corpo arredondado e o olhar de lado criam simpatia. O galho simples dá apoio e escala.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "laranja",
+    "marrom",
+    "bege"
+   ]
   },
   {
    "id": 50,
@@ -605,11 +1029,20 @@
    "section": "Abstração e estruturas",
    "description": "Planos coloridos e faixas de linhas em composição diagonal, como um mapa.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Mapa Diagonal",
+   "reading": "As áreas lembram ruas, praças e plantações. A diagonal dá movimento a uma composição planejada.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "laranja",
+    "vermelho",
+    "cinza"
+   ]
   },
   {
    "id": 51,
@@ -617,11 +1050,20 @@
    "section": "Palavra e imagem",
    "description": "Letreiro sobre fotografia de cápsulas de munição.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "Usa fotografia de fundo: confirmar autoria e direitos.",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O texto pintado se impõe sobre a imagem da munição. A mensagem recusa os extremos e a violência.",
+   "medium": "Desenho digital sobre fotografia",
+   "colors": [
+    "marrom",
+    "preto",
+    "branco",
+    "bege"
+   ]
   },
   {
    "id": 52,
@@ -629,11 +1071,20 @@
    "section": "Cenas e objetos",
    "description": "Pedras empilhadas e um cacto em paisagem alaranjada.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Equilíbrio no Deserto",
+   "reading": "As pedras repetem a imobilidade da paisagem. O cacto vertical interrompe a cena com um sinal de vida.",
+   "medium": "Desenho digital",
+   "colors": [
+    "preto",
+    "laranja",
+    "verde",
+    "cinza"
+   ]
   },
   {
    "id": 53,
@@ -641,11 +1092,20 @@
    "section": "Figuras e personagens",
    "description": "Navio com tentáculos e olhos em fundo azul.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Navio com Tentáculos",
+   "reading": "A embarcação ganha braços e olhos. O desenho mistura máquina e criatura marinha com humor.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "cinza",
+    "rosa",
+    "branco"
+   ]
   },
   {
    "id": 54,
@@ -653,11 +1113,20 @@
    "section": "Abstração e estruturas",
    "description": "Três formas arredondadas, duas amarelas e uma preta, ligadas por linhas.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Pedras Suspensas",
+   "reading": "As formas parecem flutuar presas a linhas quase invisíveis. A peça preta estabiliza a transparência das amarelas.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "amarelo",
+    "preto",
+    "laranja"
+   ]
   },
   {
    "id": 55,
@@ -665,11 +1134,19 @@
    "section": "Abstração e estruturas",
    "description": "Arcos amarelo e azul em torno de um ponto laranja, sobre eixos finos.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Eixo",
+   "reading": "Dois arcos de tamanhos diferentes cercam um ponto. As linhas finas medem o espaço e dão calma à imagem.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "azul",
+    "cinza"
+   ]
   },
   {
    "id": 56,
@@ -677,11 +1154,20 @@
    "section": "Figuras e personagens",
    "description": "Homem de boné assobia notas musicais sob o sol.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Assobio ao Sol",
+   "reading": "A melodia sai da boca e ocupa o céu. A figura descontraída dá ritmo à paisagem simples.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "amarelo",
+    "laranja",
+    "branco"
+   ]
   },
   {
    "id": 57,
@@ -689,11 +1175,20 @@
    "section": "Cenas e objetos",
    "description": "Barco a remo visto de cima, perto da praia.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Travessia",
+   "reading": "O barco se afasta da praia ou chega a ela. O ponto de vista do alto transforma a cena em mapa.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "bege",
+    "branco",
+    "marrom"
+   ]
   },
   {
    "id": 58,
@@ -701,11 +1196,17 @@
    "section": "Abstração e estruturas",
    "description": "Faixas em tons de azul e verde descem como uma cascata.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Cascata de Tons",
+   "reading": "As faixas se comprimem e depois se abrem. A cor escorre e assume a forma do espaço.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul"
+   ]
   },
   {
    "id": 59,
@@ -713,11 +1214,20 @@
    "section": "Cenas e objetos",
    "description": "Chapéu de cogumelo em leque amarelo e laranja.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Leque da Mata",
+   "reading": "As lamelas se abrem como tecido plissado. O laranja na base conduz o olhar para o encontro das linhas.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "laranja",
+    "bege",
+    "amarelo"
+   ]
   },
   {
    "id": 60,
@@ -725,11 +1235,18 @@
    "section": "Cenas e objetos",
    "description": "Bolhas brancas em fundo escuro.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Bolhas",
+   "reading": "Poucos círculos brancos criam volume e profundidade. O vazio escuro torna cada bolha mais frágil.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "cinza"
+   ]
   },
   {
    "id": 61,
@@ -737,11 +1254,20 @@
    "section": "Palavra e imagem",
    "description": "Punho fechado no lugar da letra O.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O punho no lugar da letra une gesto e palavra. A frase liga amor, liberdade e força.",
+   "medium": "Desenho digital",
+   "colors": [
+    "amarelo",
+    "vermelho",
+    "rosa",
+    "bege"
+   ]
   },
   {
    "id": 62,
@@ -749,11 +1275,19 @@
    "section": "Palavra e imagem",
    "description": "Coração vermelho desenhado sobre fotografia de mãos dadas.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "Usa fotografia de fundo: confirmar autoria e direitos de imagem.",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O coração vermelho reúne as mãos em um só contorno. O traço solto contrasta com a fotografia em preto e branco.",
+   "medium": "Desenho digital sobre fotografia",
+   "colors": [
+    "cinza",
+    "preto",
+    "vermelho"
+   ]
   },
   {
    "id": 63,
@@ -761,11 +1295,18 @@
    "section": "Palavra e imagem",
    "description": "Sombrinha de frevo ao lado das palavras em fundo amarelo.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A sonoridade das palavras acompanha o giro da sombrinha. A paleta forte remete ao carnaval.",
+   "medium": "Desenho digital",
+   "colors": [
+    "amarelo",
+    "preto"
+   ]
   },
   {
    "id": 64,
@@ -773,11 +1314,19 @@
    "section": "Figuras e personagens",
    "description": "Bebê aponta para uma lista de problemas do Brasil.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O bebê aponta para uma lista de adultos. A simplicidade do traço aumenta o peso da crítica.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza",
+    "bege"
+   ]
   },
   {
    "id": 65,
@@ -785,11 +1334,18 @@
    "section": "Organismos e conexões",
    "description": "Peças laranja presas a um cabo preto, com fios soltos, em fundo lilás.",
    "family": "Organismos e conexões",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Prendedores",
+   "reading": "As peças lembram conectores ou roupas em um varal. Os fios de comprimentos diferentes marcam o ritmo.",
+   "medium": "Desenho digital",
+   "colors": [
+    "roxo",
+    "cinza"
+   ]
   },
   {
    "id": 66,
@@ -797,11 +1353,20 @@
    "section": "Palavra e imagem",
    "description": "Letras amarelas costuradas e suspensas por fios em fundo roxo.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A palavra depende dos fios que a sustentam. A costura visível sugere uma vida feita de remendos e ligações.",
+   "medium": "Desenho digital",
+   "colors": [
+    "roxo",
+    "amarelo",
+    "laranja",
+    "rosa"
+   ]
   },
   {
    "id": 67,
@@ -809,11 +1374,20 @@
    "section": "Palavra e imagem",
    "description": "Letras amarelas e vermelhas suspensas por fios em fundo roxo.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "Variação da página 66, com uma segunda palavra em vermelho.",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A segunda palavra cruza a primeira e aumenta a tensão dos fios. As duas vidas ocupam a mesma trama.",
+   "medium": "Desenho digital",
+   "colors": [
+    "roxo",
+    "vermelho",
+    "amarelo",
+    "rosa"
+   ]
   },
   {
    "id": 68,
@@ -821,11 +1395,20 @@
    "section": "Abstração e estruturas",
    "description": "Retângulos translúcidos e um círculo azul se sobrepõem.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Transparências",
+   "reading": "As cores mudam a cada encontro entre as formas. O círculo azul no alto dá à composição um aspecto de figura.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "azul",
+    "roxo",
+    "verde"
+   ]
   },
   {
    "id": 69,
@@ -833,11 +1416,20 @@
    "section": "Palavra e imagem",
    "description": "Letra S em forma de clave ao lado das palavras.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A letra S se curva como clave e instrumento. As notas nas pontas espalham a palavra pelo espaço.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "vermelho",
+    "preto",
+    "marrom"
+   ]
   },
   {
    "id": 70,
@@ -845,11 +1437,20 @@
    "section": "Figuras e personagens",
    "description": "Político caricato amarrado por uma corda diante do Congresso Nacional.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "Sátira política: decidir se entra no acervo público.",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A fala otimista contrasta com a corda que prende o personagem. O doce brigadeiro vira cenário da ironia.",
+   "medium": "Desenho digital",
+   "colors": [
+    "vermelho",
+    "cinza",
+    "branco",
+    "marrom"
+   ]
   },
   {
    "id": 71,
@@ -857,11 +1458,20 @@
    "section": "Palavra e imagem",
    "description": "Miolo de maçã atrás da frase.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O que restou da maçã confirma a frase. O texto troca a culpa por humor.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "vermelho",
+    "azul",
+    "bege"
+   ]
   },
   {
    "id": 72,
@@ -869,11 +1479,20 @@
    "section": "Palavra e imagem",
    "description": "Quadro de quatro campos com expressões, entre saber e não saber.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Os quatro campos relacionam conhecimento e emoção. Os rostos traduzem cada situação sem precisar de explicação.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "laranja",
+    "roxo",
+    "verde"
+   ]
   },
   {
    "id": 73,
@@ -881,11 +1500,19 @@
    "section": "Abstração e estruturas",
    "description": "Sinais, triângulos e pontos sobre uma linha, com faixa branca em fundo lilás.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Partitura Imaginária",
+   "reading": "Os sinais se sucedem na linha como notas de uma escrita inventada. A faixa branca acima funciona como silêncio.",
+   "medium": "Desenho digital",
+   "colors": [
+    "roxo",
+    "branco",
+    "cinza"
+   ]
   },
   {
    "id": 74,
@@ -893,11 +1520,19 @@
    "section": "Figuras e personagens",
    "description": "Besouro roxo com cabeça triangular amarela.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Besouro Quebra-Cabeça",
+   "reading": "A cabeça triangular dá ao inseto uma expressão surpresa. As linhas cinza sugerem chegada em velocidade.",
+   "medium": "Desenho digital",
+   "colors": [
+    "bege",
+    "roxo",
+    "laranja"
+   ]
   },
   {
    "id": 75,
@@ -905,11 +1540,20 @@
    "section": "Cenas e objetos",
    "description": "Carro de corrida vermelho e amarelo em velocidade.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Volta Rápida",
+   "reading": "A inclinação e os rastros bastam para criar velocidade. As cores lembram um brinquedo de corrida.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "preto",
+    "vermelho",
+    "cinza"
+   ]
   },
   {
    "id": 76,
@@ -917,11 +1561,20 @@
    "section": "Abstração e estruturas",
    "description": "Ondas roxa, azul e verde com sinais gráficos.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Ondas e Sinais",
+   "reading": "As faixas curvas carregam desenhos em grade e espiral. O conjunto une paisagem e escrita.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "azul",
+    "verde",
+    "roxo"
+   ]
   },
   {
    "id": 77,
@@ -929,11 +1582,18 @@
    "section": "Figuras e personagens",
    "description": "Robô azul de seis patas visto de cima.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Besouro Robô",
+   "reading": "A vista superior revela o corpo como projeto. O azul em vários tons mantém unidade entre animal e máquina.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "azul"
+   ]
   },
   {
    "id": 78,
@@ -941,11 +1601,17 @@
    "section": "Palavra e imagem",
    "description": "Palavras penduradas por fios em fundo azul.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O \"yes\" se sustenta no horizonte e o \"no\" despenca. A física dos fios dá consequência às palavras.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul"
+   ]
   },
   {
    "id": 79,
@@ -953,11 +1619,20 @@
    "section": "Figuras e personagens",
    "description": "Homem segura um coração com asas e a palavra mãe.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "Homenagem pessoal, com data e local: confirmar se deve ser pública.",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O balão é também coração e pássaro. A distância entre a mão e as asas dá forma delicada à despedida.",
+   "medium": "Desenho digital",
+   "colors": [
+    "bege",
+    "marrom",
+    "cinza",
+    "vermelho"
+   ]
   },
   {
    "id": 80,
@@ -965,11 +1640,18 @@
    "section": "Figuras e personagens",
    "description": "Ave feita de linhas pretas em fundo amarelo.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Ave de Linhas",
+   "reading": "As linhas paralelas constroem o corpo como marchetaria. O olho em círculos concentra a atenção.",
+   "medium": "Desenho digital",
+   "colors": [
+    "amarelo",
+    "verde"
+   ]
   },
   {
    "id": 81,
@@ -977,11 +1659,20 @@
    "section": "Figuras e personagens",
    "description": "Homem de costeletas diante de um fundo de espirais.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Pensamento em Espiral",
+   "reading": "As espirais cercam o rosto calmo e indicam agitação ao redor. A frontalidade aproxima a figura de um retrato antigo.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "bege",
+    "preto",
+    "cinza"
+   ]
   },
   {
    "id": 82,
@@ -989,11 +1680,20 @@
    "section": "Figuras e personagens",
    "description": "Figura de cabelos pretos ao lado de uma faixa laranja com sinais escritos.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Retrato com Estandarte",
+   "reading": "A faixa vertical equilibra a figura deslocada. Os sinais inventados sugerem uma mensagem que permanece secreta.",
+   "medium": "Desenho digital",
+   "colors": [
+    "verde",
+    "laranja",
+    "bege",
+    "azul"
+   ]
   },
   {
    "id": 83,
@@ -1001,11 +1701,20 @@
    "section": "Palavra e imagem",
    "description": "Três personagens sobre as letras e uma seta para agility.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As letras servem de encontro entre os papéis do time. A seta indica o passo seguinte e dá sentido ao conjunto.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "amarelo",
+    "cinza",
+    "preto"
+   ]
   },
   {
    "id": 84,
@@ -1013,11 +1722,19 @@
    "section": "Palavra e imagem",
    "description": "Seta vermelha sobe uma escada cinza irregular.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A subida irregular contraria a linha reta dos gráficos comuns. O desenho mostra o esforço contido no resultado.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "cinza",
+    "vermelho"
+   ]
   },
   {
    "id": 85,
@@ -1025,11 +1742,20 @@
    "section": "Abstração e estruturas",
    "description": "Plano azul com quadrados pretos e peças cinza em fundo amarelo.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Ábaco",
+   "reading": "As peças enfileiradas lembram contas e fichas. O grande plano azul organiza os pequenos ritmos.",
+   "medium": "Desenho digital",
+   "colors": [
+    "amarelo",
+    "azul",
+    "cinza",
+    "preto"
+   ]
   },
   {
    "id": 86,
@@ -1037,11 +1763,20 @@
    "section": "Cenas e objetos",
    "description": "Copo fumegante com canudo e uma torrada sobre a mesa.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O vapor sobe de um copo com canudo, em contradição divertida. A sombra longa dá peso à cena simples.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "marrom",
+    "amarelo",
+    "laranja"
+   ]
   },
   {
    "id": 87,
@@ -1049,11 +1784,19 @@
    "section": "Palavra e imagem",
    "description": "Números azuis sobre duas faixas amarelas.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Os números iguais em tamanho criam uma sequência estável. As faixas amarelas funcionam como sublinhado e chão.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "azul",
+    "laranja"
+   ]
   },
   {
    "id": 88,
@@ -1061,11 +1804,20 @@
    "section": "Figuras e personagens",
    "description": "Homem de óculos escuros e cicatriz no rosto.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Detetive",
+   "reading": "Os óculos escondem o olhar e a cicatriz sugere história. O enquadramento próximo dá força ao personagem.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "preto",
+    "bege",
+    "verde"
+   ]
   },
   {
    "id": 89,
@@ -1073,11 +1825,18 @@
    "section": "Abstração e estruturas",
    "description": "Duas barras cinza unidas em V, com traços de vibração.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Vértice",
+   "reading": "As duas barras se apoiam e formam um sinal de confirmação. Os riscos curtos indicam impacto ou vibração.",
+   "medium": "Desenho digital",
+   "colors": [
+    "bege",
+    "cinza"
+   ]
   },
   {
    "id": 90,
@@ -1085,11 +1844,20 @@
    "section": "Figuras e personagens",
    "description": "Retrato do cantor Serguei com camiseta rosa em fundo azul.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "Retrato de pessoa real: confirmar direito de imagem.",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A postura firme e a camiseta provocadora definem o retratado. As frases ao redor transformam o desenho em homenagem.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "bege",
+    "rosa",
+    "marrom"
+   ]
   },
   {
    "id": 91,
@@ -1097,11 +1865,19 @@
    "section": "Cenas e objetos",
    "description": "Biscoito com gotas de chocolate, inteiro.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "Forma par com a página 92.",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Biscoito Inteiro",
+   "reading": "O objeto isolado recebe atenção de retrato. As sombras suaves tornam a textura quase tátil.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "bege",
+    "marrom"
+   ]
   },
   {
    "id": 92,
@@ -1109,11 +1885,19 @@
    "section": "Cenas e objetos",
    "description": "Biscoito com gotas de chocolate, mordido.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "Forma par com a página 91.",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Biscoito Mordido",
+   "reading": "A mordida introduz tempo e presença humana. Comparado ao biscoito inteiro, o desenho conta uma história em dois quadros.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "bege",
+    "marrom"
+   ]
   },
   {
    "id": 93,
@@ -1121,11 +1905,19 @@
    "section": "Figuras e personagens",
    "description": "Rei de costas sobre um tabuleiro de xadrez diante da cidade.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Xeque na Cidade",
+   "reading": "O rei observa prédios que parecem peças de outro jogo. O tabuleiro conduz o olhar até a cidade.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "cinza",
+    "preto"
+   ]
   },
   {
    "id": 94,
@@ -1133,11 +1925,20 @@
    "section": "Figuras e personagens",
    "description": "Pessoa loira de costas, com fumaça saindo dos ouvidos.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Cabeça Quente",
+   "reading": "Sem mostrar o rosto, a fumaça revela o humor da figura. A mecha erguida reforça a tensão.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "cinza",
+    "amarelo",
+    "marrom"
+   ]
   },
   {
    "id": 95,
@@ -1145,11 +1946,19 @@
    "section": "Figuras e personagens",
    "description": "Máscara de madeira com dentes em zigue-zague.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Máscara Totem",
+   "reading": "Os recortes brancos dão expressão ao bloco de madeira. A forma simples remete a objetos rituais sem citar um em particular.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "marrom",
+    "cinza"
+   ]
   },
   {
    "id": 96,
@@ -1157,11 +1966,20 @@
    "section": "Cenas e objetos",
    "description": "Horta irrigada por uma caixa-d'água e um funil.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Horta Engenhosa",
+   "reading": "A água percorre um sistema inventado até as plantas. A cena une solução técnica e paisagem fértil.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "verde",
+    "preto",
+    "cinza"
+   ]
   },
   {
    "id": 97,
@@ -1169,11 +1987,20 @@
    "section": "Cenas e objetos",
    "description": "Relógio de pulso dourado com pulseira escura.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Relógio Dourado",
+   "reading": "O mostrador dourado interrompe a longa faixa da pulseira. O relógio ganha a dignidade de uma joia.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "marrom",
+    "amarelo",
+    "cinza"
+   ]
   },
   {
    "id": 98,
@@ -1181,11 +2008,19 @@
    "section": "Abstração e estruturas",
    "description": "Peças laranja encaixadas em sequência crescente.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Telescópio",
+   "reading": "As peças crescem como um objeto que se estende. As sobreposições mostram cada etapa do movimento.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "laranja",
+    "amarelo"
+   ]
   },
   {
    "id": 99,
@@ -1193,11 +2028,20 @@
    "section": "Figuras e personagens",
    "description": "Rei de coroa inclinada, visto dos olhos para cima.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Coroa Torta",
+   "reading": "A coroa grande demais ameaça cair. O olhar desconfiado sugere o peso do cargo.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "bege",
+    "laranja",
+    "marrom"
+   ]
   },
   {
    "id": 100,
@@ -1205,11 +2049,18 @@
    "section": "Cenas e objetos",
    "description": "Mão de dobras angulares em movimento.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Mão de Papel",
+   "reading": "Os dedos parecem dobrados em papel rígido. As linhas ao redor dão impulso ao gesto.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza"
+   ]
   },
   {
    "id": 101,
@@ -1217,11 +2068,19 @@
    "section": "Abstração e estruturas",
    "description": "Placas brancas encaixadas em coluna sobre fundo amarelo.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Coluna de Encaixes",
+   "reading": "As placas repetem o mesmo encaixe até formar um corpo vertical. A sombra na base sugere que ele flutua.",
+   "medium": "Desenho digital",
+   "colors": [
+    "amarelo",
+    "branco",
+    "cinza"
+   ]
   },
   {
    "id": 102,
@@ -1229,11 +2088,20 @@
    "section": "Figuras e personagens",
    "description": "Pequeno inseto preto sob uma teia branca.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Fora da Teia",
+   "reading": "O inseto minúsculo encara uma teia enorme. O vazio entre os dois concentra o suspense.",
+   "medium": "Desenho digital",
+   "colors": [
+    "bege",
+    "branco",
+    "cinza",
+    "marrom"
+   ]
   },
   {
    "id": 103,
@@ -1241,11 +2109,19 @@
    "section": "Cenas e objetos",
    "description": "Bambu diante de um céu com nuvens.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Bambu",
+   "reading": "O tronco vertical atravessa a cena de ponta a ponta. As nuvens leves reforçam a resistência da planta.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "branco",
+    "bege"
+   ]
   },
   {
    "id": 104,
@@ -1253,11 +2129,20 @@
    "section": "Organismos e conexões",
    "description": "Figura de fios amarelos com pontos vermelhos e cabeça de paleta.",
    "family": "Organismos e conexões",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Pintor de Nervos",
+   "reading": "A cabeça em forma de paleta liga a figura à pintura. Os pontos vermelhos acendem a rede do corpo.",
+   "medium": "Desenho digital",
+   "colors": [
+    "cinza",
+    "marrom",
+    "laranja",
+    "amarelo"
+   ]
   },
   {
    "id": 105,
@@ -1265,11 +2150,20 @@
    "section": "Palavra e imagem",
    "description": "Palavras penduradas por fios em fundo claro.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A primeira palavra se sustenta e segura a segunda. A frase clássica da programação vira uma pequena estrutura.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza",
+    "laranja",
+    "azul"
+   ]
   },
   {
    "id": 106,
@@ -1277,11 +2171,18 @@
    "section": "Figuras e personagens",
    "description": "Joaninha com coroa em fundo rosado.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A coroa e a cauda agitada dão título de nobreza ao inseto. O humor vem da diferença entre tamanho e pose.",
+   "medium": "Desenho digital",
+   "colors": [
+    "bege",
+    "marrom"
+   ]
   },
   {
    "id": 107,
@@ -1289,11 +2190,19 @@
    "section": "Figuras e personagens",
    "description": "Inseto de longas patas articuladas entre um campo amarelo e outro cinza.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Passos no Horizonte",
+   "reading": "As patas longas ultrapassam a linha entre os campos. O corpo pequeno parece caminhar sobre dois mundos.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "amarelo",
+    "cinza"
+   ]
   },
   {
    "id": 108,
@@ -1301,11 +2210,18 @@
    "section": "Figuras e personagens",
    "description": "Cubo sorridente salta com os braços abertos.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Salto",
+   "reading": "O cubo troca o peso pela alegria. As linhas curvas mostram a trajetória do pulo.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza"
+   ]
   },
   {
    "id": 109,
@@ -1313,11 +2229,19 @@
    "section": "Palavra e imagem",
    "description": "Três setas coloridas em direções diferentes.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As setas partem do mesmo ponto e escolhem rumos próprios. As cores tornam a liberdade uma questão de caminhos.",
+   "medium": "Desenho digital",
+   "colors": [
+    "amarelo",
+    "azul",
+    "vermelho"
+   ]
   },
   {
    "id": 110,
@@ -1325,11 +2249,20 @@
    "section": "Cenas e objetos",
    "description": "Anel dourado com pedras azuis e pretas.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Anel do Faraó",
+   "reading": "O dourado e as pedras lembram adornos antigos. A pincelada solta mantém a peça no campo da imaginação.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "laranja",
+    "bege",
+    "azul"
+   ]
   },
   {
    "id": 111,
@@ -1337,11 +2270,19 @@
    "section": "Palavra e imagem",
    "description": "Homenagem ao músico, com retrato e versos manuscritos.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "Usa fotografia de João Gilberto e versos de Chega de Saudade: confirmar direitos.",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O músico aparece concentrado no violão, cercado pelas palavras. O preto cria um clima de palco e de despedida.",
+   "medium": "Desenho digital e fotografia",
+   "colors": [
+    "preto",
+    "cinza",
+    "branco"
+   ]
   },
   {
    "id": 112,
@@ -1349,11 +2290,20 @@
    "section": "Abstração e estruturas",
    "description": "Fita dobrada percorre a cena e forma um coração.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Caminho até o Coração",
+   "reading": "A fita percorre voltas até revelar a forma. As dobras vermelhas marcam o trajeto como sinais.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "cinza",
+    "preto",
+    "marrom"
+   ]
   },
   {
    "id": 113,
@@ -1361,11 +2311,20 @@
    "section": "Figuras e personagens",
    "description": "Criatura de peças coloridas com terminações circulares em fundo amarelo.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Criatura de Encaixe",
+   "reading": "As partes coloridas parecem vir de brinquedos diferentes. A boca em zigue-zague dá unidade e expressão ao conjunto.",
+   "medium": "Desenho digital",
+   "colors": [
+    "amarelo",
+    "rosa",
+    "azul",
+    "marrom"
+   ]
   },
   {
    "id": 114,
@@ -1373,11 +2332,20 @@
    "section": "Palavra e imagem",
    "description": "Coração vermelho ligado por artérias enfaixadas, com mensagem aos amigos.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As artérias remendadas mostram vínculos que resistem à distância. O coração central sustenta todas as ligações.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "vermelho",
+    "marrom",
+    "preto"
+   ]
   },
   {
    "id": 115,
@@ -1385,11 +2353,19 @@
    "section": "Palavra e imagem",
    "description": "Letras verdes em fundo vermelho.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As letras se apertam como uma equipe para a foto. A sigla revela seu elogio na linha de baixo.",
+   "medium": "Desenho digital",
+   "colors": [
+    "vermelho",
+    "verde",
+    "preto"
+   ]
   },
   {
    "id": 116,
@@ -1397,11 +2373,18 @@
    "section": "Abstração e estruturas",
    "description": "Fita cinza dobrada em picos sobre fundo verde-azulado.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Picos",
+   "reading": "A fita sobe e desce como gráfico ou cordilheira. A luz nas dobras dá peso ao movimento.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "cinza"
+   ]
   },
   {
    "id": 117,
@@ -1409,11 +2392,17 @@
    "section": "Palavra e imagem",
    "description": "Três cápsulas coloridas com lista e comentários.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As cápsulas funcionam como marcadores de uma argumentação. O texto responde à moda com exemplos que permanecem.",
+   "medium": "Desenho digital",
+   "colors": [
+    "cinza"
+   ]
   },
   {
    "id": 118,
@@ -1421,11 +2410,19 @@
    "section": "Abstração e estruturas",
    "description": "Tira branca triangular suspensa por fios em fundo amarelo.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Balanço Triangular",
+   "reading": "A forma dobrada parece leve e tensionada pelos fios. A simplicidade deixa a leitura em aberto.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "cinza",
+    "branco"
+   ]
   },
   {
    "id": 119,
@@ -1433,11 +2430,20 @@
    "section": "Figuras e personagens",
    "description": "Personagem de óculos entre as letras em fundo laranja.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O personagem entra no meio da palavra e faz parte dela. A pose e as cores lembram um cartaz de show.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "amarelo",
+    "marrom",
+    "azul"
+   ]
   },
   {
    "id": 120,
@@ -1445,11 +2451,19 @@
    "section": "Palavra e imagem",
    "description": "Barra de chocolate com coco mordida ao lado da frase.",
    "family": "Palavra e imagem",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A mordida ilustra a frase antes mesmo da leitura. O trocadilho liga reconhecimento e apetite.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "marrom",
+    "bege"
+   ]
   },
   {
    "id": 121,
@@ -1457,11 +2471,20 @@
    "section": "Cenas e objetos",
    "description": "Margarida em vaso vermelho diante de céu azul e sol.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1535
+   "h": 1535,
+   "featured": false,
+   "proposedTitle": "Margarida",
+   "reading": "A flor ocupa o centro com a clareza de um desenho de infância. O sol parcialmente coberto mantém a cena tranquila.",
+   "medium": "Desenho digital",
+   "colors": [
+    "azul",
+    "branco",
+    "laranja",
+    "verde"
+   ]
   },
   {
    "id": 122,
@@ -1469,11 +2492,19 @@
    "section": "Abstração e estruturas",
    "description": "Vírgulas pretas e azuis espalhadas em fundo amarelo.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1535
+   "h": 1535,
+   "featured": false,
+   "proposedTitle": "Pausas",
+   "reading": "A vírgula deixa o texto e ganha corpo próprio. As poucas azuis funcionam como respiros na multidão.",
+   "medium": "Desenho digital",
+   "colors": [
+    "amarelo",
+    "preto",
+    "verde"
+   ]
   },
   {
    "id": 123,
@@ -1481,11 +2512,20 @@
    "section": "Abstração e estruturas",
    "description": "Formas de penas com quadrados vermelhos se multiplicam em fundo laranja.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2019,
    "review": "",
    "w": 2048,
-   "h": 1535
+   "h": 1535,
+   "featured": false,
+   "proposedTitle": "Revoada",
+   "reading": "As formas parecem aves, penas ou olhos em expansão. A repetição em escalas diferentes cria movimento.",
+   "medium": "Desenho digital",
+   "colors": [
+    "laranja",
+    "bege",
+    "marrom",
+    "preto"
+   ]
   },
   {
    "id": 124,
@@ -1493,11 +2533,19 @@
    "section": "Abstração e estruturas",
    "description": "Linhas pretas e peças coloridas dispersas em fundo claro.",
    "family": "Abstração e estruturas",
-   "featured": false,
    "signatureYear": 2020,
    "review": "",
    "w": 2048,
-   "h": 1535
+   "h": 1535,
+   "featured": false,
+   "proposedTitle": "Fragmentos de Percurso",
+   "reading": "As linhas ligam peças que não se completam. O branco ao redor faz do desenho um mapa de lembranças.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ]
   },
   {
    "id": 125,
@@ -1505,11 +2553,20 @@
    "section": "Figuras e personagens",
    "description": "Personagem com máscara de coruja e grandes olhos amarelos.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2022,
    "review": "",
    "w": 2048,
-   "h": 1535
+   "h": 1535,
+   "featured": false,
+   "proposedTitle": "Menina-Coruja",
+   "reading": "A máscara multiplica o tamanho do olhar. O rosto calmo abaixo dela sugere segredo e proteção.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza",
+    "bege",
+    "amarelo"
+   ]
   },
   {
    "id": 126,
@@ -1517,11 +2574,20 @@
    "section": "Figuras e personagens",
    "description": "Cabeça de búfalo com chifres amarelos em espiral.",
    "family": "Figuras e personagens",
-   "featured": false,
    "signatureYear": 2022,
    "review": "",
    "w": 2048,
-   "h": 1535
+   "h": 1535,
+   "featured": false,
+   "proposedTitle": "Búfalo Risonho",
+   "reading": "Os chifres em espiral suavizam a força do animal. A expressão serena dá humanidade ao retrato.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "marrom"
+   ]
   },
   {
    "id": 127,
@@ -1529,11 +2595,20 @@
    "section": "Cenas e objetos",
    "description": "Coleção de lâmpadas de vários formatos.",
    "family": "Cenas e objetos",
-   "featured": false,
    "signatureYear": 2020,
    "review": "",
    "w": 2048,
-   "h": 1536
+   "h": 1536,
+   "featured": false,
+   "proposedTitle": "Coleção de Luzes",
+   "reading": "As lâmpadas aparecem como espécies em uma prancha. O brilho de cada formato sugere diferentes modos de ter ideias.",
+   "medium": "Desenho digital",
+   "colors": [
+    "branco",
+    "amarelo",
+    "cinza",
+    "verde"
+   ]
   }
  ]
 }
