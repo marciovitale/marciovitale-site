@@ -6,7 +6,7 @@ import { FLOORS } from "@/modules/visita/floors";
 type Props = { params: Promise<{ pavimento: string }> };
 
 export function generateStaticParams() {
-  return FLOORS.filter((f) => f.slug !== "terreo").map((f) => ({ pavimento: f.slug }));
+  return FLOORS.filter((f) => f.slug !== "terreo" && f.slug !== "colecoes").map((f) => ({ pavimento: f.slug }));
 }
 
 export async function generateMetadata({ params }: Props) {

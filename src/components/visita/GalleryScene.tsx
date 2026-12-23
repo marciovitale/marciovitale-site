@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Floor, FloorRef, WallItem } from "@/modules/visita/types";
-import { CAR_Z, START_Z, place, viewNodes } from "./scene/layout";
+import { CAR_Z, START_Z, ambienceFor, corridorEnd, furnitureSpots, place, viewNodes, walkBounds } from "./scene/layout";
 import { World, animate, busy, makeCtl, type Ctl } from "./scene/World";
 
 const ARTIST_URL = "https://open.spotify.com/artist/4GgEMaqd6EhejgwumQU7JT";
@@ -30,12 +30,15 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
   const [ok, setOk] = useState<boolean | null>(null);
   const ctlRef = useRef<Ctl | null>(null);
   const placed = useMemo(() => place(floor.items), [floor.items]);
-  const nodes = useMemo(() => viewNodes(placed), [placed]);
+  const amb = ambienceFor(floor.slug);
+  const nodes = useMemo(() => viewNodes(placed, amb), [placed, amb]);
+  const displays = useMemo(() => nodes.flatMap((n, i) => (n.display ? [i] : [])), [nodes]);
   const [cur, setCur] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [panel, setPanel] = useState<null | "list" | "elevator">(null);
   const [videos, setVideos] = useState<Record<number, HTMLVideoElement>>({});
   const [holoTrue, setHoloTrue] = useState(true);
+  const [holoBig, setHoloBig] = useState(false);
   const [height, setHeight] = useState<number | null>(null);
   const lastWheel = useRef(0);
 
@@ -100,7 +103,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
       const here = c.pose;
       const dist = Math.hypot(n.x - here.x, n.z - here.z);
       setCur(i);
-      animate(c, { x: n.x, z: n.z, yaw: n.yaw, pitch: 0 }, Math.min(1.8, 0.55 + dist * 0.14));
+      animate(c, { x: n.x, z: n.z, yaw: n.yaw, pitch: n.pitch ?? 0 }, Math.min(1.8, 0.55 + dist * 0.14));
     },
     [nodes],
   );
@@ -125,6 +128,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
       return null;
     });
     setPanel(null);
+    setHoloBig(false);
   }, [placed, videos]);
 
   const select = useCallback(
@@ -143,10 +147,62 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
       const ni = nodes.findIndex((n) => n.item === idx);
       if (ni >= 0) goTo(ni);
       c.holoT0 = -1;
+      setHoloBig(false);
       setSelected(idx);
     },
     [placed, nodes, goTo, router],
   );
+
+  /** Clique no chão: anda até o ponto e vira de frente para a peça mais próxima. */
+  const walkTo = useCallback(
+    (px: number, pz: number) => {
+      const c = ctlRef.current;
+      if (!c || busy(c)) return;
+      const b = walkBounds(placed);
+      let x = Math.max(b.minX, Math.min(b.maxX, px));
+      const z = Math.max(b.minZ, Math.min(b.maxZ, pz));
+      // Não para dentro de vitrines, estantes ou mesas encostadas.
+      for (const sp of furnitureSpots(amb, placed, corridorEnd(placed))) {
+        if (sp.x === 0) continue;
+        const dx = x - sp.x;
+        const dz = z - sp.z;
+        if (Math.abs(dx) < 1.1 && Math.abs(dz) < 1.2) x = sp.x - Math.sign(sp.x) * 1.1;
+      }
+      let best: (typeof placed)[number] | null = null;
+      let bd = Infinity;
+      for (const p of placed) {
+        if (p.it.kind === "plaque") continue;
+        const d = Math.hypot(p.x - x, p.z - z);
+        if (d < bd) {
+          bd = d;
+          best = p;
+        }
+      }
+      // Distância confortável para ver o quadro inteiro: nunca colado na parede.
+      if (best && !(best.it.kind === "art" && best.it.totem) && Math.abs(x - best.x) < 2) x = best.x + best.nx * 2;
+      let zz = z;
+      if (best && best.it.kind === "art" && best.it.totem && bd < 1.6) {
+        // Ao lado de um totem: recua até ver a peça inteira, sem atravessar o acrílico.
+        const ux = (x - best.x) / (bd || 1), uz = (z - best.z) / (bd || 1);
+        x = best.x + (bd ? ux : best.nx) * 1.8;
+        zz = best.z + (bd ? uz : 0) * 1.8;
+        x = Math.max(b.minX, Math.min(b.maxX, x));
+        zz = Math.max(b.minZ, Math.min(b.maxZ, zz));
+      }
+      const yaw = best ? Math.atan2(-(best.x - x), -(best.z - zz)) : c.pose.yaw;
+      const ni = best ? nodes.findIndex((n) => n.item === best.idx) : -1;
+      const near = nodes.reduce((m, n, i) => (Math.hypot(n.x - x, n.z - zz) < Math.hypot(nodes[m].x - x, nodes[m].z - zz) ? i : m), 0);
+      setCur(ni >= 0 ? ni : near);
+      const dist = Math.hypot(x - c.pose.x, zz - c.pose.z);
+      animate(c, { x, z: zz, yaw, pitch: 0 }, Math.min(2, 0.5 + dist * 0.16));
+    },
+    [placed, nodes, amb],
+  );
+
+  const nextDisplay = () => {
+    if (!displays.length) return;
+    goTo(displays.find((i) => i > cur) ?? displays[0]);
+  };
 
   const arrow = useCallback(
     (i: number) => {
@@ -170,7 +226,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
     const c = ctlRef.current;
     if (!c) return;
     setPanel(null);
-    if (slug === floor.slug) return;
+    if (slug === (floor.parent ?? floor.slug) && !floor.parent) return;
     animate(c, { doors: 1 }, 1.0);
     animate(c, { z: CAR_Z, x: 0 }, 1.4);
     animate(c, { yaw: 0 }, 0.9);
@@ -249,6 +305,9 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
   useEffect(() => {
     if (ctlRef.current) ctlRef.current.holoTrue = holoTrue;
   }, [holoTrue]);
+  useEffect(() => {
+    if (ctlRef.current) ctlRef.current.holoBig = holoBig;
+  }, [holoBig]);
 
   const sel = selected !== null ? placed[selected] : null;
 
@@ -272,6 +331,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
             selected={selected}
             onSelect={select}
             onGo={arrow}
+            onWalk={walkTo}
             floorSlug={floor.slug}
             floorLabel={`${floor.name} · ${floor.title}`}
             floors={floors}
@@ -300,7 +360,12 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
           <button type="button" className="gs-btn ic" aria-label="Parada anterior" onClick={() => goTo(Math.max(0, cur - 1))}>‹</button>
           <button type="button" className="gs-btn ic" aria-label="Próxima parada" onClick={() => goTo(Math.min(nodes.length - 1, cur + 1))}>›</button>
           <button type="button" className="gs-btn" onClick={() => turn(Math.PI)}>Olhar para trás</button>
-          <p className="gs-hint">Clique nas setas do chão ou em uma obra para ir até ela · arraste para olhar em 360º · roda do mouse avança</p>
+          {displays.length > 0 && (
+            <button type="button" className="gs-btn" onClick={nextDisplay}>
+              Displays de acrílico ({displays.indexOf(cur) >= 0 ? displays.indexOf(cur) + 1 : 0}/{displays.length})
+            </button>
+          )}
+          <p className="gs-hint">Clique em qualquer ponto do chão para ir até lá · clique numa obra para vê-la · arraste para olhar em 360º · roda do mouse avança</p>
         </div>
       )}
 
@@ -311,7 +376,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
           <ul>
             {floors.map((f) => (
               <li key={f.slug}>
-                <button type="button" aria-current={f.slug === floor.slug ? "true" : undefined} onClick={() => ride(f.slug)}>
+                <button type="button" aria-current={f.slug === (floor.parent ?? floor.slug) ? "true" : undefined} onClick={() => ride(f.slug)}>
                   <b>{f.name}</b> {f.title}
                 </button>
               </li>
@@ -341,10 +406,22 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
         </div>
       )}
 
-      {sel && (
+      {sel && !holoBig && (
         <div className="gs-panel side" role="dialog" aria-modal="false" aria-labelledby="gs-p-t">
-          <ItemPanel it={sel.it} video={videos[sel.idx]} holoTrue={holoTrue} setHoloTrue={setHoloTrue} />
+          <ItemPanel it={sel.it} video={videos[sel.idx]} holoTrue={holoTrue} setHoloTrue={setHoloTrue} onBig={() => setHoloBig(true)} />
           <button type="button" className="gs-x" onClick={close} autoFocus>Voltar ao corredor</button>
+        </div>
+      )}
+      {sel && holoBig && (
+        <div className="gs-panel mini" role="dialog" aria-modal="false" aria-labelledby="gs-p-t">
+          <h2 id="gs-p-t">{"title" in sel.it ? sel.it.title : ""}</h2>
+          <div className="gs-acts">
+            <button type="button" onClick={() => setHoloBig(false)} autoFocus>Reduzir holograma</button>
+            {sel.it.kind === "art" && (
+              <button type="button" className="sec" onClick={() => setHoloTrue(!holoTrue)}>{holoTrue ? "Ver como holograma" : "Ver cores reais"}</button>
+            )}
+            <button type="button" className="sec" onClick={close}>Voltar ao corredor</button>
+          </div>
         </div>
       )}
     </div>
@@ -361,9 +438,9 @@ function label(it: WallItem): string {
 }
 
 /* ------------------------------------------------------------- painéis */
-function ItemPanel({ it, video, holoTrue, setHoloTrue }: { it: WallItem; video?: HTMLVideoElement; holoTrue: boolean; setHoloTrue: (v: boolean) => void }) {
-  if (it.kind === "art") return <ArtPanel it={it} holoTrue={holoTrue} setHoloTrue={setHoloTrue} />;
-  if (it.kind === "album") return <AlbumPanel album={it} />;
+function ItemPanel({ it, video, holoTrue, setHoloTrue, onBig }: { it: WallItem; video?: HTMLVideoElement; holoTrue: boolean; setHoloTrue: (v: boolean) => void; onBig: () => void }) {
+  if (it.kind === "art") return <ArtPanel it={it} holoTrue={holoTrue} setHoloTrue={setHoloTrue} onBig={onBig} />;
+  if (it.kind === "album") return <AlbumPanel album={it} onBig={onBig} />;
   if (it.kind === "tv") return <TvPanel it={it} video={video} />;
   if (it.kind === "spotify")
     return (
@@ -406,7 +483,7 @@ function AudioDescription({ title, text, audio }: { title: string; text?: string
   );
 }
 
-function ArtPanel({ it, holoTrue, setHoloTrue }: { it: Extract<WallItem, { kind: "art" }>; holoTrue: boolean; setHoloTrue: (v: boolean) => void }) {
+function ArtPanel({ it, holoTrue, setHoloTrue, onBig }: { it: Extract<WallItem, { kind: "art" }>; holoTrue: boolean; setHoloTrue: (v: boolean) => void; onBig: () => void }) {
   return (
     <>
       <h2 id="gs-p-t">{it.title}</h2>
@@ -418,7 +495,10 @@ function ArtPanel({ it, holoTrue, setHoloTrue }: { it: Extract<WallItem, { kind:
         <button type="button" aria-pressed={!holoTrue} onClick={() => setHoloTrue(false)}>Holograma</button>
         <button type="button" aria-pressed={holoTrue} onClick={() => setHoloTrue(true)}>Cores reais</button>
       </div>
-      <div className="gs-acts">{it.href && <Link href={it.href}>Ficha completa da obra</Link>}</div>
+      <div className="gs-acts">
+        <button type="button" onClick={onBig}>Ampliar holograma</button>
+        {it.href && <Link href={it.href}>Ficha completa da obra</Link>}
+      </div>
     </>
   );
 }
@@ -460,6 +540,37 @@ function TvPanel({ it, video }: { it: Extract<WallItem, { kind: "tv" }>; video?:
     video.play().catch(() => {});
     setSound(true);
   };
+  /** Tela cheia: o mesmo vídeo da TV vai para o modo tela cheia do navegador, com controles. */
+  const fullscreen = () => {
+    if (!video) return;
+    if (!sound) withSound();
+    const v = video as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+    v.controls = true;
+    v.classList.add("gs-fsvideo");
+    if (!v.isConnected) document.body.appendChild(v);
+    const back = () => {
+      v.controls = false;
+      v.classList.remove("gs-fsvideo");
+      v.remove();
+      // Sair do DOM pausa o vídeo: a TV continua de onde parou.
+      v.play().catch(() => {});
+    };
+    if (v.requestFullscreen) {
+      const onChange = () => {
+        if (document.fullscreenElement === v) return;
+        document.removeEventListener("fullscreenchange", onChange);
+        back();
+      };
+      document.addEventListener("fullscreenchange", onChange);
+      v.requestFullscreen().catch(() => {
+        document.removeEventListener("fullscreenchange", onChange);
+        back();
+      });
+    } else if (v.webkitEnterFullscreen) {
+      v.addEventListener("webkitendfullscreen", back, { once: true });
+      v.webkitEnterFullscreen();
+    } else back();
+  };
   return (
     <>
       <h2 id="gs-p-t">{it.title}</h2>
@@ -470,13 +581,14 @@ function TvPanel({ it, video }: { it: Extract<WallItem, { kind: "tv" }>; video?:
           if (video.paused) video.play().catch(() => {});
           else video.pause();
         }}>Pausar / continuar</button>}
+        <button type="button" onClick={fullscreen}>Tela cheia</button>
         <Link href={it.cta.href}>{it.cta.label}</Link>
       </div>
     </>
   );
 }
 
-function AlbumPanel({ album }: { album: Extract<WallItem, { kind: "album" }> }) {
+function AlbumPanel({ album, onBig }: { album: Extract<WallItem, { kind: "album" }>; onBig: () => void }) {
   const [tab, setTab] = useState<"ouvir" | "letra">("ouvir");
   const [shared, setShared] = useState("");
   const share = async () => {
@@ -516,6 +628,7 @@ function AlbumPanel({ album }: { album: Extract<WallItem, { kind: "album" }> }) 
       <div className="gs-acts">
         <a href={ARTIST_URL} target="_blank" rel="noopener noreferrer">Seguir no Spotify</a>
         <button type="button" onClick={share}>Compartilhar</button>
+        <button type="button" onClick={onBig}>Ampliar holograma</button>
         {album.href && <Link className="sec" href={album.href}>Página do álbum</Link>}
       </div>
       {shared && <p className="gs-cap" role="status">{shared}</p>}

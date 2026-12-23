@@ -1,9 +1,9 @@
 import "server-only";
-import { and, desc, eq, like } from "drizzle-orm";
+import { and, desc, eq, like, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, schema } from "@/lib/db";
 import { floorVoice, introLocator } from "./voices";
-import { listFeaturedArtworks, listShowcaseArtworks, type PublicArtwork } from "@/modules/art/queries";
+import { getPublicCollection, listFeaturedArtworks, listShowcaseArtworks, type PublicArtwork } from "@/modules/art/queries";
 import { listPublished } from "@/modules/content/queries";
 import { listAlbums } from "@/modules/music/albums";
 import { listUpcomingEvents } from "@/modules/events/service";
@@ -17,6 +17,7 @@ const SPOTIFY_URL = `https://open.spotify.com/artist/${SPOTIFY_ARTIST_ID}`;
 export const FLOORS: (FloorRef & { sub: string; wall: string })[] = [
   { slug: "terreo", name: "Térreo", title: "Lobby", sub: "boas-vindas, sobre e diretório", wall: "#f1efe9" },
   { slug: "destaques", name: "1º pavimento", title: "Obras em destaque", sub: "seleção curatorial do acervo", wall: "#efede7" },
+  { slug: "colecoes", name: "Mezanino", title: "Coleções", sub: "escolha qual coleção visitar", wall: "#eeece6" },
   { slug: "musica", name: "2º pavimento", title: "Música & Composição", sub: "discografia e audição", wall: "#ebe9f0" },
   { slug: "palavras", name: "3º pavimento", title: "Palavras", sub: "livros, poesias e pensamentos", wall: "#efeae1" },
   { slug: "gestao", name: "4º pavimento", title: "Gestão & Liderança", sub: "serviços de Marcio Vitale e AI2 Company", wall: "#e8ebec" },
@@ -117,9 +118,11 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
         { kind: "link", side: "R", d: 1100, title: "Sobre", sub: "trajetória e prática artística", href: "/sobre" },
         { kind: "link", side: "L", d: 1500, title: "Acervo completo", sub: "todas as obras, com filtros", href: "/galeria" },
         { kind: "link", side: "R", d: 1900, title: "Newsletter", sub: "novas obras, músicas e textos", href: "/newsletter" },
+        { kind: "link", side: "L", d: 2300, title: "Coleções", sub: "escolha qual coleção visitar · Mezanino", href: "/visita/colecoes", dark: true },
       );
       break;
     case "destaques": {
+      items.push({ kind: "link", side: "L", d: 300, title: "Escolha uma coleção", sub: "cada coleção tem a sua sala · Mezanino", href: "/visita/colecoes", dark: true });
       const arts = await listFeaturedArtworks(FEATURED_MAX);
       if (arts.length) items.push(...arts.map(artItem));
       else if (process.env.VERCEL_ENV !== "production") items.push(...previewPlaceholders());
@@ -132,6 +135,27 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
         items.push(
           ...[0, 1].map((i): WallItem => ({ kind: "art", side: alt(i), d: last + 550, w: 170, h: 220, title: `Espaço para totem ${i + 1}`, caption: "prévia · marque “Só apreciação” no CMS para ocupar este totem", href: null, img: null, totem: true })),
         );
+      break;
+    }
+    case "colecoes": {
+      const cols = await hallCollections(process.env.VERCEL_ENV !== "production");
+      cols.forEach((c, i) =>
+        items.push({
+          kind: "link",
+          side: alt(i),
+          d: 750 + i * 520,
+          title: c.title,
+          sub: c.works ? `${c.works} ${c.works === 1 ? "obra" : "obras"} · entrar` : c.isPublic ? "em breve" : "rascunho · só na prévia",
+          href: `/visita/colecoes/${c.slug}`,
+          img: c.cover,
+        }),
+      );
+      if (!cols.length) items.push({ kind: "link", side: "L", d: 800, title: "Em breve", sub: "as coleções estão sendo preparadas · ver acervo", href: "/galeria", dark: true });
+      const after = 750 + Math.max(1, cols.length) * 520;
+      items.push(
+        { kind: "link", side: cols.length % 2 ? "R" : "L", d: after, title: "Obras em destaque", sub: "a seleção curatorial · 1º pavimento", href: "/visita/destaques" },
+        { kind: "link", side: cols.length % 2 ? "L" : "R", d: after + 400, title: "Acervo completo", sub: "todas as obras, com filtros", href: "/galeria", dark: true },
+      );
       break;
     }
     case "musica": {
@@ -175,4 +199,79 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
   }
   const intro = await floorIntro(slug).catch(() => null);
   return { slug: f.slug, name: f.name, title: f.title, sub: f.sub, wall: f.wall, items, intro };
+}
+
+type HallCollection = { slug: string; title: string; isPublic: boolean; works: number; cover: string | null };
+
+/** Coleções do salão: públicas (e, fora de produção, também as em rascunho), com nº de obras públicas e capa. */
+async function hallCollections(includeDrafts: boolean): Promise<HallCollection[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("art");
+  const live = sql`a.is_public and a.status = 'published' and a.rights_status = 'cleared'`;
+  const okAsset = sql`s.visibility = 'public' and s.approved and s.rights_status = 'cleared'`;
+  const r = await db.execute<{ slug: string; title: string; is_public: boolean; works: number; cover: string | null }>(sql`
+    select c.slug, c.title, c.is_public,
+      (select count(*)::int from collection_artworks ca join artworks a on a.id = ca.artwork_id where ca.collection_id = c.id and ${live}) as works,
+      coalesce(
+        (select s.url from assets s where s.id = c.cover_asset_id and ${okAsset}),
+        (select s.url from collection_artworks ca join artworks a on a.id = ca.artwork_id and ${live}
+           join artwork_media m on m.artwork_id = a.id and m.role = 'front'
+           join assets s on s.id = m.asset_id and ${okAsset}
+         where ca.collection_id = c.id order by ca.position asc limit 1)
+      ) as cover
+    from collections c
+    where c.is_public or ${includeDrafts}
+    order by c.sort asc, c.title asc
+    limit 12`);
+  return r.rows.map((x) => ({ slug: x.slug, title: x.title, isPublic: x.is_public, works: Number(x.works), cover: x.cover }));
+}
+
+/** Obras por sala de coleção (cabem no corredor sem sobreposição). */
+export const ROOM_SIZE = FEATURED_MAX;
+
+/** Rascunho de coleção visto só na prévia: título e nada de obras não publicadas. */
+async function draftCollection(slug: string): Promise<{ title: string } | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("art");
+  const [c] = await db.select({ title: schema.collections.title }).from(schema.collections).where(eq(schema.collections.slug, slug));
+  return c ?? null;
+}
+
+/**
+ * Sala de uma coleção no Mezanino. Coleções grandes se dividem em salas de até 14 obras,
+ * na ordem da coleção, com passagem para a sala seguinte no fim do corredor.
+ */
+export async function buildCollectionFloor(slug: string, room: number): Promise<Floor | null> {
+  const preview = process.env.VERCEL_ENV !== "production";
+  const col = await getPublicCollection(slug);
+  const draft = !col && preview ? await draftCollection(slug) : null;
+  if (!col && !draft) return null;
+  const title = col?.title ?? draft!.title;
+  const works = col?.artworks ?? [];
+  const rooms = Math.max(1, Math.ceil(works.length / ROOM_SIZE));
+  if (!Number.isInteger(room) || room < 1 || room > rooms) return null;
+  const slice = works.slice((room - 1) * ROOM_SIZE, room * ROOM_SIZE);
+  const base = `/visita/colecoes/${slug}`;
+  const roomHref = (n: number) => (n === 1 ? base : `${base}/${n}`);
+  const sub = rooms > 1 ? `coleção · sala ${room} de ${rooms}` : "coleção";
+
+  const items: WallItem[] = [
+    { kind: "plaque", side: "R", d: 300, title, sub: `Mezanino · ${sub}` },
+    { kind: "link", side: "L", d: 300, title: "Salão das coleções", sub: "voltar e escolher outra coleção", href: "/visita/colecoes", dark: true },
+  ];
+  if (slice.length) items.push(...slice.map(artItem));
+  else if (preview) items.push(...previewPlaceholders().map((x) => (x.kind === "art" ? { ...x, caption: "prévia · publique obras desta coleção no CMS" } : x)));
+  else items.push({ kind: "link", side: "L", d: 800, title: "Em breve", sub: "as obras desta coleção estão sendo preparadas", href: "/galeria", dark: true });
+
+  const ends: WallItem[] = [];
+  if (room < rooms) ends.push({ kind: "link", side: "L", d: 0, title: `Sala ${room + 1} de ${rooms}`, sub: "seguir para a próxima sala da coleção", href: roomHref(room + 1), dark: true });
+  if (room > 1) ends.push({ kind: "link", side: "R", d: 0, title: `Sala ${room - 1}`, sub: "voltar à sala anterior", href: roomHref(room - 1) });
+  if (col?.flipbooks.length) ends.push({ kind: "link", side: "L", d: 0, title: "Folhear o flipbook", sub: col.flipbooks[0].title, href: `/galeria/colecoes/${slug}` });
+  if (col) ends.push({ kind: "link", side: "R", d: 0, title: "Página da coleção", sub: "texto curatorial e todas as obras", href: `/galeria/colecoes/${slug}` });
+  const last = items.reduce((m, x) => Math.max(m, x.d), 0);
+  ends.forEach((e, i) => items.push({ ...e, side: alt(i), d: last + 550 + Math.floor(i / 2) * 420 }));
+
+  return { slug: `colecao-${slug}`, name: "Mezanino", title: rooms > 1 ? `${title} · sala ${room}` : title, sub, wall: "#f4f2ec", items, intro: null, parent: "colecoes" };
 }

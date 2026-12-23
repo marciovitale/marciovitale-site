@@ -24,6 +24,12 @@
 .gs-panel.elev ul button { width: 100%; min-height: 44px; padding: 8px 14px; border: 1px solid #2d2c4740; border-radius: 8px; background: #fff; color: var(--color-navy); text-align: left; cursor: pointer; }
 .gs-panel.elev ul button[aria-current] { background: var(--color-navy); color: #fff; }
 .gs-panel.elev ul b { display: inline-block; min-width: 110px; }
+.gs-panel.mini { left: 50%; bottom: 16px; width: min(560px, calc(100% - 32px)); transform: translateX(-50%); padding: 12px 16px; }
+.gs-panel.mini h2 { font-size: 18px; margin: 0; }
+.gs-panel.mini .gs-acts { margin-top: 8px; }
+.gs-fsvideo { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+.gs-fsvideo:fullscreen { opacity: 1; pointer-events: auto; background: #000; }
+.gs-fsvideo:-webkit-full-screen { opacity: 1; pointer-events: auto; background: #000; }
 .gs-cap { font-size: 13px; color: #555; }
 .gs-badge { display: inline-block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: #6b4e16; background: #f6ecd6; border: 1px solid #c9a46a; border-radius: 999px; padding: 3px 10px; margin: 2px 0 6px; }
 .gs-text { line-height: 1.5; }

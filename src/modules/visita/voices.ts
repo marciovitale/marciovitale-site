@@ -28,6 +28,7 @@ export function floorVoice(slug: string): (typeof VOICES)[VoiceKey] {
 export const FLOOR_INTRO: Record<string, string> = {
   terreo: "Boas-vindas à galeria de Marcio Vitale. Você está no térreo, o lobby. Use o elevador para visitar os andares.",
   destaques: "Primeiro pavimento: obras em destaque, uma seleção curatorial do acervo. No fim do corredor, o salão dos totens guarda obras só para apreciação.",
+  colecoes: "Mezanino: o salão das coleções. Cada portal leva à sala de uma coleção. Escolha qual visitar.",
   musica: "Segundo pavimento: música e composição. Cada álbum está na parede, com player, letras e links para seguir.",
   palavras: "Terceiro pavimento: palavras. Livros, poesias e pensamentos.",
   gestao: "Quarto pavimento: gestão e liderança, com os serviços de Marcio Vitale e da AI2 Company.",
