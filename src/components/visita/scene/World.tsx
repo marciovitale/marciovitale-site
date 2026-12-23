@@ -5,7 +5,7 @@ import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { FloorRef } from "@/modules/visita/types";
-import { AMBIENCE, CAR_Z, ELEV_WALL, EYE, H, HW, corridorEnd, type Ambience, type Placed, type ViewNode } from "./layout";
+import { CAR_Z, ELEV_WALL, EYE, H, HW, ambienceFor, corridorEnd, furnitureSpots, walkBounds, type Ambience, type Placed, type ViewNode } from "./layout";
 import { arrowTexture, lightPoolTexture, loadTexture, textTexture } from "./textures";
 
 /* ------------------------------------------------------------------ controle */
@@ -19,10 +19,12 @@ export type Ctl = {
   dragDist: number;
   holoT0: number;
   holoTrue: boolean;
+  /** holograma ampliado: vem para a frente da câmera e ocupa a tela */
+  holoBig: boolean;
 };
 
 export function makeCtl(reduce: boolean): Ctl {
-  return { pose: { x: 0, z: 0, yaw: 0, pitch: 0, doors: 0, fade: 0, y: EYE }, queue: [], reduce, dragDist: 0, holoT0: 0, holoTrue: true };
+  return { pose: { x: 0, z: 0, yaw: 0, pitch: 0, doors: 0, fade: 0, y: EYE }, queue: [], reduce, dragDist: 0, holoT0: 0, holoTrue: true, holoBig: false };
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -505,22 +507,7 @@ function Placeholder({ text, w = 0.8 }: { text: string; w?: number }) {
 }
 
 function Furniture({ amb, placed, end, preview, seed, reduce }: { amb: Ambience; placed: Placed[]; end: number; preview: boolean; seed: string; reduce: boolean }) {
-  // Distribui as peças pelo corredor, alternando os lados, longe das paredes ocupadas.
-  const spots = useMemo(() => {
-    const out: { kind: Ambience["furniture"][number]; x: number; z: number }[] = [];
-    const n = amb.furniture.length;
-    // O salão dos totens fica livre: os móveis param antes do primeiro totem.
-    const totemZ = placed.filter((p) => p.it.kind === "art" && p.it.totem).reduce((m, p) => Math.max(m, p.z), -Infinity);
-    const stop = Number.isFinite(totemZ) ? Math.max(totemZ + 2, end + 4) : end + 4;
-    amb.furniture.forEach((kind, i) => {
-      const z = -3.6 + (stop - -3.6) * ((i + 0.5) / n);
-      const center = kind === "bench" || kind === "sofa";
-      const side = i % 2 ? 1 : -1;
-      const near = placed.some((p) => Math.abs(p.z - z) < 1.4 && Math.sign(p.x) === side);
-      out.push({ kind, x: center ? 0 : (near ? -side : side) * (HW - 1.0), z });
-    });
-    return out;
-  }, [amb, placed, end]);
+  const spots = useMemo(() => furnitureSpots(amb, placed, end), [amb, placed, end]);
   const white = <meshStandardMaterial color="#f4f3ef" roughness={0.6} />;
   return (
     <group>
@@ -614,6 +601,46 @@ function Furniture({ amb, placed, end, preview, seed, reduce }: { amb: Ambience;
   );
 }
 
+/* ------------------------------------------------------ clicar no chão para andar */
+function FloorPicker({ ctl, placed, onWalk }: { ctl: Ctl; placed: Placed[]; onWalk: (x: number, z: number) => void }) {
+  const b = walkBounds(placed);
+  const ring = useRef<THREE.Mesh>(null);
+  const len = b.maxZ + 0.6 - (b.minZ - 1);
+  const mid = (b.maxZ + 0.6 + b.minZ - 1) / 2;
+  // Só vale quando o chão é o primeiro objeto sob o ponteiro (não um quadro, seta ou móvel).
+  const first = (e: ThreeEvent<PointerEvent | MouseEvent>) => e.intersections[0]?.object === e.object;
+  const show = (e: ThreeEvent<PointerEvent>) => {
+    const r = ring.current;
+    if (!r) return;
+    const ok = first(e) && !busy(ctl);
+    r.visible = ok;
+    if (ok) r.position.set(Math.max(b.minX, Math.min(b.maxX, e.point.x)), 0.02, Math.max(b.minZ, Math.min(b.maxZ, e.point.z)));
+  };
+  return (
+    <group>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.006, mid]}
+        onPointerMove={show}
+        onPointerOut={() => ring.current && (ring.current.visible = false)}
+        onClick={(e) => {
+          if (!first(e) || ctl.dragDist > 6) return;
+          e.stopPropagation();
+          if (ring.current) ring.current.visible = false;
+          onWalk(e.point.x, e.point.z);
+        }}
+      >
+        <planeGeometry args={[HW * 2, len]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+      <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} visible={false} renderOrder={3}>
+        <ringGeometry args={[0.2, 0.27, 40]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.85} depthWrite={false} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
 /* ------------------------------------------------------------------- setas */
 function Arrows({ nodes, cur, onGo }: { nodes: ViewNode[]; cur: number; onGo: (i: number) => void }) {
   const here = nodes[cur];
@@ -686,6 +713,7 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
   }, []);
   useEffect(() => () => beamGeo.dispose(), [beamGeo]);
   const corner = useMemo(() => new THREE.Vector3(), []);
+  const big = useRef(0);
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -704,8 +732,10 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
     uniforms.map.value = tex;
     uniforms.hasMap.value = tex ? 1 : 0;
   }, [tex, uniforms]);
-  useFrame((s) => {
+  useFrame((s, dt) => {
     if (ctl.holoT0 < 0) ctl.holoT0 = s.clock.elapsedTime;
+    const want = ctl.holoBig ? 1 : 0;
+    big.current = ctl.reduce ? want : big.current + (want - big.current) * Math.min(1, dt * 5);
     const t = s.clock.elapsedTime - ctl.holoT0;
     const r = ctl.reduce ? 1 : Math.min(1, t / 1.1);
     const e = ease(r);
@@ -715,9 +745,27 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
     if (g.current) {
       const out = 0.15 + reach * e;
       const bob = ctl.reduce ? 0 : Math.sin(s.clock.elapsedTime * 1.4) * 0.025 * e;
-      g.current.position.set(p.x + p.nx * out, p.y + (EYE + 0.3 - p.y) * e + bob, p.z);
       const sc = 0.35 + 0.65 * e;
-      g.current.scale.set(sc, sc, sc);
+      const nX = p.x + p.nx * out, nY = p.y + (EYE + 0.3 - p.y) * e + bob, nZ = p.z;
+      const b = big.current * e;
+      if (b > 0.001) {
+        // Ampliado: flutua a 1,6 m da câmera, de frente para o visitante, ocupando ~80% da tela.
+        const D = 1.6;
+        const yaw = ctl.pose.yaw;
+        const cam = s.camera as THREE.PerspectiveCamera;
+        const vh = 2 * D * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+        const vw = vh * (s.size.width / Math.max(1, s.size.height));
+        const bs = Math.min((0.72 * vh) / hh, (0.92 * vw) / hw);
+        const bX = ctl.pose.x - Math.sin(yaw) * D, bY = ctl.pose.y + bob, bZ = ctl.pose.z - Math.cos(yaw) * D;
+        g.current.position.set(nX + (bX - nX) * b, nY + (bY - nY) * b, nZ + (bZ - nZ) * b);
+        g.current.rotation.set(0, p.rotY + angDiff(p.rotY, yaw) * b, 0);
+        const k = sc + (bs - sc) * b;
+        g.current.scale.set(k, k, k);
+      } else {
+        g.current.position.set(nX, nY, nZ);
+        g.current.rotation.set(0, p.rotY, 0);
+        g.current.scale.set(sc, sc, sc);
+      }
       g.current.updateMatrixWorld();
       // pirâmide: emissor -> 4 cantos
       const ex = emX, ey = emY, ez = p.z;
@@ -745,7 +793,7 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
         <meshBasicMaterial ref={beam} color="#5fd0ff" transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} side={THREE.DoubleSide} />
       </mesh>
       <group ref={g} rotation={[0, p.rotY, 0]}>
-        <mesh material={mat} renderOrder={2}>
+        <mesh material={mat} renderOrder={2} frustumCulled={false}>
           <planeGeometry args={[hw, hh]} />
         </mesh>
       </group>
@@ -762,6 +810,7 @@ export function World({
   selected,
   onSelect,
   onGo,
+  onWalk,
   floorSlug,
   floorLabel,
   preview,
@@ -775,6 +824,7 @@ export function World({
   selected: number | null;
   onSelect: (i: number) => void;
   onGo: (i: number) => void;
+  onWalk: (x: number, z: number) => void;
   floorSlug: string;
   floorLabel: string;
   floors: FloorRef[];
@@ -782,7 +832,7 @@ export function World({
   videos: Record<number, HTMLVideoElement>;
   fadeRef: React.RefObject<HTMLDivElement | null>;
 }) {
-  const amb = AMBIENCE[floorSlug] ?? (floorSlug.startsWith("colecao-") ? AMBIENCE.colecao : AMBIENCE.destaques);
+  const amb = ambienceFor(floorSlug);
   const end = corridorEnd(placed);
   const { scene } = useThree();
   useEffect(() => {
@@ -812,6 +862,7 @@ export function World({
           <Card key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} />
         ),
       )}
+      {selected === null && <FloorPicker ctl={ctl} placed={placed} onWalk={onWalk} />}
       {selected === null && <Arrows nodes={nodes} cur={cur} onGo={onGo} />}
       {sel && (sel.it.kind === "art" || sel.it.kind === "album") && <Holo key={sel.idx} p={sel} ctl={ctl} />}
     </>

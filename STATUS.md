@@ -108,3 +108,10 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Mezanino (`/visita/colecoes`): salão com um portal por coleção pública (capa, nº de obras). Fora de produção, coleções em rascunho também aparecem, marcadas como rascunho.
 - Sala da coleção (`/visita/colecoes/<slug>`, salas seguintes em `/<n>`): até 14 obras por sala, na ordem da coleção; no fim do corredor, próxima/anterior, flipbook liberado e página da coleção.
 - Atalhos para o Mezanino no térreo e na entrada do 1º pavimento (que continua só com destaques).
+
+## Galeria virtual: navegação (2026-12-23)
+
+- Clique em qualquer ponto do chão: a câmera anda até lá (sem entrar em paredes, móveis ou totens) e vira de frente para a peça mais próxima; anel branco marca o ponto sob o cursor.
+- "Ampliar holograma" no painel da obra/álbum: o holograma vem para a frente do visitante e ocupa ~3/4 da altura da tela; painel vira barra compacta com "Reduzir".
+- Displays de acrílico: vitrines viram paradas (olhar inclinado para baixo) e, junto com os totens, são percorridas pelo botão "Displays de acrílico (n/N)".
+- Vídeos das TVs: botão "Tela cheia" (Fullscreen API; iOS usa webkitEnterFullscreen); ao sair, a TV continua tocando.

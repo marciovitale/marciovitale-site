@@ -35,6 +35,10 @@ export type ViewNode = {
   yaw: number;
   label: string;
   item?: number;
+  /** inclinação do olhar ao chegar (vitrines pedem olhar para baixo) */
+  pitch?: number;
+  /** parada num display de acrílico (totem ou vitrine) */
+  display?: boolean;
 };
 
 const SIZE = (it: WallItem): [number, number] => {
@@ -72,13 +76,22 @@ export function corridorEnd(placed: Placed[]): number {
   return Math.min(last - 4, -14);
 }
 
-/** Pontos de parada (Street View): entrada, frente de cada peça e passagens no corredor. */
-export function viewNodes(placed: Placed[]): ViewNode[] {
+/** Pontos de parada (Street View): entrada, frente de cada peça, vitrines de acrílico e passagens no corredor. */
+export function viewNodes(placed: Placed[], amb?: Ambience): ViewNode[] {
   const nodes: ViewNode[] = [{ id: "start", x: 0, z: START_Z, yaw: 0, label: "Entrada" }];
+  if (amb) {
+    furnitureSpots(amb, placed, corridorEnd(placed)).forEach((s, i) => {
+      if (s.kind !== "vitrine") return;
+      const side = Math.sign(s.x) || 1;
+      // Em pé do lado do corredor, olhando a vitrine de cima.
+      nodes.push({ id: `v${i}`, x: s.x - side * 1.55, z: s.z, yaw: side < 0 ? Math.PI / 2 : -Math.PI / 2, pitch: -0.32, label: "Display de acrílico", display: true });
+    });
+  }
   for (const p of placed) {
     if (p.it.kind === "plaque") continue;
     const dist = p.it.kind === "art" && p.it.totem ? 3.1 : p.it.kind === "tv" ? 2.9 : p.it.kind === "art" || p.it.kind === "album" ? 3.3 + Math.max(0, p.h - 1.6) : p.it.kind === "link" && p.it.img !== undefined ? 3.4 : 2.3;
-    nodes.push({ id: `i${p.idx}`, x: p.x + p.nx * dist, z: p.z, yaw: p.nx > 0 ? Math.PI / 2 : -Math.PI / 2, label: "title" in p.it ? p.it.title : "Spotify", item: p.idx });
+    const totem = p.it.kind === "art" && !!p.it.totem;
+    nodes.push({ id: `i${p.idx}`, x: p.x + p.nx * dist, z: p.z, yaw: p.nx > 0 ? Math.PI / 2 : -Math.PI / 2, label: "title" in p.it ? p.it.title : "Spotify", item: p.idx, display: totem || undefined });
   }
   nodes.sort((a, b) => b.z - a.z);
   // Passagens quando duas paradas ficam muito longe.
@@ -120,3 +133,29 @@ export const AMBIENCE: Record<string, Ambience> = {
   gestao: { floor: "#8e9497", floorRough: 0.4, wall: "#e8ebec", ceiling: "#f5f7f8", trim: "#2d2c47", light: "#f3f7ff", furniture: ["desk", "plant", "sculpture", "sofa", "vitrine"] },
   terraco: { floor: "#b8ad98", floorRough: 0.8, wall: "#f2efe6", ceiling: "#ffffff", trim: "#5b6b4c", light: "#fff8ea", sky: "#a9c7e0", furniture: ["plant", "bench", "sculpture", "plant", "bench", "plant"] },
 };
+
+export const ambienceFor = (slug: string): Ambience => AMBIENCE[slug] ?? (slug.startsWith("colecao-") ? AMBIENCE.colecao : AMBIENCE.destaques);
+
+export type Spot = { kind: Ambience["furniture"][number]; x: number; z: number };
+
+/** Distribui os móveis pelo corredor, alternando os lados, longe das paredes ocupadas. */
+export function furnitureSpots(amb: Ambience, placed: Placed[], end: number): Spot[] {
+  const out: Spot[] = [];
+  const n = amb.furniture.length;
+  // O salão dos totens fica livre: os móveis param antes do primeiro totem.
+  const totemZ = placed.filter((p) => p.it.kind === "art" && p.it.totem).reduce((m, p) => Math.max(m, p.z), -Infinity);
+  const stop = Number.isFinite(totemZ) ? Math.max(totemZ + 2, end + 4) : end + 4;
+  amb.furniture.forEach((kind, i) => {
+    const z = -3.6 + (stop - -3.6) * ((i + 0.5) / n);
+    const center = kind === "bench" || kind === "sofa";
+    const side = i % 2 ? 1 : -1;
+    const near = placed.some((p) => Math.abs(p.z - z) < 1.4 && Math.sign(p.x) === side);
+    out.push({ kind, x: center ? 0 : (near ? -side : side) * (HW - 1.0), z });
+  });
+  return out;
+}
+
+/** Limites onde o visitante pode ficar de pé (longe das paredes e dos móveis). */
+export function walkBounds(placed: Placed[]) {
+  return { minX: -(HW - 0.7), maxX: HW - 0.7, maxZ: START_Z + 0.4, minZ: corridorEnd(placed) + 1.2 };
+}
