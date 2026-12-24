@@ -45,10 +45,16 @@ type CatalogRecord = {
   medium?: string;
   /** Cores predominantes, calculadas da imagem. */
   colors?: string[];
+  /** Nome que o autor deu ao arquivo, quando não é o genérico do aplicativo. */
+  fileTitle?: string;
+  /** Endereço do arquivo recebido. */
+  sourceFile?: string;
+  /** Dimensões do arquivo recebido, quando a imagem de exibição foi reduzida. */
+  receivedSize?: string;
 };
 type CollectionTexts = { bodyMd: string; curatorialNote: string };
 type NewCollection = { title: string; summary: string; bodyMd: string; curatorialNote: string; sort: number };
-export type Catalog = { source: string; collection: string; note: string; codePrefix?: string; newCollection?: NewCollection; collectionText?: CollectionTexts & { replaces: CollectionTexts }; records: CatalogRecord[] };
+export type Catalog = { source: string; collection: string; note: string; codePrefix?: string; newCollection?: NewCollection; collectionText?: CollectionTexts & { replaces: CollectionTexts }; /** De onde vem a técnica; sem isso, é dedução das imagens. */ mediumBasis?: string; /** Data do preenchimento das fichas. */ filledOn?: string; records: CatalogRecord[] };
 
 const ROOT = resolve(process.cwd(), "content-import");
 const COMPLEMENTARY = "Acervo complementar";
@@ -116,6 +122,8 @@ function factsFor(catalog: Catalog, r: CatalogRecord): FactInput[] {
   ];
   if (r.title) facts.push({ field: "texto_na_obra", value: r.title, evidenceStatus: "documented" });
   if (r.signatureYear) facts.push({ field: "ano_na_assinatura", value: String(r.signatureYear), evidenceStatus: "documented" });
+  if (r.fileTitle) facts.push({ field: "titulo_no_arquivo", value: r.fileTitle, evidenceStatus: "documented" });
+  if (r.sourceFile) facts.push({ field: "arquivo_de_origem", value: r.sourceFile, evidenceStatus: "documented" });
   if (r.review) facts.push({ field: "conferir_antes_de_publicar", value: r.review, evidenceStatus: "pending" });
   return facts;
 }
@@ -279,8 +287,8 @@ export async function fillRecords(dir: string) {
       // Texto alternativo descreve a imagem; o título vem antes para situar quem usa leitor de tela.
       await tx.update(schema.assets).set({ alt: `${title}. ${r.description}` }).where(eq(schema.assets.sourceLocator, source));
       const facts: FactInput[] = [
-        { field: "tecnica_data_dimensoes", value: `${r.medium}, deduzido das imagens (páginas de iPad); ano lido na assinatura. Imagem recebida: ${r.w} × ${r.h} px. A confirmar pelo autor.`, evidenceStatus: "pending" },
-        { field: FILLED, value: "2026-12-22: título proposto, leitura, técnica, cores e busca", evidenceStatus: "pending" },
+        { field: "tecnica_data_dimensoes", value: `${r.medium}, ${catalog.mediumBasis ?? "deduzido das imagens (páginas de iPad)"}; ano lido na assinatura. Imagem recebida: ${r.receivedSize ?? `${r.w} × ${r.h} px`}. A confirmar pelo autor.`, evidenceStatus: "pending" },
+        { field: FILLED, value: `${catalog.filledOn ?? "2026-12-22"}: título proposto, leitura, técnica, cores e busca`, evidenceStatus: "pending" },
       ];
       for (const f of facts) {
         await tx

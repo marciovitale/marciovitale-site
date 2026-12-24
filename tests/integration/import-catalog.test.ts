@@ -74,6 +74,30 @@ describe("import:catalog", () => {
     expect(arts.find((a) => a.inventoryCode === "MV-GC-P01")).toMatchObject({ slug: "geometria-caotica-registro-01", curatorialTitle: null, provisionalTitle: "Registro 01" });
   });
 
+  it("importa a Coleção Procreate como rascunho completo, com origem registrada e sem venda", async () => {
+    const dir = join(CONTENT, "procreate");
+    for (let i = 0; i < 2; i++) {
+      await importCatalog(dir);
+      await fillRecords(dir);
+    }
+    const [collection] = await db.select().from(schema.collections).where(eq(schema.collections.slug, "procreate"));
+    expect(collection).toMatchObject({ code: "MV-PR", title: "Coleção Procreate", isPublic: false });
+    const arts = await db.select().from(schema.artworks);
+    expect(arts).toHaveLength(44);
+    expect(arts.every((a) => a.status === "draft" && !a.isPublic && a.rightsStatus === "pending" && a.creationYear && a.medium === "Desenho digital (Procreate)")).toBe(true);
+    expect((await db.select().from(schema.assets)).every((a) => !a.approved)).toBe(true);
+    expect(await db.select().from(schema.skus)).toHaveLength(0);
+
+    const abstrato = arts.find((a) => a.inventoryCode === "MV-PR-P11");
+    expect(abstrato?.provisionalTitle).toBe("Abstrato I - MMXXV");
+    const facts = await db.select().from(schema.artworkFacts).where(eq(schema.artworkFacts.artworkId, abstrato!.id));
+    const fact = (field: string) => facts.find((f) => f.field === field)?.value;
+    expect(fact("titulo_no_arquivo")).toBe("Abstrato I - MMXXV");
+    expect(fact("texto_na_obra")).toBeUndefined();
+    expect(fact("arquivo_de_origem")).toContain("drive.google.com");
+    expect(fact("tecnica_data_dimensoes")).toContain("2732 × 2048 px");
+  });
+
   it("recusa catálogo cuja coleção não existe", async () => {
     const dir = mkdtempSync(join(tmpdir(), "catalogo-"));
     writeFileSync(join(dir, "catalog.json"), JSON.stringify({ ...readCatalog("abstrato-absurdo"), collection: "inexistente" }));
@@ -81,7 +105,7 @@ describe("import:catalog", () => {
     expect(await db.select().from(schema.artworks)).toHaveLength(0);
   });
 
-  it.each([["abstrato-absurdo", 169], ["art-e-abstrart-2019", 127], ["monsters-by-vitale", 39]] as const)("catálogo %s tem %i páginas em sequência, com descrição", (slug, total) => {
+  it.each([["abstrato-absurdo", 169], ["art-e-abstrart-2019", 127], ["monsters-by-vitale", 39], ["procreate", 44]] as const)("catálogo %s tem %i páginas em sequência, com descrição", (slug, total) => {
     const { records } = readCatalog(slug);
     expect(records.map((r) => r.id)).toEqual(Array.from({ length: total }, (_, i) => i + 1));
     expect(records.every((r) => r.description.length > 10 && r.w > 0 && r.h > 0)).toBe(true);
