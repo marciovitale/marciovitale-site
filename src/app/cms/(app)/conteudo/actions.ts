@@ -7,6 +7,7 @@ import { VERTICALS } from "@/modules/content/verticals";
 import { narrateAll, narrateContent } from "@/modules/narration/service";
 import { createContent, restoreVersion, saveDraft, transition } from "@/modules/content/service";
 import { can } from "@/lib/auth/rbac";
+import { isBookCoverUrl } from "@/modules/content/books";
 import { SLUG_RE } from "@/lib/slug";
 import type { ContentStatus } from "@/modules/content/workflow";
 
@@ -20,7 +21,7 @@ function draftFrom(fd: FormData) {
   }
   const cover = optStr(fd, "coverUrl", 500);
   if (cover) {
-    if (!cover.startsWith("https://i.scdn.co/")) throw new Error("Capa: use o endereço da imagem do Spotify (https://i.scdn.co/…)");
+    if (!cover.startsWith("https://i.scdn.co/") && !isBookCoverUrl(cover)) throw new Error("Capa: use a imagem do Spotify (https://i.scdn.co/…) ou, para livros, uma imagem da Mídia do site (/media/… ou Vercel Blob).");
     meta.coverUrl = cover;
   }
   if (bool(fd, "showInFooter")) meta.showInFooter = true;

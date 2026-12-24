@@ -6,6 +6,8 @@ import { renderMarkdown, readingMinutes } from "@/lib/markdown";
 import { absoluteUrl, formatDate } from "@/lib/site";
 import { Breadcrumbs, Container, EmptyState, PageHeader } from "@/components/ui/States";
 import { EditorialCard } from "@/components/editorial/Cards";
+import { BookCover, BookFeature } from "@/components/editorial/Book";
+import { bookCover } from "@/modules/content/books";
 import { publicPathFor } from "@/modules/content/paths";
 import { contentNarrationText, verticalNarrationText } from "@/modules/narration/text";
 import { Narration } from "@/components/narration/Narration";
@@ -13,19 +15,22 @@ import { RelatedPages } from "@/components/editorial/CmsPage";
 
 export async function VerticalIndex({ vertical, children }: { vertical: VerticalKey; children?: React.ReactNode }) {
   const v = verticalByKey(vertical)!;
-  const items = await listPublished({ vertical });
+  const all = await listPublished({ vertical });
+  const books = all.filter((i) => i.type === "book");
+  const items = all.filter((i) => i.type !== "book");
   return (
     <Container className="py-16 md:py-24">
       <PageHeader eyebrow={v.code} title={v.title} intro={v.description} />
       <Narration text={verticalNarrationText(v)} label="Ouvir a apresentação" />
       <RelatedPages section={vertical} title="Sobre esta seção" />
       {children}
+      {books.map((b) => <BookFeature key={b.id} book={b} />)}
       {items.length > 0 ? (
         <section aria-label="Publicações" className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
           {items.map((i) => <EditorialCard key={i.id} item={i} />)}
         </section>
       ) : (
-        !children && <EmptyState title="Em breve">Os primeiros conteúdos desta seção estão sendo preparados.</EmptyState>
+        !children && books.length === 0 && <EmptyState title="Em breve">Os primeiros conteúdos desta seção estão sendo preparados.</EmptyState>
       )}
     </Container>
   );
@@ -36,18 +41,22 @@ export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey;
   const c = await getPublished(vertical, slug);
   if (!c) notFound();
   const isPoem = c.type === "poem";
+  const isBook = c.type === "book";
+  const cover = isBook ? bookCover(c.meta) : null;
   const related = (await listPublished({ vertical, limit: 4 })).filter((r) => r.id !== c.id).slice(0, 3);
   const url = absoluteUrl(publicPathFor(c));
   const meta = c.meta as { externalUrl?: string; externalLabel?: string; embedUrl?: string };
   return (
     <Container className="py-12 md:py-20">
       <Breadcrumbs items={[{ href: v.path, label: v.title }, { label: c.title }]} />
-      <article className="mx-auto max-w-3xl">
+      <article className={cover ? "mx-auto grid max-w-5xl gap-10 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-14" : "mx-auto max-w-3xl"}>
+        {cover && <div className="mx-auto w-full max-w-64 self-start md:sticky md:top-28 md:max-w-none"><BookCover src={cover} title={c.title} /></div>}
+        <div className="min-w-0">
         <header className="mb-10">
           <p className="text-xs uppercase tracking-widest text-muted">
             {CONTENT_TYPE_LABEL[c.type as ContentType]}
-            {c.publishedAt && <> · <time dateTime={new Date(c.publishedAt).toISOString()}>{formatDate(c.publishedAt)}</time></>}
-            {!isPoem && <> · {readingMinutes(c.bodyMd)} min de leitura</>}
+            {!isBook && c.publishedAt && <> · <time dateTime={new Date(c.publishedAt).toISOString()}>{formatDate(c.publishedAt)}</time></>}
+            {!isPoem && !isBook && <> · {readingMinutes(c.bodyMd)} min de leitura</>}
           </p>
           <h1 className="mt-3 text-4xl text-navy md:text-5xl">{c.title}</h1>
           {c.summary && <p className="mt-4 text-xl text-ink/75">{c.summary}</p>}
@@ -71,6 +80,7 @@ export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey;
             <a className="text-navy underline" href={`mailto:?subject=${encodeURIComponent(c.title)}&body=${encodeURIComponent(url)}`}>E-mail</a>
           </div>
         </aside>
+        </div>
       </article>
       {related.length > 0 && (
         <section aria-labelledby="relacionados" className="mx-auto mt-20 max-w-5xl">
@@ -83,14 +93,17 @@ export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey;
   );
 }
 
+const absoluteCover = (u: string) => (u.startsWith("/") ? absoluteUrl(u) : u);
+
 export async function contentMetadata(vertical: VerticalKey, slug: string) {
   const c = await getPublished(vertical, slug);
   if (!c) return { title: "Não encontrado" };
   const path = publicPathFor(c);
+  const cover = c.type === "book" ? bookCover(c.meta) : null;
   return {
     title: c.seoTitle ?? c.title,
     description: c.seoDescription ?? c.summary ?? undefined,
     alternates: { canonical: path },
-    openGraph: { type: "article", title: c.title, description: c.summary ?? undefined, url: path, publishedTime: c.publishedAt ? new Date(c.publishedAt).toISOString() : undefined },
+    openGraph: { type: "article", title: c.title, description: c.summary ?? undefined, url: path, publishedTime: c.publishedAt ? new Date(c.publishedAt).toISOString() : undefined, ...(cover ? { images: [{ url: absoluteCover(cover) }] } : {}) },
   };
 }

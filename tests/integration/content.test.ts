@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { createContent, publishDueScheduled, restoreVersion, saveDraft, transition } from "@/modules/content/service";
+import { importBook } from "@/modules/content/import-book";
 import { search } from "@/modules/search/service";
 import { confirmSubscription, subscribe, unsubscribe } from "@/modules/audience/service";
 import { hashToken } from "@/lib/crypto";
@@ -70,6 +71,22 @@ describe("conteúdo: workflow editorial", () => {
   it("rascunho nunca aparece na busca", async () => {
     await createContent({ type: "article", vertical: "autor-escritor", slug: "secreto", title: "Secreto", bodyMd: "draft" }, null);
     expect(await search("secreto")).toHaveLength(0);
+  });
+});
+
+describe("livros: importação", () => {
+  beforeEach(resetDb);
+
+  it("publica uma vez e respeita o que o autor fizer depois no CMS", async () => {
+    const book = { slug: "livro-teste", title: "Livro teste", bodyMd: "texto" };
+    expect(await importBook(book)).toBe(true);
+    const [c] = await db.select().from(schema.contents);
+    expect(await publishedTitle(c.id)).toBe("Livro teste");
+    await transition(c.id, "archived", null);
+    expect(await importBook(book)).toBe(false);
+    const all = await db.select().from(schema.contents);
+    expect(all.map((x) => x.status)).toEqual(["archived"]);
+    expect(await db.select().from(schema.skus)).toHaveLength(0);
   });
 });
 
