@@ -38,9 +38,6 @@
 .gs-seg { display: flex; gap: 6px; margin: 12px 0; }
 .gs-seg button { min-height: 38px; padding: 0 14px; border: 1px solid var(--color-navy); border-radius: 99px; background: transparent; color: var(--color-navy); cursor: pointer; }
 .gs-seg button[aria-pressed="true"], .gs-seg button[aria-selected="true"] { background: var(--color-navy); color: #fff; }
-.gs-audio { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.gs-audio button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 99px; background: var(--color-accent); color: #161616; font-weight: 600; cursor: pointer; }
-.gs-audio small { font-size: 12px; color: #666; }
 .gs-panel audio { width: 100%; margin: 8px 0; }
 .gs-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .gs-acts a, .gs-acts button { display: inline-grid; place-items: center; min-height: 40px; padding: 0 14px; border: 0; border-radius: 99px; background: #1ed760; color: #000; font: 600 14px var(--font-sans); text-decoration: none; cursor: pointer; }

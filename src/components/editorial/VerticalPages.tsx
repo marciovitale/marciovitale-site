@@ -7,7 +7,7 @@ import { absoluteUrl, formatDate } from "@/lib/site";
 import { Breadcrumbs, Container, EmptyState, PageHeader } from "@/components/ui/States";
 import { EditorialCard } from "@/components/editorial/Cards";
 import { publicPathFor } from "@/modules/content/paths";
-import { contentNarrationText } from "@/modules/narration/text";
+import { contentNarrationText, verticalNarrationText } from "@/modules/narration/text";
 import { Narration } from "@/components/narration/Narration";
 import { RelatedPages } from "@/components/editorial/CmsPage";
 
@@ -17,7 +17,7 @@ export async function VerticalIndex({ vertical, children }: { vertical: Vertical
   return (
     <Container className="py-16 md:py-24">
       <PageHeader eyebrow={v.code} title={v.title} intro={v.description} />
-      <Narration text={`${v.title}. ${v.description}`} label="Ouvir a apresentação" />
+      <Narration text={verticalNarrationText(v)} label="Ouvir a apresentação" />
       <RelatedPages section={vertical} title="Sobre esta seção" />
       {children}
       {items.length > 0 ? (

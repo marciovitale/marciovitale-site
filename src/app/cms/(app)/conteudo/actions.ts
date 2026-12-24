@@ -4,7 +4,7 @@ import { z } from "zod";
 import { after } from "next/server";
 import { bool, guarded, invalidate, optStr, str, type ActionState } from "@/lib/cms/actions";
 import { VERTICALS } from "@/modules/content/verticals";
-import { narrateAllPublished, narrateContent } from "@/modules/narration/service";
+import { narrateAll, narrateContent } from "@/modules/narration/service";
 import { createContent, restoreVersion, saveDraft, transition } from "@/modules/content/service";
 import { can } from "@/lib/auth/rbac";
 import { SLUG_RE } from "@/lib/slug";
@@ -76,7 +76,7 @@ export async function transitionAction(id: string, _: ActionState, fd: FormData)
       // datetime-local é interpretado no fuso de exibição (America/Sao_Paulo, UTC-3) e persistido em UTC.
       const scheduleAt = scheduleRaw ? new Date(`${scheduleRaw}:00-03:00`) : undefined;
       await transition(id, to, u.userId, { scheduleAt });
-      // Ao publicar, gera a narração da versão no ar (sem travar o CMS; se falhar, o site usa a voz do navegador).
+      // Ao publicar, gera a narração da versão no ar (sem travar o CMS; se falhar, o cron diário tenta de novo).
       if (to === "published") {
         after(async () => {
           const r = await narrateContent(id).catch((e) => ({ status: "failed" as const, reason: e instanceof Error ? e.message : "erro" }));
@@ -106,7 +106,7 @@ export async function narrateAction(id: string, _: ActionState): Promise<ActionS
       invalidate("narration");
       return { message: r.created ? `Narração gerada (${r.voice}).` : "A narração desta versão já existe." };
     }
-    return { error: `Narração não gerada: ${r.reason}. Enquanto isso, o site lê o texto com a voz do navegador.` };
+    return { error: `Narração não gerada: ${r.reason}. O botão “Ouvir” aparece no site quando ela ficar pronta.` };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Erro" };
   }
@@ -114,13 +114,11 @@ export async function narrateAction(id: string, _: ActionState): Promise<ActionS
 
 export async function narrateAllAction(_: ActionState): Promise<ActionState> {
   try {
-    const out = await guarded("content:publish", () => narrateAllPublished(10));
-    invalidate("narration");
-    const made = out.filter((o) => o.result.status === "ready" && o.result.created).length;
-    const fail = out.find((o) => o.result.status !== "ready");
-    return fail
-      ? { error: `${made} narração(ões) gerada(s). Parou em ${fail.slug}: ${"reason" in fail.result ? fail.result.reason : ""}.` }
-      : { message: made ? `${made} narração(ões) gerada(s).` : "Todos os textos publicados já têm narração." };
+    const out = await guarded("content:publish", () => narrateAll({ maxItems: 40, maxMs: 60_000 }));
+    invalidate("narration", "art");
+    const made = `${out.made.length} narração(ões) gerada(s)`;
+    if (out.stopped) return { error: `${made}. Faltam ${out.pending}: ${out.stopped}.` };
+    return { message: out.pending ? `${made}. Faltam ${out.pending}; clique de novo ou aguarde a rotina diária.` : out.made.length ? `${made}.` : "Todos os textos publicados já têm narração." };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Erro" };
   }

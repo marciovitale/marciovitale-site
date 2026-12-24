@@ -9,7 +9,10 @@ async function run(req: Request) {
   if (!secret || !safeEqual(auth, `Bearer ${secret}`)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const result = await runAllJobs();
   if (result.published.length) revalidateTag("content", "max");
-  if (result.narrations.length) revalidateTag("narration", "max");
+  if (result.narrations.length) {
+    revalidateTag("narration", "max");
+    revalidateTag("art", "max");
+  }
   if (result.webhooks.length || result.reservations.length) revalidateTag("art", "max");
   console.info(JSON.stringify({ level: "info", msg: "jobs.run", published: result.published.length, webhooks: result.webhooks.length, reservations: result.reservations.length, outbox: result.outbox.length }));
   return NextResponse.json(result, { headers: { "cache-control": "no-store" } });

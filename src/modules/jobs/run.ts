@@ -5,7 +5,7 @@ import { expireReservations, processPendingWebhooks } from "@/modules/commerce/s
 import { getGateway } from "@/modules/commerce/runtime";
 import { buildHandlers } from "./handlers";
 import { runOutbox } from "./outbox";
-import { narrateAllPublished, narrationConfigured } from "@/modules/narration/service";
+import { narrateAll } from "@/modules/narration/service";
 
 /** Execução de cron: lotes curtos, idempotentes. */
 export async function runAllJobs() {
@@ -15,9 +15,7 @@ export async function runAllJobs() {
   const webhooks = gateway ? await processPendingWebhooks(gateway) : [];
   const reservations = await expireReservations(gateway);
   const outbox = await runOutbox(buildHandlers(gateway), 25);
-  // Narração do que foi publicado por agendamento ou ficou sem áudio (idempotente, poucos por execução).
-  const narrations = narrationConfigured()
-    ? (await narrateAllPublished(5).catch(() => [])).filter((n) => n.result.status === "ready" && n.result.created).map((n) => n.slug)
-    : [];
+  // Narração do que ficou sem áudio (idempotente, com limite de tempo por execução).
+  const narrations = (await narrateAll({ maxItems: 60, maxMs: 120_000 }).catch(() => null))?.made ?? [];
   return { published, webhooks, reservations, outbox, narrations };
 }

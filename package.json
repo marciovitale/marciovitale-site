@@ -14,11 +14,10 @@
     "owner:create": "tsx --env-file-if-exists=.env --conditions=react-server scripts/create-owner.ts",
     "seed": "tsx --env-file-if-exists=.env --conditions=react-server scripts/seed.ts",
     "import:catalog": "tsx --env-file-if-exists=.env --conditions=react-server scripts/import-catalog.ts",
-    "audio:generate": "tsx --env-file-if-exists=.env --conditions=react-server scripts/generate-audio.ts",
     "import:art": "tsx --env-file-if-exists=.env --conditions=react-server scripts/import-art.ts",
     "narration:generate": "tsx --env-file-if-exists=.env --conditions=react-server scripts/narrate.ts",
     "test:e2e": "playwright test",
-    "vercel-build": "pnpm db:migrate && pnpm seed && pnpm import:catalog && pnpm narration:generate && pnpm audio:generate && next build"
+    "vercel-build": "pnpm db:migrate && pnpm seed && pnpm import:catalog && pnpm narration:generate && next build"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
