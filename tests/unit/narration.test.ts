@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { contentNarrationText, narrationLocator, speechFromMarkdown, summaryIsRepeated } from "@/modules/narration/text";
+import { failureReason } from "@/modules/narration/elevenlabs";
+import { artworkNarrationText, contentNarrationText, narrationLocator, speechFromMarkdown, summaryIsRepeated } from "@/modules/narration/text";
 import { LONG_TEXT_CHARS, NARRATION_VOICES, narrationVoice } from "@/modules/narration/voices";
 
 const body = "Minha prática nasce da vontade de criar.\r\n\r\n**Zero por cento de compromisso com a perfeição.**";
@@ -27,5 +28,15 @@ describe("narração", () => {
     expect(narrationVoice("curto").id).toBe(NARRATION_VOICES.carla.id);
     expect(narrationVoice("x".repeat(LONG_TEXT_CHARS + 1)).id).toBe(NARRATION_VOICES.christine.id);
     expect(narrationVoice("x", "forced").id).toBe("forced");
+  });
+
+  it("obra: anuncia a leitura curatorial, lê os dois textos e não soletra o código de inventário", () => {
+    expect(artworkNarrationText({ title: "Sem título (MV-GC-P01)", narrativeShort: "Curto.", narrativeLong: "Longo." })).toBe("Sem título. Leitura curatorial.\n\nCurto.\n\nLongo.");
+    expect(artworkNarrationText({ title: "Combustão", narrativeShort: null, narrativeLong: " " })).toBeNull();
+  });
+
+  it("cota esgotada (401 da ElevenLabs) não é confundida com chave recusada", () => {
+    expect(failureReason({ status: 401, detail: '{"detail":{"code":"quota_exceeded"}}' })).toMatch(/créditos/);
+    expect(failureReason({ status: 401, detail: "invalid_api_key" })).toMatch(/chave/);
   });
 });
