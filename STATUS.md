@@ -123,3 +123,10 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Fichas completas: 18 títulos vêm do texto escrito na obra, 1 do nome do arquivo (Abstrato I - MMXXV) e 25 são proposta. Ano lido na assinatura (2018 a 2026). Leituras, núcleos e cores são proposta. O link do arquivo de origem fica no fato `arquivo_de_origem`.
 - 14 obras têm `conferir_antes_de_publicar`: retratos e nomes de pessoas reais, versos de canções, nome de banda, temas políticos, palavrão e estudos.
 - Pendente do autor: revisar e liberar a coleção no CMS.
+
+## Livro ORQESTRA em Autor & Escritor (2026-12-24)
+
+- Pedido do autor: capa e citações do livro na área de Palavras. Conteúdo do tipo `book` em `/autor-escritor/orqestra`, em destaque no topo de `/autor-escritor` e na parede do 3º pavimento da galeria virtual.
+- Fonte da capa, das citações e dos dados da edição: site oficial do livro (orqestra.team). `pnpm import:books` publica uma única vez por banco; edições ou arquivamento no CMS são mantidos.
+- Só apresentação e link para o site do livro: sem preço, botão de compra ou link de loja (ADR 0006).
+- CMS: em livros, a capa é uma imagem da Mídia do site e as citações são os blocos `>` do texto.

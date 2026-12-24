@@ -497,7 +497,7 @@ function ArtPanel({ it, holoTrue, setHoloTrue, onBig }: { it: Extract<WallItem, 
       </div>
       <div className="gs-acts">
         <button type="button" onClick={onBig}>Ampliar holograma</button>
-        {it.href && <Link href={it.href}>Ficha completa da obra</Link>}
+        {it.href && <Link href={it.href}>{it.linkLabel ?? "Ficha completa da obra"}</Link>}
       </div>
     </>
   );

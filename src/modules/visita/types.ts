@@ -19,6 +19,8 @@ export type WallItem =
       audio?: string | null;
       /** Só apreciação: exibida num totem de acrílico no meio do salão, nunca à venda. */
       totem?: boolean;
+      /** Rótulo do link do painel (padrão: "Ficha completa da obra"). */
+      linkLabel?: string;
     }
   | {
       kind: "link";

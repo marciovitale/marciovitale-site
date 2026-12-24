@@ -4,6 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { db, schema } from "@/lib/db";
 import { floorVoice, introLocator } from "./voices";
 import { getPublicCollection, listFeaturedArtworks, listShowcaseArtworks, type PublicArtwork } from "@/modules/art/queries";
+import { bookCover, bookQuotes } from "@/modules/content/books";
 import { listPublished } from "@/modules/content/queries";
 import { listAlbums } from "@/modules/music/albums";
 import { listUpcomingEvents } from "@/modules/events/service";
@@ -177,7 +178,13 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
         { kind: "link", side: "L", d: 700, title: "Autor & Escritor", sub: "livros, artigos e publicações", href: "/autor-escritor", dark: true },
         { kind: "link", side: "R", d: 1000, title: "Pensamentos & Poesias", sub: "ensaios curtos, poesias e aforismos", href: "/pensamentos-poesias", dark: true },
       );
-      [...books, ...poems].forEach((c, i) => items.push({ kind: "link", side: alt(i), d: 1400 + i * 380, title: c.title, sub: c.summary ?? "", href: `/${c.vertical}/${c.slug}` }));
+      [...books, ...poems].forEach((c, i) => {
+        const cover = c.type === "book" ? bookCover(c.meta) : null;
+        const href = `/${c.vertical}/${c.slug}`;
+        // Livro com capa: a capa vai para a parede, com a primeira citação no painel.
+        if (cover) items.push({ kind: "art", side: alt(i), d: 1400 + i * 380, w: 193, h: 300, title: c.title, caption: c.summary ?? "", href, linkLabel: "Abrir a página do livro", img: { url: cover, alt: `Capa do livro ${c.title}` }, text: bookQuotes(c.bodyMd)[0]?.text ?? null });
+        else items.push({ kind: "link", side: alt(i), d: 1400 + i * 380, title: c.title, sub: c.summary ?? "", href });
+      });
       break;
     }
     case "gestao":
