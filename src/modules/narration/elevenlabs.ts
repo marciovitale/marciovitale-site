@@ -71,5 +71,11 @@ export function elevenLabs(key: string, model = "eleven_multilingual_v2") {
     return { tier: s.tier ?? "free", limit, remaining: Math.max(0, limit - (s.character_count ?? 0)), resetsAt: s.next_character_count_reset_unix ? new Date(s.next_character_count_reset_unix * 1000) : null };
   };
 
-  return { speak, plan };
+  /** A conta fala com as vozes escolhidas? Sem permissão de ler o plano, testa com uma palavra (custo mínimo). */
+  const isPaid = async (v: Voice): Promise<boolean> => {
+    const p = await plan();
+    return p ? p.tier !== "free" : Buffer.isBuffer(await tts(v.id, "Olá."));
+  };
+
+  return { speak, plan, isPaid };
 }

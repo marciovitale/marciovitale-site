@@ -12,6 +12,7 @@ const log = (m: string) => console.log(`narration:generate: ${m}`);
 async function main() {
   const p = await narrationPlan();
   if (p) log(`plano ${p.tier}, ${p.remaining} de ${p.limit} créditos restantes${p.resetsAt ? `, renova em ${p.resetsAt.toISOString().slice(0, 10)}` : ""}.`);
+  else log("a chave não tem permissão para ler o plano da conta (User: Read); o plano é deduzido pela voz.");
   const out = await narrateAll({ maxItems: 600, maxMs: 10 * 60_000 });
   log(`${out.made.length} narrações novas, ${out.pending} faltando (${out.pendingChars} caracteres)${out.stopped ? `: ${out.stopped}` : ""}.`);
 }

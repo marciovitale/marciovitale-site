@@ -198,8 +198,7 @@ export type NarrateAllResult = { made: string[]; pending: number; pendingChars: 
 export async function narrateAll({ maxItems, maxMs }: { maxItems: number; maxMs: number }): Promise<NarrateAllResult> {
   const blocked = narrationBlockedReason();
   const tts = blocked ? null : client();
-  const plan = tts ? await tts.plan() : null;
-  const paid = Boolean(plan && plan.tier !== "free");
+  const paid = tts ? await tts.isPaid(narrationVoice("", config().ELEVENLABS_VOICE_ID)).catch(() => false) : false;
   const queue = await pendingNarrations(paid);
   const total = queue.length;
   const made: string[] = [];

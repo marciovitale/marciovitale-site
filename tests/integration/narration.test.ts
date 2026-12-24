@@ -12,9 +12,10 @@ import { db, schema } from "@/lib/db";
 import { narrateAll, pendingNarrations } from "@/modules/narration/service";
 
 /** ElevenLabs falsa: no gratuito recusa as vozes escolhidas; ao acabar a cota responde 401 quota_exceeded. */
-function fakeElevenLabs(tier: "free" | "creator", quota = Infinity) {
+function fakeElevenLabs(tier: "free" | "creator", quota = Infinity, canReadPlan = true) {
   const spoken: string[] = [];
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    if (url.endsWith("/subscription") && !canReadPlan) return new Response("missing_permissions", { status: 401 });
     if (url.endsWith("/subscription")) return Response.json({ tier, character_count: 0, character_limit: 10_000 });
     if (url.endsWith("/voices")) return Response.json({ voices: [{ voice_id: "sarah", name: "Sarah", category: "premade" }] });
     if (tier === "free" && !url.includes("/sarah?")) return new Response('{"detail":{"code":"paid_plan_required"}}', { status: 402 });
@@ -79,6 +80,16 @@ describe("narração de todo o site", () => {
     await db.update(schema.artworks).set({ narrativeShort: "Texto novo." }).where(eq(schema.artworks.id, w.id));
     expect((await narrateAll(all)).made).toEqual(["t-1"]);
     expect(await audioOf(w.id)).toHaveLength(1);
+  });
+
+  it("sem permissão para ler o plano, descobre o plano pago pela voz", async () => {
+    const w = await makeWork("T-1");
+    fakeElevenLabs("free", Infinity, false);
+    await narrateAll(all);
+    expect((await audioOf(w.id))[0].credit).toMatch(/provisória/);
+    fakeElevenLabs("creator", Infinity, false);
+    await narrateAll(all);
+    expect((await audioOf(w.id))[0].credit).toBe("Voz sintética ElevenLabs (Rafaella)");
   });
 
   it("não troca gravação própria nem gera em build de prévia", async () => {
