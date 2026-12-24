@@ -109,7 +109,6 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
   );
 
   const stopAudio = () => {
-    window.speechSynthesis?.cancel();
     document.querySelectorAll<HTMLAudioElement>(".gs-panel audio").forEach((a) => a.pause());
   };
 
@@ -455,32 +454,8 @@ function ItemPanel({ it, video, holoTrue, setHoloTrue, onBig }: { it: WallItem; 
   return <h2 id="gs-p-t">{"title" in it ? it.title : ""}</h2>;
 }
 
-function AudioDescription({ title, text, audio }: { title: string; text?: string | null; audio?: string | null }) {
-  const [speaking, setSpeaking] = useState(false);
-  if (audio) return <audio controls src={audio} preload="none" aria-label={`Audiodescrição de ${title}`} />;
-  if (!text || typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-  const speak = () => {
-    const s = window.speechSynthesis;
-    if (speaking) {
-      s.cancel();
-      setSpeaking(false);
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(`${title}. ${text}`);
-    u.lang = "pt-BR";
-    const v = s.getVoices().find((x) => x.lang.toLowerCase().startsWith("pt"));
-    if (v) u.voice = v;
-    u.onend = () => setSpeaking(false);
-    s.cancel();
-    s.speak(u);
-    setSpeaking(true);
-  };
-  return (
-    <p className="gs-audio">
-      <button type="button" onClick={speak}>{speaking ? "Parar audiodescrição" : "Ouvir audiodescrição"}</button>
-      <small>voz provisória do navegador, até a gravação oficial</small>
-    </p>
-  );
+function AudioDescription({ title, audio }: { title: string; audio?: string | null }) {
+  return audio ? <audio controls src={audio} preload="none" aria-label={`Audiodescrição de ${title}`} /> : null;
 }
 
 function ArtPanel({ it, holoTrue, setHoloTrue, onBig }: { it: Extract<WallItem, { kind: "art" }>; holoTrue: boolean; setHoloTrue: (v: boolean) => void; onBig: () => void }) {
@@ -490,7 +465,7 @@ function ArtPanel({ it, holoTrue, setHoloTrue, onBig }: { it: Extract<WallItem, 
       {it.totem && <p className="gs-badge">Obra para apreciação · não está à venda</p>}
       {it.caption && <p className="gs-cap">{it.caption}</p>}
       {it.text && <p className="gs-text">{it.text}</p>}
-      <AudioDescription title={it.title} text={it.text} audio={it.audio} />
+      <AudioDescription title={it.title} audio={it.audio} />
       <div className="gs-seg" role="group" aria-label="Projeção">
         <button type="button" aria-pressed={!holoTrue} onClick={() => setHoloTrue(false)}>Holograma</button>
         <button type="button" aria-pressed={holoTrue} onClick={() => setHoloTrue(true)}>Cores reais</button>

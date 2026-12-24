@@ -99,7 +99,7 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
               </div>
             ) : (
               <div className="space-y-2 text-sm">
-                <p><Badge tone="warn">sem áudio gravado</Badge> No site, o botão “Ouvir” usa a voz do navegador até a narração ficar pronta.</p>
+                <p><Badge tone="warn">sem áudio gravado</Badge> O botão “Ouvir” só aparece no site quando a narração ficar pronta.</p>
                 {narrationConfigured() ? (
                   <ActionForm action={narrateAction.bind(null, c.id)} className="">
                     <Button variant="secondary" disabled={!canPublish}>Gerar narração agora</Button>

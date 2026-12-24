@@ -8,7 +8,7 @@ import { ArtViewer } from "@/components/art/ArtViewer";
 import { AddToCart } from "@/components/commerce/AddToCart";
 import { formatMoney } from "@/lib/money";
 import { absoluteUrl } from "@/lib/site";
-import { Narration } from "@/components/narration/Narration";
+import { NarrationPlayer } from "@/components/narration/NarrationPlayer";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -92,7 +92,7 @@ async function Artwork({ params }: Props) {
         <aside className="lg:col-span-4">
           <h1 className="text-4xl text-navy">{a.title}</h1>
           {a.narrativeShort && <p className="mt-4 text-lg text-ink/80">{a.narrativeShort}</p>}
-          {(a.narrativeShort || a.narrativeLong) && <Narration text={[`${a.title}.`, a.narrativeShort, a.narrativeLong].filter(Boolean).join("\n\n")} label="Ouvir sobre a obra" />}
+          <NarrationPlayer audioUrl={a.audio} label="Ouvir sobre a obra" />
           <dl className="mt-8 divide-y divide-line border-y border-line text-sm">
             {facts.filter(([, v]) => v).map(([k, v]) => (
               <div key={k} className="grid grid-cols-3 gap-2 py-2.5"><dt className="text-muted">{k}</dt><dd className="col-span-2">{v}</dd></div>
