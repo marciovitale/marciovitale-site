@@ -115,3 +115,11 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - "Ampliar holograma" no painel da obra/álbum: o holograma vem para a frente do visitante e ocupa ~3/4 da altura da tela; painel vira barra compacta com "Reduzir".
 - Displays de acrílico: vitrines viram paradas (olhar inclinado para baixo) e, junto com os totens, são percorridas pelo botão "Displays de acrílico (n/N)".
 - Vídeos das TVs: botão "Tela cheia" (Fullscreen API; iOS usa webkitEnterFullscreen); ao sair, a TV continua tocando.
+
+## Coleção Procreate importada como rascunho (2026-12-24)
+
+- Fonte: 44 JPEGs da pasta "Coleção Procreate" do Drive do autor. `content-import/procreate`, coleção nova MV-PR, na ordem de envio. Imagens em webp, até 2048 px de largura; o painel Rock'n Roll (P08) fica em 4096 px por causa dos nomes miúdos.
+- `pnpm import:catalog` cria tudo em RASCUNHO: obra não pública, direitos `pending`, imagem `approved=false`, coleção não pública, sem preço nem SKU. Nenhuma imagem repete obra do acervo (comparação visual automática).
+- Fichas completas: 18 títulos vêm do texto escrito na obra, 1 do nome do arquivo (Abstrato I - MMXXV) e 25 são proposta. Ano lido na assinatura (2018 a 2026). Leituras, núcleos e cores são proposta. O link do arquivo de origem fica no fato `arquivo_de_origem`.
+- 14 obras têm `conferir_antes_de_publicar`: retratos e nomes de pessoas reais, versos de canções, nome de banda, temas políticos, palavrão e estudos.
+- Pendente do autor: revisar e liberar a coleção no CMS.
