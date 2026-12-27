@@ -611,7 +611,7 @@ function PageFace({ page, rect, spine, size }: { size?: PageSize; page: FaceCont
   const gutter = spine === "right" ? "linear-gradient(to left, rgba(0,0,0,0.14), transparent 9%)" : spine === "left" ? "linear-gradient(to right, rgba(0,0,0,0.14), transparent 9%)" : undefined;
   if (size && page !== "blank" && page.node) {
     return (
-      <div className="pointer-events-none absolute overflow-hidden bg-[#fbfaf6] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}>
+      <div className="pointer-events-none absolute overflow-hidden paper bg-[#fbfaf6] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}>
         <div className="origin-top-left" style={{ width: size.w, height: size.h, transform: `scale(${rect.w / size.w})` }}>{page.node}</div>
         {gutter && <div className="absolute inset-0" style={{ backgroundImage: gutter }} />}
       </div>
@@ -619,7 +619,7 @@ function PageFace({ page, rect, spine, size }: { size?: PageSize; page: FaceCont
   }
   return (
     <figure
-      className="pointer-events-none absolute m-0 flex items-center justify-center bg-[#fbfaf6] p-3 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] md:p-6"
+      className="pointer-events-none absolute m-0 flex items-center justify-center paper bg-[#fbfaf6] p-3 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] md:p-6"
       style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, backgroundImage: page === "blank" ? "linear-gradient(to right, #f1efe8, #fbfaf6)" : gutter }}
     >
       {page !== "blank" && (
