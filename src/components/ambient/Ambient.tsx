@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { createSignal } from "./signal";
 
 /** Preferência "pausar animação", trocada pelo botão do rodapé. */
 export const MOTION_KEY = "mv-fundo-pausado";
@@ -15,7 +16,6 @@ export function isMotionPaused() {
 
 /** Retícula de pontos em onda, na mesma diagonal dos feixes. Perto do cursor os pontos crescem. */
 function drawDots(ctx: CanvasRenderingContext2D, w: number, h: number, t: number, scroll: number, px: number, py: number, calm: number) {
-  ctx.clearRect(0, 0, w, h);
   const cos = Math.cos(ANGLE), sin = Math.sin(ANGLE);
   const reach = (w * cos + h * sin) / 2 + STEP;
   const along = (w * sin + h * cos) / 2 + STEP;
@@ -48,7 +48,7 @@ function drawDots(ctx: CanvasRenderingContext2D, w: number, h: number, t: number
 }
 
 /**
- * Fundo vivo do site: feixes diagonais, retícula em onda e parallax. O cursor e a rolagem movem cada camada
+ * Fundo vivo do site: feixes diagonais, sinal de códigos e números, retícula em onda e parallax. O cursor e a rolagem movem cada camada
  * numa profundidade; elementos com a classe `depth` (data-depth, data-rise) entram no mesmo movimento.
  * Só CSS e canvas 2D, para funcionar também sem aceleração gráfica.
  */
@@ -59,15 +59,22 @@ export function Ambient() {
   useEffect(() => {
     const el = root.current!, cv = canvas.current!;
     const ctx = cv.getContext("2d");
+    const drawSignal = createSignal();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const layers = document.getElementsByClassName("depth") as HTMLCollectionOf<HTMLElement>;
     const hero = document.getElementsByClassName("persona-lit");
     const cursor = { x: -999, y: -999, tx: 0, ty: 0, mx: 0, my: 0 };
-    let w = 0, h = 0, raf = 0, last = 0, clock = 0, still = false;
+    let w = 0, h = 0, raf = 0, last = 0, clock = 6, still = false;
     let lit: HTMLElement | null = null;
 
     const calmness = () => (hero.length ? Math.min(1, scrollY / Math.max(1, h * 0.8)) : 1);
-    const paint = () => ctx && drawDots(ctx, w, h, clock, scrollY, cursor.x, cursor.y, calmness());
+    function paint() {
+      if (!ctx) return;
+      const calm = calmness();
+      ctx.clearRect(0, 0, w, h);
+      drawSignal(ctx, w, h, clock, calm, cursor.mx, cursor.my, scrollY);
+      drawDots(ctx, w, h, clock, scrollY, cursor.x, cursor.y, calm);
+    }
 
     function place() {
       const calm = calmness();

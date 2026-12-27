@@ -50,7 +50,7 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Todo o site público fica escuro: fundo animado (`src/components/ambient/`) com feixes de ouro em diagonal e retícula de pontos em onda, superfícies de vidro translúcido e títulos em gradiente. Papel (mural, revista, flipbook, passe-partout) continua claro pela regra `.paper` de `ambient.css`.
 - Parallax: `Ambient.tsx` move as camadas com o cursor e a rolagem; classe `depth` (data-depth, data-rise) põe um elemento no movimento, `tilt` inclina na direção do cursor e `drift` desloca na rolagem (só onde há `animation-timeline`).
 - "Reduzir movimento" desliga tudo; o rodapé tem "Pausar animação do fundo". Só CSS e canvas 2D, sem WebGL.
-- Pendente: a animação de referência do Pinterest não pôde ser aberta no ambiente de desenvolvimento.
+- A animação de referência (Pinterest, autoria desconhecida) não foi copiada: `signal.ts` recria a linguagem com desenho próprio, palavras do site e códigos das coleções.
 
 ## Um Vitale para cada habilidade (2026-12-27)
 - Home, quatro verticais e Sobre abrem com o retrato do autor de cada habilidade: Composição & Música (chapéu e guitarra), Design e Criatividade (camisa jeans), Gestão e Tecnologia (terno preto), Letras e Poesias (chapéu e sobretudo). Textos e caminhos em `src/modules/content/personas.ts`; visual em `src/components/persona/`.

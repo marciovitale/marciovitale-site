@@ -16,7 +16,7 @@ body:has(.site) { background: #070a1a; }
   background:
     radial-gradient(70% 60% at 85% 0%, rgb(44 62 150 / 0.5), transparent),
     radial-gradient(60% 70% at 0% 100%, rgb(74 48 140 / 0.38), transparent),
-    linear-gradient(150deg, #0b1130, #070a1a 55%, #0a0d24);
+    linear-gradient(150deg, #080d28, #04060f 55%, #070a1e);
   transition: --glow 0.9s ease;
 }
 /* Sem JavaScript, as páginas com retrato já nascem com os feixes em cena. */
@@ -130,3 +130,7 @@ body:has(.site) { background: #070a1a; }
 /* Retrato em preto e branco que se dissolve no fundo. */
 .author-photo { width: min(100%, 25rem); height: auto; margin: -5rem 0 -6rem; mix-blend-mode: lighten; filter: brightness(1.2); mask: linear-gradient(transparent, #000 15% 72%, transparent 96%), linear-gradient(90deg, transparent, #000 20% 80%, transparent); mask-composite: intersect; }
 .author-photo ~ * { position: relative; }
+
+/* Imagem que falha ao carregar não alarga a página no celular. */
+.site article.group { min-width: 0; }
+.site .art-mat { overflow: hidden; }
