@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { Container, EmptyState, Loading, PageHeader } from "@/components/ui/States";
 import { verticalByKey } from "@/modules/content/verticals";
 import { listNetworks, type Network, type NetworkPost } from "@/modules/social/queries";
+import type { Article } from "@/modules/social/rss";
+import { formatDate } from "@/lib/site";
 import { providerLabel } from "@/modules/social/providers";
 import { NewsletterForm } from "@/components/editorial/NewsletterForm";
 import { SocialEmbed } from "@/components/social/SocialEmbed";
@@ -36,6 +38,28 @@ function Posts({ network, posts }: { network: Network; posts: NetworkPost[] }) {
   );
 }
 
+/** Textos do Substack, com capa e resumo; a leitura é lá. */
+function Articles({ network, articles }: { network: Network; articles: Article[] }) {
+  return (
+    <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      {articles.map((a) => (
+        <li key={a.url}>
+          <a href={a.url} rel="noopener noreferrer" target="_blank" className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface hover:border-navy">
+            {/* eslint-disable-next-line @next/next/no-img-element -- capa servida pelo próprio Substack */}
+            {a.image && <img src={a.image} alt="" loading="lazy" className="aspect-[3/2] w-full object-cover" />}
+            <span className="flex flex-1 flex-col p-6">
+              <span className="font-display text-2xl text-navy">{a.title}</span>
+              {a.summary && <span className="mt-2 text-ink/80">{a.summary}</span>}
+              {a.date && <span className="mt-3 text-sm text-muted">{formatDate(a.date)}</span>}
+              <span className="mt-auto pt-4 text-sm text-navy">Ler no {providerLabel(network.provider)} ↗</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function NetworkSection({ network: n }: { network: Network }) {
   const label = providerLabel(n.provider);
   const more = n.posts.slice(FIRST);
@@ -49,14 +73,15 @@ function NetworkSection({ network: n }: { network: Network }) {
         <a href={n.url} rel="noopener noreferrer me" target="_blank" className="text-navy underline underline-offset-4">Abrir perfil no {label} ↗</a>
       </div>
       {n.feed && <div className="max-w-3xl"><SocialEmbed provider={n.provider} src={n.feed} title={`Publicações recentes de ${n.handle} no ${label}`} /></div>}
-      {n.posts.length > 0 && <div className={n.feed ? "mt-8" : ""}><Posts network={n} posts={n.posts.slice(0, FIRST)} /></div>}
+      {n.articles.length > 0 && <Articles network={n} articles={n.articles} />}
+      {n.posts.length > 0 && <div className={n.feed || n.articles.length ? "mt-8" : ""}><Posts network={n} posts={n.posts.slice(0, FIRST)} /></div>}
       {more.length > 0 && (
         <details className="mt-6">
           <summary className="cursor-pointer text-navy underline underline-offset-4">Mais publicações ({more.length})</summary>
           <div className="mt-6"><Posts network={n} posts={more} /></div>
         </details>
       )}
-      {!n.feed && n.posts.length === 0 && <p className="text-muted">As publicações desta rede ficam no perfil.</p>}
+      {!n.feed && n.articles.length === 0 && n.posts.length === 0 && <p className="text-muted">As publicações desta rede ficam no perfil.</p>}
     </section>
   );
 }

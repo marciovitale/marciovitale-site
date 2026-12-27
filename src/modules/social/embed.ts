@@ -7,6 +7,8 @@ export type PostRef = { url: string; embed: string | null; postedAt: Date | null
 const IG_POST = /^\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]{5,40})(?:\/|$)/;
 const IG_PROFILE = /^\/([\w.]{1,30})\/?$/;
 const LI_POST = /(?:urn:li:|-)(activity|share|ugcPost)[:-](\d{15,22})(?!\d)/;
+/** Artigos e newsletters: páginas públicas que o LinkedIn não deixa incorporar; entram como cartão com link. */
+const LI_ARTICLE = /^\/(?:pulse|newsletters)\/[^/]+\/?$/;
 const SPOTIFY = /^\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show)\/([A-Za-z0-9]{22})(?:\/|$)/;
 const SPOTIFY_ARTIST = /^\/(?:intl-[a-z-]+\/)?artist\/([A-Za-z0-9]{22})(?:\/|$)/;
 const YT_ID = /^[\w-]{11}$/;
@@ -44,6 +46,7 @@ export function parsePost(provider: string, accountUrl: string, raw: string): Po
     return { url, embed: `${url}embed/captioned/`, postedAt: null };
   }
   if (provider === "linkedin") {
+    if (onHost(u, "linkedin.com") && LI_ARTICLE.test(u.pathname)) return { url: `https://www.linkedin.com${u.pathname}`, embed: null, postedAt: null };
     const m = onHost(u, "linkedin.com") ? LI_POST.exec(decodeURIComponentSafe(u.pathname)) : null;
     if (!m) return null;
     const urn = `urn:li:${m[1]}:${m[2]}`;

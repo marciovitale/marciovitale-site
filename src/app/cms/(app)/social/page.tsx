@@ -8,6 +8,7 @@ import { ActionForm } from "@/components/cms/ActionForm";
 import { Badge, Button, Check, CmsHeader, Field, Section, Select, Table, TextArea } from "@/components/cms/ui";
 import { SOCIAL_PROVIDERS, providerLabel } from "@/modules/social/providers";
 import { formatDate } from "@/lib/site";
+import { substackFeedUrl } from "@/modules/social/rss";
 import { parsePost, profileFeed } from "@/modules/social/embed";
 import { addFeedItems, saveAccount, updateFeedItem } from "./actions";
 
@@ -42,11 +43,11 @@ async function Hub() {
           <div className="self-end"><Button variant="secondary">Salvar canal</Button></div>
         </ActionForm>
       </Section>
-      <Section title="Publicações em Nas Redes" description="O que o visitante vê em cada rede. Instagram, Spotify e canais do YouTube mostram as publicações mais recentes do perfil sozinhos. No LinkedIn, e para destacar uma publicação antiga em qualquer rede, cole aqui o link dela.">
+      <Section title="Publicações em Nas Redes" description="O que o visitante vê em cada rede. Instagram, Spotify, Substack e canais do YouTube mostram as publicações mais recentes do perfil sozinhos. No LinkedIn (posts, artigos e newsletter), e para destacar uma publicação antiga em qualquer rede, cole aqui o link dela.">
         <div className="space-y-8">
           {accounts.map((a) => {
             const items = feed.filter((i) => i.accountId === a.id);
-            const auto = profileFeed(a.provider, a.url);
+            const auto = profileFeed(a.provider, a.url) ?? (a.provider === "substack" ? substackFeedUrl(a.url) : null);
             return (
               <div key={a.id} className="border-t border-line pt-4 first:border-0 first:pt-0">
                 <h3 className="text-lg text-navy">{providerLabel(a.provider)} — {a.handle}</h3>
