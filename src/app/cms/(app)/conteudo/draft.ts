@@ -45,6 +45,7 @@ export function draftFrom(fd: FormData) {
   // Artigo que também é edição da revista.
   if (bool(fd, "magazine")) {
     meta.magazine = true;
+    if (str(fd, "magazineKind", 10) === "artigo") meta.magazineKind = "artigo";
     const coverId = optStr(fd, "magazineCoverId", 36);
     if (coverId) meta.magazineCoverId = z.uuid("Capa da revista inválida.").parse(coverId);
     const date = optStr(fd, "magazineDate", 10);

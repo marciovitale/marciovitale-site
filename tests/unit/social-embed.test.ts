@@ -1,3 +1,4 @@
+import { magazinePath } from "@/modules/social/magazine";
 import { parseRss, substackFeedUrl } from "@/modules/social/rss";
 import { describe, expect, it } from "vitest";
 import { extractLinks, parsePost, profileFeed } from "@/modules/social/embed";
@@ -54,6 +55,15 @@ describe("publicações das redes", () => {
     expect(profileFeed("spotify", "https://open.spotify.com/artist/4GgEMaqd6EhejgwumQU7JT")).toContain("/embed/artist/4GgEMaqd6EhejgwumQU7JT");
     expect(profileFeed("youtube", "https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv")).toContain("list=UUabcdefghijklmnopqrstuv");
     expect(profileFeed("linkedin", "https://www.linkedin.com/in/marciovitale/")).toBeNull();
+  });
+
+  it("aponta para a edição da revista com o mesmo link; newsletter vai para a capa", () => {
+    const ed = [{ slug: "a", url: "https://teste.substack.com/p/a" }, { slug: "b", url: "https://pt.linkedin.com/pulse/b/" }, { slug: "c", url: null }];
+    expect(magazinePath("https://teste.substack.com/p/a", ed)).toBe("/revista/a");
+    expect(magazinePath("https://www.linkedin.com/pulse/b/", ed)).toBe("/revista/b");
+    expect(magazinePath("https://www.linkedin.com/newsletters/n-1/", ed)).toBe("/revista");
+    expect(magazinePath("https://www.linkedin.com/newsletters/n-1/", [])).toBeNull();
+    expect(magazinePath("https://teste.substack.com/p/z", ed)).toBeNull();
   });
 
   it("separa links colados e ignora repetidos", () => {

@@ -1,7 +1,9 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db, schema } from "@/lib/db";
 import { createContent, publishNow } from "@/modules/content/service";
 import { cmsEditions } from "@/modules/revista/queries";
+import { importMagazine } from "../../scripts/import-magazine";
 import { resetDb } from "../fixtures/db";
 
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
@@ -28,5 +30,19 @@ describe("revista pelo CMS", () => {
     expect((await cmsEditions())[0].cover).toBeNull();
     await db.update(schema.assets).set({ approved: true, rightsStatus: "cleared" });
     expect((await cmsEditions())[0].cover?.url).toBe(base.url);
+  });
+
+  it("importa os textos do LinkedIn uma vez só, com data original e tipo, sem desfazer o que o CMS mudou", async () => {
+    await importMagazine();
+    const first = await cmsEditions();
+    expect(first.filter((e) => e.kind === "edicao").map((e) => e.slug)).toEqual(["ia-low-code-e-o-efeito-excel"]);
+    expect(first.filter((e) => e.kind === "artigo")).toHaveLength(6);
+    expect(first.every((e) => e.source?.url.startsWith("https://www.linkedin.com/pulse/") && !e.html.includes("Falta aqui"))).toBe(true);
+    const [row] = await db.select().from(schema.contents).where(eq(schema.contents.slug, "o-futuro-do-presente"));
+    expect(row.publishedAt?.toISOString()).toBe("2025-06-15T15:00:00.000Z");
+    await db.update(schema.contents).set({ status: "archived", publishedVersionId: null }).where(eq(schema.contents.id, row.id));
+    await importMagazine();
+    expect((await cmsEditions()).map((e) => e.slug)).not.toContain("o-futuro-do-presente");
+    expect(await db.select().from(schema.contents)).toHaveLength(7);
   });
 });

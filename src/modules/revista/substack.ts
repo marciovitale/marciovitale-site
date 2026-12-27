@@ -34,6 +34,7 @@ export function parseSubstackFeed(xml: string): Edition[] {
     const lead = firstImage(html);
     const time = Date.parse(field(item, "pubDate") ?? "");
     return [{
+      kind: "edicao",
       slug,
       // Dentro de CDATA o Substack ainda manda entidades (&#225;).
       title: decode(title),

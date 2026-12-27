@@ -50,13 +50,15 @@ export function MagazineReader({ edition, dateLabel }: { edition: Edition; dateL
     if (!layout) return [];
     const { sheet, body, quote } = layout;
     const common = { edition, dateLabel, sheet };
-    const FRONT = 3; // capa, sumário e abertura
+    // Texto curto, com menos de duas seções, dispensa o sumário.
+    const hasIndex = body.reduce((n, p) => n + p.sections.length, 0) > 1;
+    const FRONT = hasIndex ? 3 : 2; // capa, sumário (se houver) e abertura
     const index = body.flatMap((p, i) => p.sections.map((title) => ({ title, page: FRONT + i })));
     const out: FlipPage[] = [
       { url: null, alt: "Capa", node: <CoverSheet {...common} /> },
-      { url: null, alt: "Nesta edição", node: <IndexSheet {...common} index={index} /> },
+      ...(hasIndex ? [{ url: null, alt: "Sumário", node: <IndexSheet {...common} index={index} /> }] : []),
       { url: null, alt: "Abertura", node: <OpeningSheet {...common} /> },
-      ...body.map((p, i) => ({ url: null, alt: p.sections[0] ?? "Continuação", node: <BodySheet {...common} page={p} number={FRONT + i + 1} first={i === 0} /> })),
+      ...body.map((p, i) => ({ url: null, alt: p.sections[0] ?? "Continuação", node: <BodySheet {...common} page={p} number={FRONT + i + 1} /> })),
     ];
     // Na página dupla a contracapa fica sempre à direita.
     if (sheet.columns === 2 && out.length % 2 === 0) out.push({ url: null, alt: quote ? "Frase" : "Página em branco", node: <QuoteSheet {...common} quote={quote} /> });
@@ -68,7 +70,7 @@ export function MagazineReader({ edition, dateLabel }: { edition: Edition; dateL
     <>
       <div ref={host} aria-hidden lang="pt-BR" className="pointer-events-none invisible fixed -left-[9999px] top-0" />
       {pages.length > 0 ? (
-        <FlipbookViewer pages={pages} title={edition.title} kind="Revista" pageSize={layout!.sheet} />
+        <FlipbookViewer pages={pages} title={edition.title} kind={edition.kind === "artigo" ? "Artigo" : "Revista"} pageSize={layout!.sheet} />
       ) : (
         <div role="status" className="flex aspect-[4/5] max-h-[80vh] w-full items-center justify-center rounded-sm bg-dark-canvas text-dark-ink md:aspect-[8/5]">Montando a revista…</div>
       )}

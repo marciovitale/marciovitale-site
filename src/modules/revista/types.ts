@@ -3,8 +3,12 @@ export const MAGAZINE = "[IA]GORA?";
 
 export type Cover = { url: string; alt: string };
 
+/** "edicao" = número da newsletter; "artigo" = texto avulso do autor, no mesmo formato, sem o nome da revista na capa. */
+export type EditionKind = "edicao" | "artigo";
+
 /** Uma edição da revista: um texto da newsletter, com o HTML já limpo (ver html.ts). */
 export type Edition = {
+  kind: EditionKind;
   slug: string;
   title: string;
   dek: string | null;
