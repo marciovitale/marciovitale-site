@@ -124,6 +124,14 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - 14 obras têm `conferir_antes_de_publicar`: retratos e nomes de pessoas reais, versos de canções, nome de banda, temas políticos, palavrão e estudos.
 - Pendente do autor: revisar e liberar a coleção no CMS.
 
+## Galeria virtual: sala das obras e painel de LED (2026-12-27)
+
+- Planta dos croquis do Vitale no 1º pavimento e nas salas de coleção: quatro quadros em cada parede longa, duas paredes soltas com quadro nas duas faces, elevador numa ponta e painel de LED na outra, holograma central com a descrição da obra. As paredes soltas ficam uma de cada lado do eixo para o painel aparecer já na saída do elevador. Medidas em `ROOM` (`scene/layout.ts`); a presença de um item `led` no andar liga essa planta.
+- Salas de coleção com até 12 obras, divididas por igual (`roomSlice`). Próxima e anterior ao lado do painel; salão, flipbook e página da coleção na parede do elevador. O 1º pavimento aceita mais fileiras e mantém os totens antes do painel.
+- Caminhos contornam paredes soltas e holograma (`route`, grafo de visibilidade).
+- Painel (`scene/Led.tsx`, `led-show.ts`): o visitante escolhe uma coleção ou todas; as obras passam em ordem aleatória, 8 s cada, inteiras e com as cores originais, e se dissolvem em padrões feitos da própria imagem. Lê `/api/v1/gallery/led`, só com obras públicas de coleções públicas: uma coleção entra no painel ao ser publicada no CMS. Movimento reduzido: só troca suave. Há botão de pausa.
+- Trilha original de 128 s, sintetizada por `scripts/render-led-track.ts`, sem samples: `public/media/galeria/painel-led.mp3`. Só toca após um clique, baixa com a distância e para durante as narrações.
+
 ## Coleção Aleatória importada como rascunho (2026-12-27)
 
 - Fonte: pasta "Coleção Aleatória - By Vitale" do Drive do autor, 111 JPEGs. `content-import/colecao-aleatoria`, coleção nova MV-AL, 108 obras em ordem de ano. O núcleo de cada obra é o ano lido na assinatura (2017 a 2026); 6 obras sem assinatura visível ficam em "Sem ano na assinatura", com a data vazia.

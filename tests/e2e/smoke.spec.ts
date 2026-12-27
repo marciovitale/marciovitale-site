@@ -66,6 +66,22 @@ test.describe("CMS", () => {
     await expect(page.getByRole("navigation", { name: "Pavimentos da galeria" }).getByRole("link", { name: /4º pavimento/ })).toHaveAttribute("href", "/visita/gestao");
   });
 
+  test("galeria virtual: painel de LED abre com escolha de coleção, música e tela cheia", async ({ page }) => {
+    await page.goto("/visita/destaques");
+    await page.getByRole("button", { name: "Painel de LED" }).click();
+    const panel = page.getByRole("dialog", { name: "Painel de LED" });
+    await expect(panel).toBeVisible();
+    await panel.getByRole("button", { name: "Pausar" }).click();
+    await expect(panel.getByRole("button", { name: "Continuar" })).toBeVisible();
+    await panel.getByRole("button", { name: "Tela cheia" }).click();
+    await page.getByRole("button", { name: "Sair da tela cheia" }).click();
+    await panel.getByRole("button", { name: "Voltar à sala" }).click();
+    await expect(panel).toHaveCount(0);
+    const api = await page.request.get("/api/v1/gallery/led?collection=nao-existe");
+    expect(api.status()).toBe(200);
+    expect((await api.json()).data).toEqual([]);
+  });
+
   test("galeria virtual: TVs do 4º pavimento entram na visita guiada", async ({ page }) => {
     await page.goto("/visita/gestao");
     await page.getByRole("button", { name: "Visita guiada (lista)" }).click();
