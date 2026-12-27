@@ -21,6 +21,12 @@ test.describe("público", () => {
     expect(api.status()).toBe(404);
   });
 
+  test("favicon.ico é uma imagem, não a página da rota /[slug]", async ({ request }) => {
+    const res = await request.get("/favicon.ico");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/");
+  });
+
   test("revista: a página não anima a altura com \"reduzir movimento\"", async ({ page }) => {
     // Se animasse, a diagramação mediria a altura antiga e cortaria o fim do texto.
     await page.emulateMedia({ reducedMotion: "reduce" });
