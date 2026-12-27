@@ -21,6 +21,12 @@ test.describe("público", () => {
     expect(api.status()).toBe(404);
   });
 
+  test("favicon.ico é uma imagem, não a página da rota /[slug]", async ({ request }) => {
+    const res = await request.get("/favicon.ico");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("image/");
+  });
+
   test("sitemap não lista rascunhos", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     expect(xml).not.toContain("patonauta");
