@@ -168,12 +168,12 @@ const rugUrl = (name: string) => `/media/galeria/tapetes/${name}.jpg`;
 export function roomRugs(plan: Plan): Rug[] {
   if (!plan.room) return [];
   return [
-    { url: rugUrl("carmim"), x: 0, z: -3.7, w: 2.1, l: 3.73, rot: 0 },
-    { url: rugUrl("turquesa"), x: 3.3, z: -7.3, w: 2.2, l: 3.97, rot: 0.22 },
-    { url: rugUrl("heriz"), x: -2.7, z: -9.7, w: 2.7, l: 4, rot: -0.3 },
-    { url: rugUrl("mandala"), x: 3.5, z: -14.6, w: 2.5, l: 3.75, rot: -0.16 },
-    { url: rugUrl("cupula"), x: -0.7, z: -14.4, w: 2.9, l: 3.87, rot: 0.1 },
-    { url: rugUrl("carmim"), x: 0, z: plan.end + 3.2, w: 2.3, l: 4.09, rot: Math.PI / 2 },
+    { url: rugUrl("rubi"), x: 0, z: -3.7, w: 2.1, l: 3.73, rot: 0 },
+    { url: rugUrl("lagoa"), x: 3.3, z: -7.3, w: 2.2, l: 3.97, rot: 0.22 },
+    { url: rugUrl("aldeia"), x: -2.7, z: -9.7, w: 2.7, l: 4, rot: -0.3 },
+    { url: rugUrl("lotus"), x: 3.5, z: -14.6, w: 2.5, l: 3.75, rot: -0.16 },
+    { url: rugUrl("estrela"), x: -0.7, z: -14.4, w: 2.9, l: 3.87, rot: 0.1 },
+    { url: rugUrl("rubi"), x: 0, z: plan.end + 3.2, w: 2.3, l: 4.09, rot: Math.PI / 2 },
   ];
 }
 

@@ -122,6 +122,7 @@ describe("programação do painel", () => {
       const rugs = roomRugs(plan);
       expect(rugs.length).toBeGreaterThan(4);
       rugs.forEach((r, i) => {
+        expect(existsSync(`public${r.url}`)).toBe(true);
         for (const [x, z] of corners(r)) {
           expect(Math.abs(x)).toBeLessThan(plan.hw - 0.3);
           expect(z).toBeGreaterThan(plan.end + 0.3);
