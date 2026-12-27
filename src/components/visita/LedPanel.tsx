@@ -2,6 +2,7 @@
 
 import type { HoloWork, LedCollection } from "@/modules/visita/types";
 import Link from "next/link";
+import { EFFECTS, TRACKS } from "./led-show";
 import type { LedControls } from "./useLed";
 
 export function LedPanel({ collections, led, onCinema, onClose }: { collections: LedCollection[]; led: LedControls; onCinema: () => void; onClose: () => void }) {
@@ -27,6 +28,14 @@ export function LedPanel({ collections, led, onCinema, onClose }: { collections:
       <p className="gs-cap" role="status">{led.status === "error" ? "Não foi possível carregar as obras. Escolha a coleção de novo." : ""}</p>
       <div className="gs-acts">
         <button type="button" aria-pressed={led.sound} onClick={() => led.setMusic(!led.sound)}>{led.sound ? "Desligar música" : "Ligar música"}</button>
+        {led.sound && <button type="button" onClick={led.nextTrack}>Próxima música <small>{led.track + 1}/{TRACKS.length} · {TRACKS[led.track].title}</small></button>}
+        <label className="gs-pick">
+          Efeito
+          <select value={led.effect ?? ""} onChange={(e) => led.setEffect(e.target.value === "" ? null : Number(e.target.value))}>
+            <option value="">Todos, alternando</option>
+            {EFFECTS.map((name, i) => <option key={name} value={i}>{name}</option>)}
+          </select>
+        </label>
         <button type="button" onClick={() => led.setPlaying(!led.playing)}>{led.playing ? "Pausar" : "Continuar"}</button>
         <button type="button" onClick={onCinema}>Tela cheia</button>
         <button type="button" className="sec" onClick={onClose} autoFocus>Voltar à sala</button>

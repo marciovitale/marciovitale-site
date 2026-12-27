@@ -9,6 +9,7 @@ import type { LedShow } from "../led-show";
 import { CenterHolo } from "./CenterHolo";
 import { HOLO_FS, HOLO_VS } from "./holo-shader";
 import { Led } from "./Led";
+import { NeonFloor } from "./NeonFloor";
 import { CAR_Z, ELEV_WALL, EYE, ROOM, ambienceFor, furnitureSpots, walkBounds, type Ambience, type Placed, type Plan, type ViewNode } from "./layout";
 import { arrowTexture, lightPoolTexture, loadTexture, textTexture } from "./textures";
 
@@ -124,7 +125,8 @@ function Room({ amb, plan, floorLabel }: { amb: Ambience; plan: Plan; floorLabel
       {/* piso */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, mid]}>
         <planeGeometry args={[HW * 2, len]} />
-        <meshStandardMaterial color={amb.floor} roughness={amb.floorRough} metalness={0.05} />
+        {/* na sala das obras o piso é escuro, para o neon aparecer */}
+        <meshStandardMaterial color={room ? "#1b1922" : amb.floor} roughness={room ? 0.4 : amb.floorRough} metalness={0.05} />
       </mesh>
       {/* passadeira central */}
       <mesh visible={!room} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, mid - 0.5]}>
@@ -867,6 +869,7 @@ export function World({
       <ambientLight intensity={amb.dark ? 0.4 : plan.room ? 1.1 : 0.45} />
       <directionalLight position={[2, 6, 3]} intensity={amb.dark ? 0.35 : 0.8} color={amb.light} />
       <Room amb={amb} plan={plan} floorLabel={floorLabel} />
+      {plan.room && <NeonFloor plan={plan} show={show} reduce={ctl.reduce} />}
       <Elevator ctl={ctl} dark={amb.dark} />
       <Furniture amb={amb} placed={placed} plan={plan} preview={preview} seed={floorSlug} reduce={ctl.reduce} />
       {placed.map((p) =>

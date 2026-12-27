@@ -126,3 +126,25 @@ export function arrowTexture(): THREE.CanvasTexture {
   arrow.colorSpace = THREE.SRGBColorSpace;
   return arrow;
 }
+
+let fringe: THREE.CanvasTexture | null = null;
+/** Franja de tapete: fios claros irregulares sobre fundo transparente. */
+export function fringeTexture(): THREE.Texture {
+  if (fringe) return fringe;
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 64;
+  const ctx = c.getContext("2d")!;
+  ctx.strokeStyle = "#d9cbb0";
+  ctx.lineWidth = 4;
+  for (let x = 4; x < c.width; x += 9) {
+    ctx.beginPath();
+    ctx.moveTo(x, 64);
+    ctx.lineTo(x + Math.sin(x * 1.7) * 4, 10 + Math.sin(x * 0.9) * 8);
+    ctx.stroke();
+  }
+  fringe = new THREE.CanvasTexture(c);
+  fringe.colorSpace = THREE.SRGBColorSpace;
+  fringe.anisotropy = 8;
+  return fringe;
+}

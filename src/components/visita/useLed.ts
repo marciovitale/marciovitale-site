@@ -3,9 +3,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LedWork, WallItem } from "@/modules/visita/types";
-import { Playlist, TRACK_SEC, TRACK_URL, makeShow } from "./led-show";
+import { Playlist, TRACKS, audioTime, changeTrack, makeShow } from "./led-show";
 
 type LedItem = Extract<WallItem, { kind: "led" }>;
+
+/** Toca; se o navegador recusar, avisa. Trocar de música ou pausar cancela o pedido anterior (AbortError): isso não é recusa. */
+const start = (a: HTMLAudioElement, refused: () => void) => {
+  a.play().catch((e: unknown) => {
+    if (!(e instanceof DOMException && e.name === "AbortError")) refused();
+  });
+};
 
 /** Painel de LED: coleção em cartaz, pausa e trilha. A música só começa por ação do visitante. */
 export function useLed(led: LedItem | null) {
@@ -14,6 +21,8 @@ export function useLed(led: LedItem | null) {
   const [status, setStatus] = useState<"loading" | "ok" | "error">("loading");
   const [playing, setPlaying] = useState(true);
   const [sound, setSound] = useState(false);
+  const [track, setTrack] = useState(0);
+  const [effect, setEffectState] = useState<number | null>(null);
   /** outro áudio (narração, boas-vindas) está falando: a música espera */
   const [held, setHeld] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -35,7 +44,7 @@ export function useLed(led: LedItem | null) {
         show.heading = data.length ? "" : "Em breve";
         // Recomeça no início de uma obra, sem perder o passo da música.
         show.t = Math.ceil(show.t / 8) * 8;
-        if (show.audio) show.audio.currentTime = show.t % TRACK_SEC;
+        if (show.audio) show.audio.currentTime = audioTime(show);
         setStatus("ok");
       } catch {
         if (id === request.current) setStatus("error");
@@ -57,8 +66,8 @@ export function useLed(led: LedItem | null) {
     if (!a) return;
     if (!on) a.pause();
     else if (a.paused) {
-      a.currentTime = show.t % TRACK_SEC;
-      a.play().catch(() => setSound(false));
+      a.currentTime = audioTime(show);
+      start(a, () => setSound(false));
     }
   }, [on, playing, hidden, show]);
 
@@ -72,26 +81,44 @@ export function useLed(led: LedItem | null) {
     };
   }, [show]);
 
+  /** Troca de música no mesmo elemento de áudio: o navegador já o liberou no primeiro clique. */
+  const nextTrack = useCallback(() => {
+    changeTrack(show, show.track + 1);
+    setTrack(show.track);
+    const a = show.audio;
+    if (!a) return;
+    const go = !a.paused || a.ended;
+    a.src = TRACKS[show.track].url;
+    if (go) start(a, () => setSound(false));
+  }, [show]);
+  const setEffect = useCallback(
+    (e: number | null) => {
+      show.effect = e;
+      setEffectState(e);
+    },
+    [show],
+  );
+
   /** Chamado dentro do clique: navegadores só liberam som a partir de um gesto. */
   const setMusic = useCallback(
     (want: boolean) => {
       muted.current = !want;
       if (want && !show.audio) {
-        const a = new Audio(TRACK_URL);
-        a.loop = true;
+        const a = new Audio(TRACKS[show.track].url);
+        a.addEventListener("ended", nextTrack);
         a.preload = "auto";
         show.audio = a;
-        a.play().catch(() => setSound(false));
+        start(a, () => setSound(false));
       }
       setSound(want);
     },
-    [show],
+    [show, nextTrack],
   );
   /** Abrir o painel ou escolher uma coleção liga a música, a não ser que o visitante já a tenha desligado. */
   const invite = useCallback(() => {
     if (!muted.current) setMusic(true);
   }, [setMusic]);
 
-  return { show, collection, status, playing, sound, choose: load, setPlaying, setMusic, invite, hold: setHeld };
+  return { show, collection, status, playing, sound, track, effect, setEffect, nextTrack, choose: load, setPlaying, setMusic, invite, hold: setHeld };
 }
 export type LedControls = ReturnType<typeof useLed>;

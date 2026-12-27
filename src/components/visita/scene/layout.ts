@@ -160,6 +160,23 @@ export function ledFill(plan: Plan, aspect: number): number {
   return Math.min(ledDistance(plan, 0.1), 0.15 + 1.02 * Math.max(ROOM.ledH / 2 / v, ROOM.ledW / 2 / (v * aspect)));
 }
 
+/** Tapete no piso: centro, largura, comprimento e giro em torno do eixo vertical. */
+export type Rug = { url: string; x: number; z: number; w: number; l: number; rot: number };
+const rugUrl = (name: string) => `/media/galeria/tapetes/${name}.jpg`;
+
+/** Tapetes espalhados pela sala das obras, com leves desalinhos, sem encostar nas paredes soltas nem uns nos outros. */
+export function roomRugs(plan: Plan): Rug[] {
+  if (!plan.room) return [];
+  return [
+    { url: rugUrl("carmim"), x: 0, z: -3.7, w: 2.1, l: 3.73, rot: 0 },
+    { url: rugUrl("turquesa"), x: 3.3, z: -7.3, w: 2.2, l: 3.97, rot: 0.22 },
+    { url: rugUrl("heriz"), x: -2.7, z: -9.7, w: 2.7, l: 4, rot: -0.3 },
+    { url: rugUrl("mandala"), x: 3.5, z: -14.6, w: 2.5, l: 3.75, rot: -0.16 },
+    { url: rugUrl("cupula"), x: -0.7, z: -14.4, w: 2.9, l: 3.87, rot: 0.1 },
+    { url: rugUrl("carmim"), x: 0, z: plan.end + 3.2, w: 2.3, l: 4.09, rot: Math.PI / 2 },
+  ];
+}
+
 /* ------------------------------------------------------------- caminhos */
 const GAP = 0.5; // folga entre o visitante e os obstáculos
 
