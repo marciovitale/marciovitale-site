@@ -31,6 +31,7 @@ export function Footer() {
               <li key={v.key}><Link href={v.path} className="hover:underline">{v.title}</Link></li>
             ))}
             <li><Link href="/mural" className="hover:underline">Mural</Link></li>
+            <li><Link href="/revista" className="hover:underline">Revista [IA]GORA?</Link></li>
             <li><Link href="/galeria" className="hover:underline">Galeria</Link></li>
           </ul>
         </nav>

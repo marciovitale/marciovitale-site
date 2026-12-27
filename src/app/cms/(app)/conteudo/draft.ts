@@ -41,6 +41,14 @@ export function draftFrom(fd: FormData) {
     meta.album = album;
   }
   if (bool(fd, "pinned")) meta.pinned = true;
+  // Artigo que também é edição da revista.
+  if (bool(fd, "magazine")) {
+    meta.magazine = true;
+    const coverId = optStr(fd, "magazineCoverId", 36);
+    if (coverId) meta.magazineCoverId = z.uuid("Capa da revista inválida.").parse(coverId);
+    const date = optStr(fd, "magazineDate", 10);
+    if (date) meta.magazineDate = z.iso.date("Data da edição inválida.").parse(date);
+  }
   return {
     title: z.string().min(1, "Título obrigatório").max(200).parse(str(fd, "title", 200)),
     summary: optStr(fd, "summary", 600),

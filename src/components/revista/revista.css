@@ -1,0 +1,38 @@
+/* Revista: medidas em px do tamanho lógico da página (ver paginate.ts). A cor do texto vem das classes de cada página. */
+.mag { position: relative; font-family: var(--font-serif); font-size: 15px; line-height: 1.5; text-align: left; }
+.mag-phone { font-size: 17px; }
+.mag-body { color: var(--color-ink); column-fill: auto; hyphens: auto; overflow-wrap: anywhere; }
+.mag-body > * { margin: 0; }
+.mag-body p, .mag-banner h2, .mag h1 { text-wrap: wrap; }
+.mag-body p { margin-bottom: 0.7em; orphans: 2; widows: 2; }
+.mag-body h2 { margin: 0.6em 0 0.5em; padding-top: 0.45em; border-top: 2px solid var(--color-navy); font-size: 1.5em; line-height: 1.12; color: var(--color-navy); hyphens: manual; break-after: avoid; break-inside: avoid; }
+.mag-body h3 { margin: 1em 0 0.25em; font-family: var(--font-sans); font-size: 0.95em; font-weight: 700; line-height: 1.25; letter-spacing: 0; color: var(--color-navy); hyphens: manual; break-after: avoid; break-inside: avoid; }
+.mag-body h3 + h3 { margin-top: 0.3em; }
+.mag-body > h2:first-child, .mag-body > h3:first-child { margin-top: 0; }
+.mag-body ul, .mag-body ol { padding-left: 1.1em; }
+.mag-body ul { list-style: square; }
+.mag-body ol { list-style: decimal; }
+.mag-body li { margin-bottom: 0.3em; }
+.mag-body li::marker { color: #9a7524; }
+.mag-body li p { margin: 0; }
+.mag-body ul.mag-cont, .mag-body ol.mag-cont { list-style: none; }
+.mag-body :is(ul, ol) + :is(p, blockquote, aside, pre) { margin-top: 0.6em; }
+.mag-body a { color: var(--color-navy); text-decoration: underline; text-underline-offset: 2px; }
+.mag-body blockquote { margin: 0.6em 0 0.9em; font-size: 1.3em; line-height: 1.25; color: var(--color-navy); hyphens: manual; break-inside: avoid; }
+.mag-body blockquote strong { font-weight: 600; }
+.mag-body blockquote p { margin: 0 0 0.3em; }
+.mag-body aside { margin: 0.5em 0 0.9em; padding: 0.9em 1em; background: var(--color-navy); color: var(--color-dark-ink); break-inside: avoid; }
+.mag-body aside a { color: inherit; }
+.mag-body aside p:last-child, .mag-body blockquote p:last-child { margin-bottom: 0; }
+.mag-body pre { margin: 0 0 0.8em; padding: 0.7em 0.8em; background: #eceae2; font-size: 0.78em; line-height: 1.45; white-space: pre-wrap; hyphens: none; break-inside: avoid; }
+.mag-body figure { margin: 0.3em 0 0.9em; break-inside: avoid; }
+.mag-body img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; }
+.mag-body figcaption { margin-top: 0.4em; font-family: var(--font-sans); font-size: 0.72em; line-height: 1.35; color: var(--color-muted); }
+.mag-body table { width: 100%; margin-bottom: 0.8em; border-collapse: collapse; font-size: 0.8em; }
+.mag-body :is(td, th) { border-bottom: 1px solid var(--color-line); padding: 0.3em 0.4em 0.3em 0; text-align: left; vertical-align: top; }
+.mag-body .mag-refs { font-family: var(--font-sans); font-size: 0.74em; line-height: 1.45; hyphens: none; }
+.mag-banner h2 { margin: 0; padding-bottom: 0.75em; font-size: 2.3em; line-height: 1.05; color: var(--color-navy); }
+.mag-phone .mag-banner h2 { font-size: 1.75em; }
+.mag :is(a, button) { pointer-events: auto; }
+/* Capitular na primeira letra da matéria. */
+.mag-first > p:first-child::first-letter { float: left; margin: 0.06em 0.09em 0 0; font-size: 3.3em; line-height: 0.78; color: var(--color-navy); }

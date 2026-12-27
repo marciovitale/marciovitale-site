@@ -41,6 +41,11 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - LinkedIn não libera leitura do perfil pessoal (`r_member_social` é restrito a apps aprovados): as publicações entram pelo link, em CMS → Social → "Publicações em Nas Redes" (`social_feed_items`, migração `0008_social_feed`). Vale para qualquer rede; rede sem incorporação vira cartão com link. Ocultar ou tirar da lista não mexe na rede.
 - Para mais de 6 posts automáticos do Instagram no visual do site: API oficial do Instagram (conta profissional + app na Meta), ainda não feito.
 
+## Revista [IA]GORA? (2026-12-27)
+- `/revista` (capas) e `/revista/<slug>`: a newsletter do autor diagramada como revista no flipbook do site. Ver `docs/adr/0008-revista-da-newsletter.md`.
+- Substack: automático, pelo RSS público (`marciovitale1.substack.com/feed`, até 20 posts, cache de 1 h). `SUBSTACK_FEED_URL` troca o endereço em testes.
+- LinkedIn: não há leitura automática. O texto entra em CMS → Conteúdo, tipo Artigo, com "Incluir na revista", capa e data da edição.
+
 ## Pendente / bloqueado
 | Item | Depende de |
 |---|---|
