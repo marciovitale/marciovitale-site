@@ -7,9 +7,9 @@ import { cleanIssueHtml, firstImage, withoutLeadImage } from "./html";
 import { substackEditions } from "./substack";
 import type { Edition } from "./types";
 
-type Meta = { magazine?: boolean; magazineCoverId?: string; magazineDate?: string; externalUrl?: string; externalLabel?: string };
+type Meta = { magazine?: boolean; magazineKind?: string; magazineCoverId?: string; magazineDate?: string; externalUrl?: string; externalLabel?: string };
 
-/** Artigos do CMS marcados com "Incluir na revista" (ex.: edições da newsletter do LinkedIn). */
+/** Artigos do CMS marcados com "Incluir na revista": edições da newsletter do LinkedIn e artigos avulsos. */
 export async function cmsEditions(): Promise<Edition[]> {
   "use cache";
   cacheLife("hours");
@@ -21,6 +21,7 @@ export async function cmsEditions(): Promise<Edition[]> {
     const html = cleanIssueHtml(renderMarkdown(c.bodyMd));
     const chosen = covers.find((s) => s.id === m.magazineCoverId && s.live && s.url);
     return {
+      kind: m.magazineKind === "artigo" ? "artigo" : "edicao",
       slug: c.slug,
       title: c.title,
       dek: c.summary,

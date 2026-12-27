@@ -21,7 +21,7 @@ export function MagazineCard({ edition: e }: { edition: Edition }) {
   return (
     <Link href={`/revista/${e.slug}`} className="group block">
       <CoverThumb edition={e} />
-      <h2 className="mt-5 text-2xl text-navy group-hover:underline">{e.title}</h2>
+      <h3 className="mt-5 text-2xl text-navy group-hover:underline">{e.title}</h3>
       {issueDate(e) && <p className="text-sm text-muted">{issueDate(e)}</p>}
     </Link>
   );
@@ -29,7 +29,7 @@ export function MagazineCard({ edition: e }: { edition: Edition }) {
 
 /** Convite para a revista em Autor & Escritor, com a edição mais recente. */
 export async function MagazineTeaser() {
-  const [latest] = await listEditions();
+  const latest = (await listEditions()).find((e) => e.kind === "edicao");
   if (!latest) return null;
   return (
     <section aria-labelledby="revista-t" className="mb-16 grid items-center gap-8 border-y border-line py-10 md:grid-cols-[260px_1fr] md:gap-12">

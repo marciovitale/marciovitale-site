@@ -49,7 +49,7 @@ describe("revista: RSS do Substack", () => {
 });
 
 describe("revista: edições", () => {
-  const ed = (slug: string, date: string, url?: string): Edition => ({ slug, title: slug, dek: null, date, cover: null, html: "", source: url ? { label: "x", url } : null });
+  const ed = (slug: string, date: string, url?: string): Edition => ({ kind: "edicao", slug, title: slug, dek: null, date, cover: null, html: "", source: url ? { label: "x", url } : null });
   it("junta as fontes, da mais nova para a mais antiga, sem repetir o mesmo texto", () => {
     const out = mergeEditions([ed("linkedin", "2026-08-01"), ed("versao-do-cms", "2026-05-01", "https://s/p/a")], [ed("a", "2026-06-01", "https://s/p/a"), ed("b", "2026-09-01", "https://s/p/b")]);
     expect(out.map((e) => e.slug)).toEqual(["b", "linkedin", "versao-do-cms"]);
