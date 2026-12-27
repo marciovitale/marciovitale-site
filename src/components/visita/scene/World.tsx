@@ -4,13 +4,17 @@
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import type { FloorRef } from "@/modules/visita/types";
-import { CAR_Z, ELEV_WALL, EYE, H, HW, ambienceFor, corridorEnd, furnitureSpots, walkBounds, type Ambience, type Placed, type ViewNode } from "./layout";
+import type { HoloWork } from "@/modules/visita/types";
+import type { LedShow } from "../led-show";
+import { CenterHolo } from "./CenterHolo";
+import { HOLO_FS, HOLO_VS } from "./holo-shader";
+import { Led } from "./Led";
+import { CAR_Z, ELEV_WALL, EYE, ROOM, ambienceFor, furnitureSpots, walkBounds, type Ambience, type Placed, type Plan, type ViewNode } from "./layout";
 import { arrowTexture, lightPoolTexture, loadTexture, textTexture } from "./textures";
 
 /* ------------------------------------------------------------------ controle */
 export type Pose = { x: number; z: number; yaw: number; pitch: number; doors: number; fade: number; y: number };
-type Anim = { t0: number; dur: number; from: Pose; to: Partial<Pose>; done?: () => void };
+type Anim = { t0: number; dur: number; from: Pose; to: Partial<Pose>; done?: () => void; /** contorno dos obstáculos, em vez da linha reta */ path?: [number, number][] };
 
 export type Ctl = {
   pose: Pose;
@@ -31,8 +35,19 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 const angDiff = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 /** Enfileira um movimento; com movimento reduzido, vira corte seco. */
-export function animate(ctl: Ctl, to: Partial<Pose>, dur: number, done?: () => void) {
-  ctl.queue.push({ t0: -1, dur: ctl.reduce ? 0.001 : dur, from: { ...ctl.pose }, to, done });
+export function animate(ctl: Ctl, to: Partial<Pose>, dur: number, done?: () => void, path?: [number, number][]) {
+  ctl.queue.push({ t0: -1, dur: ctl.reduce ? 0.001 : dur, from: { ...ctl.pose }, to, done, path });
+}
+export const pathLength = (path: [number, number][]) => path.slice(1).reduce((m, q, i) => m + Math.hypot(q[0] - path[i][0], q[1] - path[i][1]), 0);
+function along(path: [number, number][], e: number): [number, number] {
+  let left = pathLength(path) * e;
+  for (let i = 1; i < path.length; i++) {
+    const [a, b] = [path[i - 1], path[i]];
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (left <= d && d > 0) return [a[0] + ((b[0] - a[0]) * left) / d, a[1] + ((b[1] - a[1]) * left) / d];
+    left -= d;
+  }
+  return path[path.length - 1];
 }
 export const busy = (ctl: Ctl) => ctl.queue.length > 0;
 
@@ -53,6 +68,7 @@ function Rig({ ctl, fadeRef }: { ctl: Ctl; fadeRef: React.RefObject<HTMLDivEleme
         const v = a.to[k];
         if (v !== undefined) p[k] = a.from[k] + (v - a.from[k]) * e;
       }
+      if (a.path) [p.x, p.z] = along(a.path, e);
       if (a.to.yaw !== undefined) p.yaw = a.from.yaw + angDiff(a.from.yaw, a.to.yaw) * e;
       if (t >= 1) {
         ctl.queue.shift();
@@ -93,7 +109,8 @@ const hover = (on: boolean) => () => {
 };
 
 /* --------------------------------------------------------------------- sala */
-function Room({ amb, end, floorLabel }: { amb: Ambience; end: number; floorLabel: string }) {
+function Room({ amb, plan, floorLabel }: { amb: Ambience; plan: Plan; floorLabel: string }) {
+  const { end, hw: HW, h: H, room } = plan;
   const len = ELEV_WALL - end;
   const mid = (ELEV_WALL + end) / 2;
   const strips = useMemo(() => {
@@ -110,7 +127,7 @@ function Room({ amb, end, floorLabel }: { amb: Ambience; end: number; floorLabel
         <meshStandardMaterial color={amb.floor} roughness={amb.floorRough} metalness={0.05} />
       </mesh>
       {/* passadeira central */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, mid - 0.5]}>
+      <mesh visible={!room} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, mid - 0.5]}>
         <planeGeometry args={[1.6, len - 3]} />
         <meshStandardMaterial color={amb.dark ? "#4a3a30" : "#bfb6a6"} roughness={0.9} />
       </mesh>
@@ -134,12 +151,12 @@ function Room({ amb, end, floorLabel }: { amb: Ambience; end: number; floorLabel
             <planeGeometry args={[HW * 2, len]} />
             <meshStandardMaterial color={amb.ceiling} roughness={1} />
           </mesh>
-          {strips.map((z) => (
-            <mesh key={z} position={[0, H - 0.01, z]} rotation={[Math.PI / 2, 0, 0]}>
+          {strips.flatMap((z) => (room ? [-2.7, 2.7] : [0]).map((x) => (
+            <mesh key={`${x}:${z}`} position={[x, H - 0.01, z]} rotation={[Math.PI / 2, 0, 0]}>
               <planeGeometry args={[0.5, 2.2]} />
               <meshBasicMaterial color={amb.light} />
             </mesh>
-          ))}
+          )))}
           {/* trilhos das luminárias */}
           {[-1, 1].map((s) => (
             <mesh key={s} position={[s * (HW - 1.1), H - 0.05, mid]}>
@@ -152,8 +169,21 @@ function Room({ amb, end, floorLabel }: { amb: Ambience; end: number; floorLabel
       {/* parede do fundo */}
       <mesh position={[0, H / 2, end]}>
         <planeGeometry args={[HW * 2, H]} />
-        <meshStandardMaterial color={amb.dark ? "#22212a" : amb.wall} roughness={0.95} />
+        <meshStandardMaterial color={amb.dark || room ? "#22212a" : amb.wall} roughness={0.95} />
       </mesh>
+      {/* paredes soltas, com quadro nas duas faces */}
+      {plan.walls.map((b) => (
+        <group key={b.z} position={[b.x, 0, b.z]}>
+          <mesh position={[0, ROOM.wallH / 2, 0]}>
+            <boxGeometry args={[b.w, ROOM.wallH, b.t]} />
+            <meshStandardMaterial color={amb.wall} roughness={0.92} />
+          </mesh>
+          <mesh position={[0, 0.06, 0]}>
+            <boxGeometry args={[b.w + 0.04, 0.12, b.t + 0.04]} />
+            <meshStandardMaterial color={amb.trim} />
+          </mesh>
+        </group>
+      ))}
       {/* parede do elevador */}
       {[-1, 1].map((s) => (
         <mesh key={s} position={[s * (HW + 0.9) / 2, H / 2, ELEV_WALL]} rotation={[0, Math.PI, 0]}>
@@ -270,7 +300,7 @@ function Frame({ p, amb, selected, onSelect }: PieceProps) {
         {tex ? <meshStandardMaterial key="t" map={tex} roughness={0.85} /> : <meshStandardMaterial key="c" color={it.kind === "album" ? "#33333d" : "#e9e5dc"} roughness={0.9} />}
       </mesh>
       {/* etiqueta */}
-      <mesh position={[p.w / 2 + 0.55, -p.h / 2 + 0.2, 0.02]}>
+      <mesh position={p.free ? [0, -p.h / 2 - 0.36, 0.02] : [p.w / 2 + 0.55, -p.h / 2 + 0.2, 0.02]}>
         <planeGeometry args={[0.9, 0.34]} />
         <meshBasicMaterial map={label} toneMapped={false} />
       </mesh>
@@ -506,13 +536,13 @@ function Placeholder({ text, w = 0.8 }: { text: string; w?: number }) {
   );
 }
 
-function Furniture({ amb, placed, end, preview, seed, reduce }: { amb: Ambience; placed: Placed[]; end: number; preview: boolean; seed: string; reduce: boolean }) {
-  const spots = useMemo(() => furnitureSpots(amb, placed, end), [amb, placed, end]);
+function Furniture({ amb, placed, plan, preview, seed, reduce }: { amb: Ambience; placed: Placed[]; plan: Plan; preview: boolean; seed: string; reduce: boolean }) {
+  const spots = useMemo(() => furnitureSpots(amb, placed, plan), [amb, placed, plan]);
   const white = <meshStandardMaterial color="#f4f3ef" roughness={0.6} />;
   return (
     <group>
       {spots.map((s, i) => (
-        <group key={i} position={[s.x, 0, s.z]}>
+        <group key={i} position={[s.x, 0, s.z]} rotation={[0, s.across ? Math.PI / 2 : 0, 0]}>
           {s.kind === "bench" && (
             <>
               <mesh position={[0, 0.42, 0]}>
@@ -602,8 +632,8 @@ function Furniture({ amb, placed, end, preview, seed, reduce }: { amb: Ambience;
 }
 
 /* ------------------------------------------------------ clicar no chão para andar */
-function FloorPicker({ ctl, placed, onWalk }: { ctl: Ctl; placed: Placed[]; onWalk: (x: number, z: number) => void }) {
-  const b = walkBounds(placed);
+function FloorPicker({ ctl, plan, onWalk }: { ctl: Ctl; plan: Plan; onWalk: (x: number, z: number) => void }) {
+  const b = walkBounds(plan);
   const ring = useRef<THREE.Mesh>(null);
   const len = b.maxZ + 0.6 - (b.minZ - 1);
   const mid = (b.maxZ + 0.6 + b.minZ - 1) / 2;
@@ -630,7 +660,7 @@ function FloorPicker({ ctl, placed, onWalk }: { ctl: Ctl; placed: Placed[]; onWa
           onWalk(e.point.x, e.point.z);
         }}
       >
-        <planeGeometry args={[HW * 2, len]} />
+        <planeGeometry args={[plan.hw * 2, len]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} visible={false} renderOrder={3}>
@@ -674,24 +704,6 @@ function Arrows({ nodes, cur, onGo }: { nodes: ViewNode[]; cur: number; onGo: (i
 }
 
 /* ---------------------------------------------------------------- holograma */
-const HOLO_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
-const HOLO_FS = `
-uniform sampler2D map; uniform float hasMap; uniform float uTime; uniform float uReveal; uniform float uTrue;
-varying vec2 vUv;
-void main(){
-  vec3 base = hasMap > 0.5 ? texture2D(map, vUv).rgb : vec3(0.85);
-  float lum = dot(base, vec3(0.299,0.587,0.114));
-  vec3 holo = vec3(0.30,0.78,1.0) * (0.35 + lum*1.25);
-  float scan = 0.82 + 0.18*sin(vUv.y*420.0 - uTime*8.0);
-  float flick = 0.92 + 0.08*sin(uTime*37.0)*sin(uTime*11.0);
-  vec2 e = min(vUv, 1.0-vUv); float edge = 1.0 - smoothstep(0.0, 0.035, min(e.x,e.y));
-  vec3 h = holo*scan*flick + vec3(0.45,0.85,1.0)*edge*0.9;
-  vec3 col = mix(h, base, uTrue) + vec3(0.35,0.8,1.0)*edge*0.45*uTrue;
-  float wipe = smoothstep(uReveal*1.15-0.15, uReveal*1.15, 1.0-vUv.y);
-  float a = (1.0 - wipe) * mix(0.62 + edge*0.3, 1.0, uTrue);
-  gl_FragColor = vec4(col, a * uReveal);
-}`;
-
 export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
   const it = p.it;
   const url = it.kind === "art" ? it.img?.url : it.kind === "album" ? it.cover : null;
@@ -702,6 +714,7 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
   // Emissor: no topo do totem, ou abaixo do quadro na parede.
   const emY = totem ? p.y + (p.h + 0.4) / 2 + 0.06 : p.y - p.h / 2 - 0.25;
   const emX = p.x + p.nx * (totem ? 0 : 0.06);
+  const emZ = p.z + p.nz * 0.06;
   const reach = totem ? 0.9 : 1.45;
   const ar = p.w / p.h;
   const hh = Math.min(1.1, 1.5 / ar);
@@ -746,7 +759,7 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
       const out = 0.15 + reach * e;
       const bob = ctl.reduce ? 0 : Math.sin(s.clock.elapsedTime * 1.4) * 0.025 * e;
       const sc = 0.35 + 0.65 * e;
-      const nX = p.x + p.nx * out, nY = p.y + (EYE + 0.3 - p.y) * e + bob, nZ = p.z;
+      const nX = p.x + p.nx * out, nY = p.y + (EYE + 0.3 - p.y) * e + bob, nZ = p.z + p.nz * out;
       const b = big.current * e;
       if (b > 0.001) {
         // Ampliado: flutua a 1,6 m da câmera, de frente para o visitante, ocupando ~80% da tela.
@@ -768,7 +781,7 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
       }
       g.current.updateMatrixWorld();
       // pirâmide: emissor -> 4 cantos
-      const ex = emX, ey = emY, ez = p.z;
+      const ex = emX, ey = emY, ez = emZ;
       const pos = beamGeo.attributes.position as THREE.BufferAttribute;
       const cs = [[-hw / 2, -hh / 2], [hw / 2, -hh / 2], [hw / 2, hh / 2], [-hw / 2, hh / 2]].map(([cx, cy]) => corner.set(cx, cy, 0).applyMatrix4(g.current!.matrixWorld).clone());
       for (let k = 0; k < 4; k++) {
@@ -784,7 +797,7 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
   return (
     <group>
       {/* emissor na parede */}
-      <mesh position={[emX, emY, p.z]} rotation={totem ? [0, 0, 0] : [0, 0, p.nx > 0 ? -Math.PI / 2 : Math.PI / 2]}>
+      <mesh position={[emX, emY, emZ]} rotation={totem ? [0, 0, 0] : p.nz ? [(p.nz * Math.PI) / 2, 0, 0] : [0, 0, p.nx > 0 ? -Math.PI / 2 : Math.PI / 2]}>
         <cylinderGeometry args={[0.07, 0.11, 0.08, 20]} />
         <meshStandardMaterial color="#0f1a22" emissive="#49c6ff" emissiveIntensity={1.4} />
       </mesh>
@@ -805,6 +818,10 @@ export function Holo({ p, ctl }: { p: Placed; ctl: Ctl }) {
 export function World({
   ctl,
   placed,
+  plan,
+  show,
+  compact,
+  holoWork,
   nodes,
   cur,
   selected,
@@ -819,6 +836,11 @@ export function World({
 }: {
   ctl: Ctl;
   placed: Placed[];
+  plan: Plan;
+  show: LedShow;
+  /** tela em pé: o painel de LED centraliza a obra */
+  compact: boolean;
+  holoWork: HoloWork | null;
   nodes: ViewNode[];
   cur: number;
   selected: number | null;
@@ -827,30 +849,32 @@ export function World({
   onWalk: (x: number, z: number) => void;
   floorSlug: string;
   floorLabel: string;
-  floors: FloorRef[];
   preview: boolean;
   videos: Record<number, HTMLVideoElement>;
   fadeRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const amb = ambienceFor(floorSlug);
-  const end = corridorEnd(placed);
   const { scene } = useThree();
   useEffect(() => {
     scene.background = new THREE.Color(amb.sky ?? (amb.dark ? "#121116" : "#e9e6df"));
-    scene.fog = new THREE.Fog(amb.sky ?? (amb.dark ? "#121116" : "#efece6"), 14, 46);
-  }, [scene, amb]);
+    scene.fog = new THREE.Fog(amb.sky ?? (amb.dark ? "#121116" : "#efece6"), plan.room ? 22 : 14, plan.room ? 70 : 46);
+  }, [scene, amb, plan]);
   const sel = selected !== null ? placed[selected] : null;
   return (
     <>
       <Rig ctl={ctl} fadeRef={fadeRef} />
       <hemisphereLight args={[amb.light, amb.dark ? "#3a2c20" : "#bfb6a6", amb.dark ? 1.0 : 1.1]} />
-      <ambientLight intensity={amb.dark ? 0.4 : 0.45} />
+      <ambientLight intensity={amb.dark ? 0.4 : plan.room ? 1.1 : 0.45} />
       <directionalLight position={[2, 6, 3]} intensity={amb.dark ? 0.35 : 0.8} color={amb.light} />
-      <Room amb={amb} end={end} floorLabel={floorLabel} />
+      <Room amb={amb} plan={plan} floorLabel={floorLabel} />
       <Elevator ctl={ctl} dark={amb.dark} />
-      <Furniture amb={amb} placed={placed} end={end} preview={preview} seed={floorSlug} reduce={ctl.reduce} />
+      <Furniture amb={amb} placed={placed} plan={plan} preview={preview} seed={floorSlug} reduce={ctl.reduce} />
       {placed.map((p) =>
-        p.it.kind === "art" && p.it.totem ? (
+        p.it.kind === "led" ? (
+          <Led key={p.idx} p={p} show={show} ctl={ctl} compact={compact} onSelect={onSelect} />
+        ) : p.it.kind === "holo" ? (
+          holoWork && <CenterHolo key={p.idx} p={p} work={holoWork} reduce={ctl.reduce} onSelect={onSelect} />
+        ) : p.it.kind === "art" && p.it.totem ? (
           <Totem key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} />
         ) : p.it.kind === "art" || p.it.kind === "album" ? (
           <Frame key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} />
@@ -862,7 +886,7 @@ export function World({
           <Card key={p.idx} p={p} amb={amb} selected={selected === p.idx} onSelect={onSelect} />
         ),
       )}
-      {selected === null && <FloorPicker ctl={ctl} placed={placed} onWalk={onWalk} />}
+      {selected === null && <FloorPicker ctl={ctl} plan={plan} onWalk={onWalk} />}
       {selected === null && <Arrows nodes={nodes} cur={cur} onGo={onGo} />}
       {sel && (sel.it.kind === "art" || sel.it.kind === "album") && <Holo key={sel.idx} p={sel} ctl={ctl} />}
     </>

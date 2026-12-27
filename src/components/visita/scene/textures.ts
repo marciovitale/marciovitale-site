@@ -27,7 +27,7 @@ export function loadTexture(url: string): Promise<THREE.Texture | null> {
 
 type TextOpts = { title: string; sub?: string; bg: string; fg: string; w: number; h: number; align?: "left" | "center"; size?: number };
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, max: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = "";

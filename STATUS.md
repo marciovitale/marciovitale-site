@@ -116,6 +116,13 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Displays de acrílico: vitrines viram paradas (olhar inclinado para baixo) e, junto com os totens, são percorridas pelo botão "Displays de acrílico (n/N)".
 - Vídeos das TVs: botão "Tela cheia" (Fullscreen API; iOS usa webkitEnterFullscreen); ao sair, a TV continua tocando.
 
+## Livro ORQESTRA em Autor & Escritor (2026-12-24)
+
+- Pedido do autor: capa e citações do livro na área de Palavras. Conteúdo do tipo `book` em `/autor-escritor/orqestra`, em destaque no topo de `/autor-escritor` e na parede do 3º pavimento da galeria virtual.
+- Fonte da capa, das citações e dos dados da edição: site oficial do livro (orqestra.team). `pnpm import:books` publica uma única vez por banco; edições ou arquivamento no CMS são mantidos.
+- Só apresentação e link para o site do livro: sem preço, botão de compra ou link de loja (ADR 0006).
+- CMS: em livros, a capa é uma imagem da Mídia do site e as citações são os blocos `>` do texto.
+
 ## Coleção Procreate importada como rascunho (2026-12-24)
 
 - Fonte: 44 JPEGs da pasta "Coleção Procreate" do Drive do autor. `content-import/procreate`, coleção nova MV-PR, na ordem de envio. Imagens em webp, até 2048 px de largura; o painel Rock'n Roll (P08) fica em 4096 px por causa dos nomes miúdos.
@@ -124,12 +131,13 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - 14 obras têm `conferir_antes_de_publicar`: retratos e nomes de pessoas reais, versos de canções, nome de banda, temas políticos, palavrão e estudos.
 - Pendente do autor: revisar e liberar a coleção no CMS.
 
-## Livro ORQESTRA em Autor & Escritor (2026-12-24)
+## Galeria virtual: sala das obras e painel de LED (2026-12-27)
 
-- Pedido do autor: capa e citações do livro na área de Palavras. Conteúdo do tipo `book` em `/autor-escritor/orqestra`, em destaque no topo de `/autor-escritor` e na parede do 3º pavimento da galeria virtual.
-- Fonte da capa, das citações e dos dados da edição: site oficial do livro (orqestra.team). `pnpm import:books` publica uma única vez por banco; edições ou arquivamento no CMS são mantidos.
-- Só apresentação e link para o site do livro: sem preço, botão de compra ou link de loja (ADR 0006).
-- CMS: em livros, a capa é uma imagem da Mídia do site e as citações são os blocos `>` do texto.
+- Planta dos croquis do Vitale no 1º pavimento e nas salas de coleção: quatro quadros em cada parede longa, duas paredes soltas com quadro nas duas faces, elevador numa ponta e painel de LED na outra, holograma central com a descrição da obra. As paredes soltas ficam uma de cada lado do eixo para o painel aparecer já na saída do elevador. Medidas em `ROOM` (`scene/layout.ts`); a presença de um item `led` no andar liga essa planta.
+- Salas de coleção com até 12 obras, divididas por igual (`roomSlice`). Próxima e anterior ao lado do painel; salão, flipbook e página da coleção na parede do elevador. O 1º pavimento aceita mais fileiras e mantém os totens antes do painel.
+- Caminhos contornam paredes soltas e holograma (`route`, grafo de visibilidade).
+- Painel (`scene/Led.tsx`, `led-show.ts`): o visitante escolhe uma coleção ou todas; as obras passam em ordem aleatória, 8 s cada, inteiras e com as cores originais, e se dissolvem em padrões feitos da própria imagem. Lê `/api/v1/gallery/led`, só com obras públicas de coleções públicas: uma coleção entra no painel ao ser publicada no CMS. Movimento reduzido: só troca suave. Há botão de pausa.
+- Trilha original de 128 s, sintetizada por `scripts/render-led-track.ts`, sem samples: `public/media/galeria/painel-led.mp3`. Só toca após um clique, baixa com a distância e para durante as narrações.
 
 ## Coleção Aleatória importada como rascunho (2026-12-27)
 

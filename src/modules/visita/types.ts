@@ -32,7 +32,13 @@ export type WallItem =
       dark?: boolean;
       /** Com capa, vira um portal emoldurado (ex.: entrada de uma coleção no salão das coleções). */
       img?: string | null;
+      /** Na sala das obras: parede do elevador ou ao lado do painel de LED. */
+      at?: "elevator" | "led";
     }
+  /** Painel de LED da parede do fundo. A presença dele define a planta "sala das obras". */
+  | { kind: "led"; side: Side; d: number; title: string; collections: LedCollection[]; initial: string }
+  /** Holograma central: passa pelas obras da sala, com a descrição logo abaixo. */
+  | { kind: "holo"; side: Side; d: number; title: string; works: HoloWork[] }
   | { kind: "tv"; side: Side; d: number; title: string; loop: string; full: string; poster: string; cta: { href: string; label: string } }
   | { kind: "spotify"; side: Side; d: number; artistId: string; url: string }
   | {
@@ -47,6 +53,10 @@ export type WallItem =
       lyricsHtml: string;
       href: string | null;
     };
+
+export type LedCollection = { slug: string; title: string; works: number };
+export type LedWork = { title: string; collection: string; year: number | null; url: string };
+export type HoloWork = { title: string; caption: string; text: string | null; href: string | null; img: { url: string; alt: string }; audio: string | null };
 
 export type Floor = {
   slug: string;
