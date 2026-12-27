@@ -19,7 +19,7 @@ async function Wall({ searchParams }: { searchParams: Promise<{ tipo?: string }>
       {present.length > 1 && (
         <nav aria-label="Filtrar o mural" className="mb-12 flex flex-wrap gap-2">
           {filters.map((f) => (
-            <Link key={f.href} href={f.href} scroll={false} aria-current={f.on ? "page" : undefined} className={`rounded px-4 py-2 ${f.on ? "bg-canvas font-medium text-navy" : "border border-white/40 hover:border-white"}`}>{f.label}</Link>
+            <Link key={f.href} href={f.href} scroll={false} aria-current={f.on ? "page" : undefined} className={`rounded px-4 py-2 ${f.on ? "bg-navy font-medium" : "border border-white/40 hover:border-white"}`}>{f.label}</Link>
           ))}
         </nav>
       )}

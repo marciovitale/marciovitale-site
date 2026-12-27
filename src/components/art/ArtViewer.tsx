@@ -107,7 +107,7 @@ export function ArtViewer({ image, hotspots, title }: { image: Img; hotspots: Ho
 
   return (
     <>
-      <button ref={triggerRef} type="button" onClick={() => setOpen(true)} className="rounded border border-navy px-4 py-2 text-sm font-medium text-navy hover:bg-navy hover:text-white">
+      <button ref={triggerRef} type="button" onClick={() => setOpen(true)} className="rounded border border-navy px-4 py-2 text-sm font-medium text-navy hover:bg-navy hover:text-canvas">
         Inspecionar detalhes (zoom)
       </button>
       {open && (

@@ -8,7 +8,7 @@ export function ArtworkCard({ art }: { art: PublicArtwork }) {
   return (
     <article className="group">
       <Link href={`/galeria/obras/${art.slug}`} className="block">
-        <div className="art-frame transition group-hover:shadow-2xl">
+        <div className="art-frame tilt">
           <div className="art-mat aspect-[4/3]">
             {img ? (
               // eslint-disable-next-line @next/next/no-img-element

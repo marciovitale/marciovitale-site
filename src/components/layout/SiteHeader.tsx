@@ -15,7 +15,7 @@ const SHORT: Record<string, string> = {
 /** Cabeçalho com o logo oficial em branco, sobre o fundo escuro do site. */
 export function SiteHeader() {
   return (
-    <header className="stage dark-surface sticky top-0 z-40 border-b border-line">
+    <header className="site-header sticky top-0 z-40 border-b border-line">
       <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
       <div className="mx-auto flex max-w-site items-center justify-between gap-6 px-5 py-2 md:px-10">
         <Link href="/" className="shrink-0" aria-label="Marcio Vitale — página inicial">

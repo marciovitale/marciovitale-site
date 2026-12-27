@@ -2,7 +2,7 @@
  * Mural: um varal de cordel. As folhas pendem de um fio e o papel diz o que é cada texto:
  * canção = papel amarelo com pauta musical; letra = folha pautada de caderno; poesia = papel branco liso.
  */
-.mural-wall { overflow: clip; background: var(--color-navy); color: var(--color-dark-ink); }
+.mural-wall { overflow: clip; background: rgb(45 44 71 / 0.45); color: var(--color-dark-ink); }
 
 .mural-line {
   display: grid;

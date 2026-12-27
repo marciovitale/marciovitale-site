@@ -20,11 +20,11 @@
   --color-muted: #b4b5c6;
   --color-line: rgb(255 255 255 / 0.16);
   --color-surface: rgb(255 255 255 / 0.06);
-  --color-canvas: #10111f;
-  background: #10111f;
+  --color-canvas: #0b0f29;
+  background: #0b0f29;
   color: #f5f4f0;
 }
-.stage .bg-navy { background: #f5f4f0; color: #10111f; }
+.stage .bg-navy:not(.paper *, .mag, .mag *, .mural-sheet *, .gs-panel *) { background: linear-gradient(118deg, #c68f3c, #f5d98f 55%, #d19a45); color: #14122a; }
 .stage .art-mat { color: #545b65; }
 
 .glass {
@@ -60,6 +60,7 @@
   opacity: 0.5;
   mask: url("/brand/mv-symbol-wireframe-navy.svg") center / contain no-repeat;
 }
+.persona-figure { position: absolute; inset: 0; }
 .persona-portrait {
   --fade: linear-gradient(#000, #000);
   position: absolute;
@@ -177,7 +178,7 @@
 
 /* ---------- perfil (Sobre) */
 .persona-lineup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-block: 2.5rem; }
-.persona-card { position: relative; display: block; height: 19rem; overflow: clip; isolation: isolate; border-radius: 1.25rem; border: 1px solid rgb(255 255 255 / 0.14); background: radial-gradient(120% 75% at 50% 25%, color-mix(in srgb, var(--glow) 42%, #10111f), #171829 80%); }
+.persona-card { position: relative; display: block; height: 19rem; overflow: clip; isolation: isolate; border-radius: 1.25rem; border: 1px solid rgb(255 255 255 / 0.14); background: radial-gradient(120% 75% at 50% 25%, color-mix(in srgb, var(--glow) 42%, #0b0f29), rgb(18 24 62 / 0.7) 80%); }
 .persona-card:hover { border-color: var(--glow); }
 .persona-card .persona-portrait { --h: 100%; }
 .persona-card .persona-portrait[data-look="gestao"] { --h: 92%; }

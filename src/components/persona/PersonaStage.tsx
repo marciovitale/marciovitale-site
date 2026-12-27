@@ -19,15 +19,17 @@ export function PersonaStage({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <section className="persona-stage" data-persona={PERSONAS[active].key} aria-label="Marcio Vitale">
+    <section className="persona-stage persona-lit" data-persona={PERSONAS[active].key} aria-label="Marcio Vitale">
       <div className="persona-stage-grid">
         <div className="persona-scene">
-          <span className="persona-symbol" aria-hidden />
-          {PERSONAS.map((p, i) => (
-            <PersonaPortrait key={p.key} persona={p} hidden={i !== active} priority={i === 0} />
-          ))}
+          <span className="persona-symbol depth" data-depth="-24" data-rise="0.16" aria-hidden />
+          <div className="persona-figure depth" data-depth="16" data-rise="0.07">
+            {PERSONAS.map((p, i) => (
+              <PersonaPortrait key={p.key} persona={p} hidden={i !== active} priority={i === 0} />
+            ))}
+          </div>
         </div>
-        <div className="persona-intro">{children}</div>
+        <div className="persona-intro depth" data-depth="-9" data-rise="0.1">{children}</div>
         <div className="persona-tabs" role="tablist" aria-label="Habilidades" onKeyDown={onKeyDown}>
           {PERSONAS.map((p, i) => (
             <button

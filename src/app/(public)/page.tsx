@@ -72,7 +72,7 @@ const MORE = [
 
 export default function Home() {
   return (
-    <div className="stage dark-surface -mb-24">
+    <div className="-mb-24">
       <PersonaStage>
         <h1 className="text-6xl leading-[0.95] sm:text-7xl lg:text-8xl xl:text-9xl">Marcio Vitale</h1>
         <p className="mt-4 max-w-lg font-display text-xl text-dark-ink/85 lg:mt-6 lg:text-2xl">
@@ -82,14 +82,16 @@ export default function Home() {
 
       <section id="universo" aria-labelledby="universo-titulo" className="scroll-mt-20 border-t border-line py-20">
         <Container className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <div className="relative lg:col-span-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/media/vitale/autor.webp" alt="Retrato em preto e branco de Marcio Vitale, de óculos pretos" width={800} height={1200} loading="lazy" className="author-photo drift" />
             <h2 id="universo-titulo" className="text-3xl md:text-4xl">Um só autor</h2>
             <p className="mt-5 text-lg text-ink/80">
               Sou artista independente, ilustrador, desenhista, compositor, guitarrista, autor e profissional de design, produto e liderança. Este é o espaço em que minhas diferentes linguagens se encontram: das linhas de um desenho à construção de uma ideia, de uma composição musical à reflexão sobre o mundo.
             </p>
             <p className="mt-6"><Link href="/sobre" className="underline underline-offset-4">Ler o perfil completo</Link></p>
           </div>
-          <ul className="grid gap-x-10 sm:grid-cols-2 lg:col-span-7">
+          <ul className="grid content-start gap-x-10 lg:self-end sm:grid-cols-2 lg:col-span-7">
             {MORE.map((m) => (
               <li key={m.href} className="border-t border-line">
                 <Link href={m.href} className="group block py-5">
@@ -114,7 +116,7 @@ export default function Home() {
 
       <section aria-labelledby="newsletter-home" className="py-20">
         <Container>
-          <div className="grid gap-8 rounded-2xl border border-line bg-surface p-6 md:grid-cols-2 md:p-14">
+          <div className="drift grid gap-8 rounded-2xl border border-line bg-surface p-6 md:grid-cols-2 md:p-14">
           <div>
             <h2 id="newsletter-home" className="text-3xl text-navy">Newsletter</h2>
             <p className="mt-3 text-ink/75">Novas obras, músicas, textos e eventos. Sem excesso, e você escolhe os temas.</p>

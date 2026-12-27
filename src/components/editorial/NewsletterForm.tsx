@@ -42,7 +42,7 @@ export function NewsletterForm({ tone = "light", showTopics = false }: { tone?: 
         <input id={`nl-email-${tone}`} name="email" type="email" required autoComplete="email" placeholder="seu@email.com"
           className={`min-w-0 flex-1 rounded border px-3 py-2 ${dark ? "border-white/30 bg-white/10 text-dark-ink placeholder:text-dark-ink/50" : "border-line bg-surface"}`} />
         <button type="submit" disabled={state === "sending"}
-          className={`rounded px-5 py-2 font-medium ${dark ? "bg-dark-ink text-navy" : "bg-navy text-white"} disabled:opacity-60`}>
+          className={`rounded px-5 py-2 font-medium ${dark ? "bg-navy text-white" : "bg-navy text-white"} disabled:opacity-60`}>
           {state === "sending" ? "Enviando…" : "Assinar"}
         </button>
       </div>
