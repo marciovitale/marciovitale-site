@@ -7,8 +7,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Floor, FloorRef, WallItem } from "@/modules/visita/types";
-import { CAR_Z, START_Z, ambienceFor, corridorEnd, furnitureSpots, place, viewNodes, walkBounds } from "./scene/layout";
-import { World, animate, busy, makeCtl, type Ctl } from "./scene/World";
+import { HoloPanel, LedPanel } from "./LedPanel";
+import { CAR_Z, EYE, ROOM, START_Z, ambienceFor, furnitureSpots, layoutFloor, ledFill, nearestPiece, pushOut, route, viewNodes, walkBounds } from "./scene/layout";
+import { World, animate, busy, makeCtl, pathLength, type Ctl } from "./scene/World";
+import { useLed } from "./useLed";
 
 const ARTIST_URL = "https://open.spotify.com/artist/4GgEMaqd6EhejgwumQU7JT";
 const ARRIVE_KEY = "gw-arrive";
@@ -29,9 +31,11 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
   const fadeRef = useRef<HTMLDivElement>(null);
   const [ok, setOk] = useState<boolean | null>(null);
   const ctlRef = useRef<Ctl | null>(null);
-  const placed = useMemo(() => place(floor.items), [floor.items]);
+  const { placed, plan } = useMemo(() => layoutFloor(floor.items), [floor.items]);
+  const [aspect, setAspect] = useState(1.6);
+  const compact = aspect < 0.9;
   const amb = ambienceFor(floor.slug);
-  const nodes = useMemo(() => viewNodes(placed, amb), [placed, amb]);
+  const nodes = useMemo(() => viewNodes(placed, amb, plan, aspect), [placed, amb, plan, aspect]);
   const displays = useMemo(() => nodes.flatMap((n, i) => (n.display ? [i] : [])), [nodes]);
   const [cur, setCur] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -41,6 +45,15 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
   const [holoBig, setHoloBig] = useState(false);
   const [height, setHeight] = useState<number | null>(null);
   const lastWheel = useRef(0);
+  const ledIdx = placed.findIndex((p) => p.it.kind === "led");
+  const ledItem = placed[ledIdx]?.it;
+  const led = useLed(ledItem?.kind === "led" ? ledItem : null);
+  const [cinema, setCinema] = useState(false);
+  const holoIdx = placed.findIndex((p) => p.it.kind === "holo");
+  const holoItem = placed[holoIdx]?.it;
+  const holoWorks = holoItem?.kind === "holo" ? holoItem.works : null;
+  const [holoAt, setHoloAt] = useState(0);
+  const holoWork = holoWorks?.[(holoAt + Math.floor(holoWorks.length / 2)) % holoWorks.length] ?? null;
 
   /* ---------- montagem: WebGL, movimento reduzido, chegada pelo elevador */
   useEffect(() => {
@@ -55,16 +68,19 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
       animate(ctl, { z: START_Z }, 1.5);
       animate(ctl, { doors: 0 }, 0.9);
     } else Object.assign(ctl.pose, { x: 0, z: START_Z, yaw: 0 });
+    ctl.pose.pitch = plan.room ? -0.06 : 0;
     ctlRef.current = ctl;
     setOk(hasWebGL());
-  }, [floor.slug]);
+  }, [floor.slug, plan]);
 
   /* ---------- palco fixo: ocupa a tela abaixo do cabeçalho */
   useEffect(() => {
     const size = () => {
       const header = document.querySelector<HTMLElement>("body > header, header.sticky, header[data-site-header]");
       const top = header && getComputedStyle(header).position !== "static" ? header.getBoundingClientRect().height : 0;
-      setHeight(Math.max(420, window.innerHeight - top));
+      const h = Math.max(420, window.innerHeight - top);
+      setHeight(h);
+      setAspect(window.innerWidth / h);
     };
     size();
     window.addEventListener("resize", size);
@@ -93,6 +109,32 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
 
   const ctl = ctlRef.current;
 
+  /* ---------- holograma central: troca de obra sozinho, menos enquanto o visitante lê a ficha */
+  const holoOpen = selected !== null && selected === holoIdx;
+  const holoCount = holoWorks?.length ?? 0;
+  useEffect(() => {
+    if (holoCount < 2 || holoOpen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => !document.hidden && setHoloAt((i) => i + 1), 14000);
+    return () => window.clearInterval(id);
+  }, [holoCount, holoOpen]);
+
+  /* ---------- a música espera enquanto uma audiodescrição toca */
+  const holdMusic = led.hold;
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const start = () => holdMusic(true);
+    const stop = () => holdMusic([...el.querySelectorAll("audio")].some((a) => !a.paused && !a.ended));
+    el.addEventListener("play", start, true);
+    el.addEventListener("pause", stop, true);
+    el.addEventListener("ended", stop, true);
+    return () => {
+      el.removeEventListener("play", start, true);
+      el.removeEventListener("pause", stop, true);
+      el.removeEventListener("ended", stop, true);
+    };
+  }, [ok, holdMusic]);
+
   /* ---------- navegação */
   const goTo = useCallback(
     (i: number) => {
@@ -101,19 +143,49 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
       const n = nodes[i];
       if (!n) return;
       const here = c.pose;
-      const dist = Math.hypot(n.x - here.x, n.z - here.z);
+      const path = route([here.x, here.z], [n.x, n.z], plan);
+      const dist = pathLength(path);
       setCur(i);
-      animate(c, { x: n.x, z: n.z, yaw: n.yaw, pitch: n.pitch ?? 0 }, Math.min(1.8, 0.55 + dist * 0.14));
+      animate(c, { x: n.x, z: n.z, yaw: n.yaw, pitch: n.pitch ?? 0, y: EYE }, Math.min(plan.room ? 3.2 : 1.8, 0.55 + dist * 0.14), undefined, path);
     },
-    [nodes],
+    [nodes, plan],
   );
 
   const stopAudio = () => {
     document.querySelectorAll<HTMLAudioElement>(".gs-panel audio").forEach((a) => a.pause());
   };
 
+  const leaveCinema = useCallback(() => {
+    setCinema(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }, []);
+  /** Tela cheia: some a interface e o painel ocupa a tela. No iPhone, sem a API do navegador, vale só o CSS. */
+  const enterCinema = () => {
+    setCinema(true);
+    stageRef.current?.requestFullscreen?.().catch(() => {});
+  };
+  useEffect(() => {
+    const onChange = () => !document.fullscreenElement && setCinema(false);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  // Virou o celular ou entrou em tela cheia: reenquadra o painel.
+  const ledOpen = selected !== null && selected === ledIdx;
+  useEffect(() => {
+    const c = ctlRef.current;
+    const n = nodes.find((x) => x.item === ledIdx);
+    if (!ledOpen || !c || !n) return;
+    c.queue.length = 0;
+    // Tela cheia: a câmera sobe à altura do painel e fica de frente, sem perspectiva. Fora dela, o painel sobe na tela para caber acima dos controles.
+    const z = cinema ? plan.end + ledFill(plan, window.innerWidth / window.innerHeight) : n.z;
+    const lift = Math.atan((122 / Math.max(420, window.innerHeight - 76)) * 0.6745);
+    animate(c, { x: n.x, z, yaw: n.yaw, y: cinema ? ROOM.ledY : EYE, pitch: cinema ? 0 : (n.pitch ?? 0) - lift }, 0.6 + Math.hypot(n.x - c.pose.x, z - c.pose.z) * 0.14, undefined, route([c.pose.x, c.pose.z], [n.x, z], plan));
+  }, [ledOpen, cinema, nodes, ledIdx, plan]);
+
   const close = useCallback(() => {
     stopAudio();
+    leaveCinema();
+    if (ctlRef.current && ctlRef.current.pose.y !== EYE) animate(ctlRef.current, { y: EYE }, 0.4);
     setSelected((s) => {
       if (s !== null) {
         const it = placed[s]?.it;
@@ -128,8 +200,9 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
     });
     setPanel(null);
     setHoloBig(false);
-  }, [placed, videos]);
+  }, [placed, videos, leaveCinema]);
 
+  const invite = led.invite;
   const select = useCallback(
     (idx: number) => {
       const c = ctlRef.current;
@@ -144,12 +217,17 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
       stopAudio();
       setPanel(null);
       const ni = nodes.findIndex((n) => n.item === idx);
-      if (ni >= 0) goTo(ni);
+      if (it.kind === "led") {
+        invite();
+        setCur(ni); // o caminho até lá fica com o reenquadramento do painel
+      } else if (ni >= 0) goTo(ni);
+      // No celular a ficha cobre a parte de baixo: o olhar desce para o holograma subir na tela.
+      if (it.kind === "holo" && compact) animate(c, { pitch: -0.5 }, 0.5);
       c.holoT0 = -1;
       setHoloBig(false);
       setSelected(idx);
     },
-    [placed, nodes, goTo, router],
+    [placed, nodes, goTo, router, invite, compact],
   );
 
   /** Clique no chão: anda até o ponto e vira de frente para a peça mais próxima. */
@@ -157,32 +235,29 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
     (px: number, pz: number) => {
       const c = ctlRef.current;
       if (!c || busy(c)) return;
-      const b = walkBounds(placed);
+      const b = walkBounds(plan);
       let x = Math.max(b.minX, Math.min(b.maxX, px));
       const z = Math.max(b.minZ, Math.min(b.maxZ, pz));
       // Não para dentro de vitrines, estantes ou mesas encostadas.
-      for (const sp of furnitureSpots(amb, placed, corridorEnd(placed))) {
+      for (const sp of furnitureSpots(amb, placed, plan)) {
         if (sp.x === 0) continue;
         const dx = x - sp.x;
         const dz = z - sp.z;
         if (Math.abs(dx) < 1.1 && Math.abs(dz) < 1.2) x = sp.x - Math.sign(sp.x) * 1.1;
       }
-      let best: (typeof placed)[number] | null = null;
-      let bd = Infinity;
-      for (const p of placed) {
-        if (p.it.kind === "plaque") continue;
-        const d = Math.hypot(p.x - x, p.z - z);
-        if (d < bd) {
-          bd = d;
-          best = p;
-        }
-      }
-      // Distância confortável para ver o quadro inteiro: nunca colado na parede.
-      if (best && !(best.it.kind === "art" && best.it.totem) && Math.abs(x - best.x) < 2) x = best.x + best.nx * 2;
       let zz = z;
+      [x, zz] = pushOut(x, zz, plan);
+      const near0 = nearestPiece(x, zz, placed, plan);
+      const best = near0?.p ?? null;
+      const bd = near0?.d ?? Infinity;
+      // Distância confortável para ver o quadro inteiro: nunca colado na parede.
+      if (best && best.it.kind !== "holo" && !(best.it.kind === "art" && best.it.totem)) {
+        const lack = (best.it.kind === "led" ? 4 : 2) - ((x - best.x) * best.nx + (zz - best.z) * best.nz);
+        if (lack > 0) [x, zz] = pushOut(x + best.nx * lack, zz + best.nz * lack, plan);
+      }
       if (best && best.it.kind === "art" && best.it.totem && bd < 1.6) {
         // Ao lado de um totem: recua até ver a peça inteira, sem atravessar o acrílico.
-        const ux = (x - best.x) / (bd || 1), uz = (z - best.z) / (bd || 1);
+        const ux = (x - best.x) / (bd || 1), uz = (zz - best.z) / (bd || 1);
         x = best.x + (bd ? ux : best.nx) * 1.8;
         zz = best.z + (bd ? uz : 0) * 1.8;
         x = Math.max(b.minX, Math.min(b.maxX, x));
@@ -192,10 +267,10 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
       const ni = best ? nodes.findIndex((n) => n.item === best.idx) : -1;
       const near = nodes.reduce((m, n, i) => (Math.hypot(n.x - x, n.z - zz) < Math.hypot(nodes[m].x - x, nodes[m].z - zz) ? i : m), 0);
       setCur(ni >= 0 ? ni : near);
-      const dist = Math.hypot(x - c.pose.x, zz - c.pose.z);
-      animate(c, { x, z: zz, yaw, pitch: 0 }, Math.min(2, 0.5 + dist * 0.16));
+      const path = route([c.pose.x, c.pose.z], [x, zz], plan);
+      animate(c, { x, z: zz, yaw, pitch: 0, y: EYE }, Math.min(plan.room ? 3.2 : 2, 0.5 + pathLength(path) * 0.16), undefined, path);
     },
-    [placed, nodes, amb],
+    [placed, nodes, amb, plan],
   );
 
   const nextDisplay = () => {
@@ -217,8 +292,8 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
     if (!c || busy(c)) return;
     close();
     setCur(0);
-    const dist = Math.hypot(c.pose.x, c.pose.z);
-    animate(c, { x: 0, z: -0.3, yaw: Math.PI, pitch: 0 }, Math.min(2.2, 0.6 + dist * 0.08), () => setPanel("elevator"));
+    const path = route([c.pose.x, c.pose.z], [0, -0.3], plan);
+    animate(c, { x: 0, z: -0.3, yaw: Math.PI, pitch: 0, y: EYE }, Math.min(plan.room ? 3.2 : 2.2, 0.6 + pathLength(path) * 0.08), () => setPanel("elevator"), path);
   };
 
   const ride = (slug: string) => {
@@ -234,6 +309,13 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
       sessionStorage.setItem(ARRIVE_KEY, slug);
       router.push(floorHref(slug), { scroll: false });
     });
+  };
+
+  const openLed = () => {
+    const c = ctlRef.current;
+    if (!c) return;
+    c.dragDist = 0;
+    select(ledIdx);
   };
 
   const turn = (rad: number) => {
@@ -288,7 +370,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
 
   const onKey = (e: React.KeyboardEvent) => {
     if ((e.target as HTMLElement).closest("input,textarea,iframe")) return;
-    if (e.key === "Escape") return close();
+    if (e.key === "Escape") return cinema ? leaveCinema() : close();
     const k: Record<string, () => void> = {
       ArrowLeft: () => turn(Math.PI / 4),
       ArrowRight: () => turn(-Math.PI / 4),
@@ -319,7 +401,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
     );
 
   return (
-    <div ref={stageRef} className="gs-stage" style={height ? { height } : undefined} tabIndex={0} onKeyDown={onKey} aria-label={`Galeria virtual, ${floor.name}: ${floor.title}`} role="region">
+    <div ref={stageRef} className={cinema ? "gs-stage gs-cinema" : "gs-stage"} style={height ? { height } : undefined} tabIndex={0} onKeyDown={onKey} aria-label={`Galeria virtual, ${floor.name}: ${floor.title}`} role="region">
       {ok && ctl && (
         <Canvas className="gs-canvas" dpr={[1, 1.75]} camera={{ fov: 68, near: 0.05, far: 90 }} gl={{ antialias: true, powerPreference: "high-performance" }} aria-hidden="true">
           <World
@@ -333,7 +415,10 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
             onWalk={walkTo}
             floorSlug={floor.slug}
             floorLabel={`${floor.name} · ${floor.title}`}
-            floors={floors}
+            plan={plan}
+            show={led.show}
+            compact={compact}
+            holoWork={holoWork}
             preview={preview}
             videos={videos}
             fadeRef={fadeRef}
@@ -343,22 +428,24 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
       <div ref={fadeRef} className="gs-fade" aria-hidden="true" />
       <p className="sr-only" aria-live="polite">{nodes[cur]?.label}</p>
 
-      <div className="gs-hud top">
+      {!cinema && <div className="gs-hud top">
         <div className="gs-floor">
           {floor.name}
           <small>{floor.title}</small>
         </div>
         <button type="button" className="gs-btn" onClick={() => (close(), setPanel("list"))}>Visita guiada (lista)</button>
-        {floor.intro && <IntroButton intro={floor.intro} />}
+        {floor.intro && <IntroButton intro={floor.intro} onSpeak={holdMusic} />}
+        {led.sound && !ledOpen && <button type="button" className="gs-btn" onClick={() => led.setMusic(false)}>Desligar música</button>}
         <button type="button" className="gs-btn" onClick={toElevator}>Elevador</button>
         <a className="gs-btn" href="#depois-da-visita">Sair da visita</a>
-      </div>
+      </div>}
 
       {selected === null && panel === null && (
         <div className="gs-hud bot">
           <button type="button" className="gs-btn ic" aria-label="Parada anterior" onClick={() => goTo(Math.max(0, cur - 1))}>‹</button>
           <button type="button" className="gs-btn ic" aria-label="Próxima parada" onClick={() => goTo(Math.min(nodes.length - 1, cur + 1))}>›</button>
           <button type="button" className="gs-btn" onClick={() => turn(Math.PI)}>Olhar para trás</button>
+          {ledIdx >= 0 && <button type="button" className="gs-btn" onClick={() => (stageRef.current?.focus(), openLed())}>Painel de LED</button>}
           {displays.length > 0 && (
             <button type="button" className="gs-btn" onClick={nextDisplay}>
               Displays de acrílico ({displays.indexOf(cur) >= 0 ? displays.indexOf(cur) + 1 : 0}/{displays.length})
@@ -405,10 +492,18 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
         </div>
       )}
 
-      {sel && !holoBig && (
+      {ledOpen && !cinema && ledItem?.kind === "led" && <LedPanel collections={ledItem.collections} led={led} onCinema={enterCinema} onClose={close} />}
+      {cinema && <button type="button" className="gs-btn gs-leave" onClick={leaveCinema} autoFocus>Sair da tela cheia</button>}
+      {holoOpen && holoWork && (
+        <div className="gs-panel side" role="dialog" aria-modal="false" aria-labelledby="gs-p-t">
+          <HoloPanel work={holoWork} count={holoCount} onNext={() => setHoloAt((i) => i + 1)} />
+          <button type="button" className="gs-x" onClick={close} autoFocus>Voltar à sala</button>
+        </div>
+      )}
+      {sel && !holoBig && !ledOpen && !holoOpen && (
         <div className="gs-panel side" role="dialog" aria-modal="false" aria-labelledby="gs-p-t">
           <ItemPanel it={sel.it} video={videos[sel.idx]} holoTrue={holoTrue} setHoloTrue={setHoloTrue} onBig={() => setHoloBig(true)} />
-          <button type="button" className="gs-x" onClick={close} autoFocus>Voltar ao corredor</button>
+          <button type="button" className="gs-x" onClick={close} autoFocus>Voltar à galeria</button>
         </div>
       )}
       {sel && holoBig && (
@@ -419,7 +514,7 @@ export function GalleryScene({ floor, floors, preview }: { floor: Floor; floors:
             {sel.it.kind === "art" && (
               <button type="button" className="sec" onClick={() => setHoloTrue(!holoTrue)}>{holoTrue ? "Ver como holograma" : "Ver cores reais"}</button>
             )}
-            <button type="button" className="sec" onClick={close}>Voltar ao corredor</button>
+            <button type="button" className="sec" onClick={close}>Voltar à galeria</button>
           </div>
         </div>
       )}
@@ -479,7 +574,7 @@ function ArtPanel({ it, holoTrue, setHoloTrue, onBig }: { it: Extract<WallItem, 
 }
 
 /** Boas-vindas faladas do andar: toca só quando o visitante pede (sem autoplay). */
-function IntroButton({ intro }: { intro: { url: string; voice: string } }) {
+function IntroButton({ intro, onSpeak }: { intro: { url: string; voice: string }; onSpeak: (on: boolean) => void }) {
   const ref = useRef<HTMLAudioElement | null>(null);
   const [on, setOn] = useState(false);
   const toggle = () => {
@@ -497,6 +592,7 @@ function IntroButton({ intro }: { intro: { url: string; voice: string } }) {
     }
   };
   useEffect(() => () => ref.current?.pause(), []);
+  useEffect(() => onSpeak(on), [on, onSpeak]);
   return (
     <button type="button" className="gs-btn" aria-pressed={on} onClick={toggle} title={`Voz de ${intro.voice} (ElevenLabs)`}>
       {on ? "Parar boas-vindas" : "Ouvir boas-vindas"}
