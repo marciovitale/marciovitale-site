@@ -131,3 +131,13 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Caminhos contornam paredes soltas e holograma (`route`, grafo de visibilidade).
 - Painel (`scene/Led.tsx`, `led-show.ts`): o visitante escolhe uma coleção ou todas; as obras passam em ordem aleatória, 8 s cada, inteiras e com as cores originais, e se dissolvem em padrões feitos da própria imagem. Lê `/api/v1/gallery/led`, só com obras públicas de coleções públicas: uma coleção entra no painel ao ser publicada no CMS. Movimento reduzido: só troca suave. Há botão de pausa.
 - Trilha original de 128 s, sintetizada por `scripts/render-led-track.ts`, sem samples: `public/media/galeria/painel-led.mp3`. Só toca após um clique, baixa com a distância e para durante as narrações.
+
+## Coleção Aleatória importada como rascunho (2026-12-27)
+
+- Fonte: pasta "Coleção Aleatória - By Vitale" do Drive do autor, 111 JPEGs. `content-import/colecao-aleatoria`, coleção nova MV-AL, 108 obras em ordem de ano. O núcleo de cada obra é o ano lido na assinatura (2017 a 2026); 6 obras sem assinatura visível ficam em "Sem ano na assinatura", com a data vazia.
+- Faltam os arquivos 107, 108 e 109 (não puderam ser baixados). Entram depois como registros 109 a 111, sem mudar os existentes.
+- `pnpm import:catalog` cria tudo em RASCUNHO: obra não pública, direitos `pending`, imagem `approved=false`, coleção não pública, sem preço nem SKU.
+- São obras em papel: o catálogo passou a aceitar `support`, `techniques` e `signature`. Técnica deduzida das digitalizações, a confirmar pelo autor. 38 títulos vêm do texto escrito na obra; os outros 70 e todas as leituras são proposta.
+- 30 obras têm `conferir_antes_de_publicar`: estudos de marca, anotações de trabalho com valores e nomes, métodos de terceiros, versos, pessoas reais, tema familiar e uma folha digitalizada duas vezes.
+- Narração: só é gerada para obra publicada, em build de produção.
+- Pendente do autor: revisar e liberar a coleção.
