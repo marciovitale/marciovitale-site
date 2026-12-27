@@ -28,8 +28,8 @@ export async function VerticalIndex({ vertical, children }: { vertical: Vertical
       <Narration text={verticalNarrationText(v)} label="Ouvir a apresentação" />
       <RelatedPages section={vertical} title="Sobre esta seção" />
       {(vertical === "musica-composicao" || vertical === "pensamentos-poesias") && <MuralTeaser />}
-      {children}
       {books.map((b) => <BookFeature key={b.id} book={b} />)}
+      {children}
       {items.length > 0 ? (
         <section aria-label="Publicações" className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
           {items.map((i) => <EditorialCard key={i.id} item={i} />)}

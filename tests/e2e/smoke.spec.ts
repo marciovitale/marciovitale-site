@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PUBLIC = ["/", "/galeria", "/design-ilustracao", "/musica-composicao", "/autor-escritor", "/pensamentos-poesias", "/mural", "/gestao-lideranca", "/nas-redes", "/eventos", "/contato", "/busca", "/sobre", "/visita", "/visita/destaques", "/visita/gestao"];
+const PUBLIC = ["/", "/galeria", "/design-ilustracao", "/musica-composicao", "/autor-escritor", "/pensamentos-poesias", "/mural", "/revista", "/gestao-lideranca", "/nas-redes", "/eventos", "/contato", "/busca", "/sobre", "/visita", "/visita/destaques", "/visita/gestao"];
 
 test.describe("público", () => {
   for (const path of PUBLIC) {

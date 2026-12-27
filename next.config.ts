@@ -8,10 +8,11 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://i.scdn.co",
+  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://i.scdn.co https://substackcdn.com https://substack-post-media.s3.amazonaws.com",
   "font-src 'self' data:",
   "connect-src 'self'",
-  "frame-src https://open.spotify.com",
+  // Incorporações oficiais: publicações em /nas-redes e players do Spotify.
+  "frame-src https://open.spotify.com https://www.instagram.com https://www.linkedin.com https://www.youtube-nocookie.com",
   "media-src 'self' https://*.public.blob.vercel-storage.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
