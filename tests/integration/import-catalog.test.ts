@@ -98,6 +98,28 @@ describe("import:catalog", () => {
     expect(fact("tecnica_data_dimensoes")).toContain("2732 × 2048 px");
   });
 
+  it("importa a Coleção Aleatória como rascunho em papel, agrupada por ano e sem venda", async () => {
+    const dir = join(CONTENT, "colecao-aleatoria");
+    for (let i = 0; i < 2; i++) {
+      await importCatalog(dir);
+      await fillRecords(dir);
+    }
+    const [collection] = await db.select().from(schema.collections).where(eq(schema.collections.slug, "colecao-aleatoria"));
+    expect(collection).toMatchObject({ code: "MV-AL", title: "Coleção Aleatória", isPublic: false });
+    const arts = await db.select().from(schema.artworks);
+    expect(arts).toHaveLength(108);
+    expect(arts.every((a) => a.status === "draft" && !a.isPublic && a.rightsStatus === "pending" && a.support === "Papel" && !a.techniqueTags.includes("digital-ipad"))).toBe(true);
+    expect((await db.select().from(schema.assets)).every((a) => !a.approved)).toBe(true);
+    expect(await db.select().from(schema.skus)).toHaveLength(0);
+
+    // O núcleo de cada obra é o ano da assinatura; sem assinatura visível, o ano fica vazio.
+    const links = await db.select().from(schema.collectionArtworks);
+    const nucleusOf = new Map(links.map((l) => [l.artworkId, l.nucleus]));
+    expect(arts.every((a) => nucleusOf.get(a.id) === (a.creationYear ? String(a.creationYear) : "Sem ano na assinatura"))).toBe(true);
+    expect(arts.filter((a) => a.creationYear === null)).toHaveLength(6);
+    expect(arts.find((a) => a.provisionalTitle === "Coletânea")).toMatchObject({ creationYear: 2019, signature: '"byVitale2017-2019 @marciovitale", na frente' });
+  });
+
   it("recusa catálogo cuja coleção não existe", async () => {
     const dir = mkdtempSync(join(tmpdir(), "catalogo-"));
     writeFileSync(join(dir, "catalog.json"), JSON.stringify({ ...readCatalog("abstrato-absurdo"), collection: "inexistente" }));
@@ -105,7 +127,7 @@ describe("import:catalog", () => {
     expect(await db.select().from(schema.artworks)).toHaveLength(0);
   });
 
-  it.each([["abstrato-absurdo", 169], ["art-e-abstrart-2019", 127], ["monsters-by-vitale", 39], ["procreate", 44]] as const)("catálogo %s tem %i páginas em sequência, com descrição", (slug, total) => {
+  it.each([["abstrato-absurdo", 169], ["art-e-abstrart-2019", 127], ["monsters-by-vitale", 39], ["procreate", 44], ["colecao-aleatoria", 108]] as const)("catálogo %s tem %i páginas em sequência, com descrição", (slug, total) => {
     const { records } = readCatalog(slug);
     expect(records.map((r) => r.id)).toEqual(Array.from({ length: total }, (_, i) => i + 1));
     expect(records.every((r) => r.description.length > 10 && r.w > 0 && r.h > 0)).toBe(true);
