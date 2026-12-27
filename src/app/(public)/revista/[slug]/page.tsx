@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props) {
   const e = await find(slug);
   if (!e) return { title: "Não encontrado" };
   return {
-    title: `${e.title} | Revista ${MAGAZINE}`,
+    title: e.kind === "artigo" ? e.title : `${e.title} | Revista ${MAGAZINE}`,
     description: e.dek ?? undefined,
     // O texto saiu primeiro na plataforma de origem: os buscadores recebem o original como referência.
     alternates: { canonical: e.source?.url ?? `/revista/${e.slug}` },

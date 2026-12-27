@@ -7,7 +7,7 @@ export type Sheet = { w: number; h: number; mx: number; top: number; bottom: num
 export const WIDE: Sheet = { w: 560, h: 700, mx: 40, top: 60, bottom: 52, columns: 2, gap: 24 };
 export const PHONE: Sheet = { w: 400, h: 500, mx: 30, top: 46, bottom: 42, columns: 1, gap: 24 };
 
-export type BodyPage = { banner: string | null; html: string; bodyH: number; sections: string[] };
+export type BodyPage = { banner: string | null; html: string; bodyH: number; sections: string[]; dropCap: boolean };
 
 /** A partir daqui a página conta como cheia e a próxima seção abre em página nova. */
 const FULL_ENOUGH = { 1: 0.7, 2: 0.82 };
@@ -94,6 +94,8 @@ export async function paginate(host: HTMLElement, html: string, sheet: Sheet): P
   await Promise.all([sizeImages(root), document.fonts.load('400 16px "Source Serif 4"').catch(() => {}), document.fonts.ready]);
   // O sumário lista as seções; num texto sem seções, os intertítulos.
   const indexed = root.querySelector("h2") ? "h2" : "h3";
+  // Capitular só quando o texto começa por letra (não por emoji ou aspas).
+  const startsWithLetter = /^\s*\p{L}/u.test(root.querySelector("p")?.textContent ?? "");
   const queue = toBlocks(root);
   const width = sheet.w - 2 * sheet.mx;
   const height = sheet.h - sheet.top - sheet.bottom;
@@ -114,13 +116,14 @@ export async function paginate(host: HTMLElement, html: string, sheet: Sheet): P
   let bodyH = height;
   const open = (title: HTMLElement | null) => {
     body.replaceChildren();
+    body.classList.toggle("mag-first", pages.length === 0 && startsWithLetter); // a capitular ocupa espaço e entra na medida
     bannerEl.replaceChildren(...(title ? [title.cloneNode(true)] : []));
     banner = title ? bannerEl.innerHTML : null;
     bodyH = Math.floor(height - (title ? bannerEl.offsetHeight : 0));
     body.style.height = `${bodyH}px`;
   };
   const close = () => {
-    if (banner || body.childElementCount) pages.push({ banner, html: body.innerHTML, bodyH, sections: [...bannerEl.querySelectorAll("h2"), ...body.querySelectorAll(indexed)].map((h) => h.textContent!.trim()) });
+    if (banner || body.childElementCount) pages.push({ banner, html: body.innerHTML, bodyH, sections: [...bannerEl.querySelectorAll("h2"), ...body.querySelectorAll(indexed)].map((h) => h.textContent!.trim()), dropCap: body.classList.contains("mag-first") });
   };
   const overflows = () => body.scrollWidth > body.clientWidth + 1 || body.scrollHeight > body.clientHeight + 1;
   const filled = () => {
