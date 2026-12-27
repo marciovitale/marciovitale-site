@@ -71,6 +71,11 @@ test.describe("CMS", () => {
     await page.getByRole("button", { name: "Painel de LED" }).click();
     const panel = page.getByRole("dialog", { name: "Painel de LED" });
     await expect(panel).toBeVisible();
+    await panel.getByLabel("Efeito").selectOption({ label: "Espiral infinita" });
+    await expect(panel.getByLabel("Efeito")).toHaveValue("5");
+    if (await panel.getByRole("button", { name: "Ligar música", exact: true }).count()) await panel.getByRole("button", { name: "Ligar música", exact: true }).click();
+    await panel.getByRole("button", { name: /Próxima música/ }).click();
+    await expect(panel.getByRole("button", { name: /2\/4/ })).toBeVisible();
     await panel.getByRole("button", { name: "Pausar" }).click();
     await expect(panel.getByRole("button", { name: "Continuar" })).toBeVisible();
     await panel.getByRole("button", { name: "Tela cheia" }).click();

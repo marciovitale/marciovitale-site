@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { LedWork } from "@/modules/visita/types";
-import { MODES, ledImage, phase, tick, type LedShow } from "../led-show";
+import { effectAt, ledImage, phase, tick, type LedShow } from "../led-show";
 import type { Placed } from "./layout";
 import type { Ctl } from "./World";
 import { lightPoolTexture, wrap } from "./textures";
@@ -14,7 +14,7 @@ const VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMat
 
 /**
  * Motion graphic do painel. A obra aparece inteira e com as cores originais na maior parte do tempo;
- * os padrões (caleidoscópio, túnel, mosaico e ondas) são feitos com a própria imagem dela.
+ * os doze efeitos (EFFECTS, em led-show.ts) são feitos com a própria imagem dela.
  * Sem piscadas: o pulso da música muda a luz em poucos por cento.
  */
 const FS = `
@@ -26,57 +26,179 @@ const float TAU = 6.2831853;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 mirror(vec2 p){ return abs(mod(p, 2.0) - 1.0); }
 vec3 hue(vec3 c, float a){ vec3 k = vec3(0.57735); float s = sin(a), o = cos(a); return max(vec3(0.0), c*o + cross(k,c)*s + k*dot(k,c)*(1.0-o)); }
-vec3 tap(sampler2D t, float has, vec2 p){ return has > 0.5 ? textureLod(t, mirror(p), 1.0).rgb : vec3(0.05, 0.0, 0.01); }
+float src = 1.0; // de que obra o padrão é feito: 0 = a que sai, 1 = a atual
+/* Lê a obra num nível de detalhe fixo: as dobras dos padrões não têm derivada contínua. */
+float lod = 1.0;
+vec3 tap(vec2 p){
+  vec2 q = mirror(p);
+  if (src < 0.5) return hasA > 0.5 ? textureLod(tA, q, lod).rgb : vec3(0.05, 0.0, 0.01);
+  return hasB > 0.5 ? textureLod(tB, q, lod).rgb : vec3(0.05, 0.0, 0.01);
+}
+float lum(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
+mat2 rot(float a){ float s = sin(a), c = cos(a); return mat2(c, -s, s, c); }
+vec3 acid(float x){ return 0.5 + 0.5 * cos(TAU * (x + vec3(0.0, 0.33, 0.67))); }
+vec3 vivid(vec3 c, float k){ return max(vec3(0.0), mix(vec3(lum(c)), c, k)); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p = rot(0.6) * p * 2.03 + 3.1; a *= 0.5; } return v; }
 
-vec3 raw(sampler2D t, float ar, float has, vec2 p, float mode){
-  float pulse = 1.0 - fract(uBeat);
+vec3 raw(vec2 p, float mode){
+  float ar = src < 0.5 ? arA : arB;
+  float pulse = exp(-3.0 * fract(uBeat));
   float slow = uTime * 0.11;
+  vec2 fit = vec2(1.0 / ar, 1.0);
   if (mode < 0.5) {
-    // caleidoscópio
-    float r = length(p), a = atan(p.y, p.x) + slow;
-    float s = TAU / 8.0;
-    a = abs(mod(a, s) - s * 0.5);
-    vec2 q = r * vec2(cos(a), sin(a)) * (0.95 + 0.25 * sin(slow * 1.7)) + vec2(slow * 0.6, 0.1);
-    return hue(tap(t, has, q * vec2(1.0/ar, 1.0) * 1.3), sin(slow * 2.0 + r * 2.0) * 0.8);
+    // caleidoscópio duplo: o miolo gira ao contrário da borda
+    float r = length(p), a = atan(p.y, p.x), side = step(0.42 + 0.05 * sin(slow * 4.0), r);
+    float s = TAU / mix(12.0, 8.0, side);
+    a = abs(mod(a + mix(-slow * 2.0, slow * 1.4, side), s) - s * 0.5);
+    vec2 q = r * vec2(cos(a), sin(a)) * (1.0 + 0.35 * sin(slow * 3.0)) + vec2(slow * 0.9, 0.1);
+    return hue(vivid(tap(q * fit * 1.4), 1.5), slow * 5.0 + r * 4.0);
   }
   if (mode < 1.5) {
-    // túnel que avança no compasso
+    // túnel que avança no compasso, torcido
     float r = max(length(p * vec2(0.8, 1.0)), 0.04), a = atan(p.y, p.x) / TAU;
-    vec3 c = tap(t, has, vec2(a * 6.0, 0.32 / r + uTime * 0.35 + pulse * 0.02));
-    return hue(c, 0.32 / r * 0.5) * smoothstep(0.02, 0.32, r) * 1.15;
+    float z = 0.32 / r;
+    vec3 c = tap(vec2(a * 6.0 + z * 0.35 * sin(slow * 3.0), z + uTime * 0.5 + pulse * 0.04));
+    return hue(vivid(c, 1.5), z * 1.6 - uTime * 0.8) * smoothstep(0.02, 0.32, r) * 1.2;
   }
   if (mode < 2.5) {
-    // mosaico: a obra repetida, com uma casa acesa por vez, como um sequenciador
-    vec2 g = vec2(6.0, 3.0), c = vec2(p.x / uAspect + 0.5, p.y + 0.5) * g;
+    // mosaico: a obra repetida, com casas acesas em sequência
+    vec2 g = vec2(8.0, 4.0), c = vec2(p.x / uAspect + 0.5, p.y + 0.5) * g;
     vec2 id = floor(c), f = fract(c);
-    float step16 = floor(uBeat * 2.0);
-    float on = step(0.80, hash(id + mod(step16, 32.0) * 0.37));
-    vec2 q = mix(f, vec2(1.0 - f.x, f.y), mod(id.x + id.y, 2.0));
-    vec3 col = hue(tap(t, has, (q - 0.5) * 0.8 + 0.5), (id.x * 0.55 + id.y * 1.1) + slow * 3.0);
+    float on = step(0.72, hash(id + mod(floor(uBeat), 32.0) * 0.37));
+    vec2 q = rot(floor(hash(id + 7.0) * 4.0) * TAU / 4.0 + 0.4 * sin(uTime * 0.8 + id.x)) * (f - 0.5) * (0.8 - 0.25 * on * pulse) + 0.5;
+    vec3 col = hue(vivid(tap(q), 1.6), id.x * 0.75 + id.y * 1.4 + uTime * 0.7);
     float line = step(0.03, min(min(f.x, 1.0-f.x), min(f.y, 1.0-f.y)));
-    return mix(col * 0.55, col * 1.1, on) * line;
+    return mix(col * 0.6, col * 1.15, on) * line;
   }
-  // ondas em faixas
-  float band = floor((p.y + 0.5) * 18.0);
-  float dir = mod(band, 2.0) * 2.0 - 1.0;
-  float w = sin(band * 0.7 + uTime * 2.2) * 0.16 + dir * uTime * 0.10;
-  return hue(tap(t, has, vec2(p.x / ar * 0.8 + w, p.y * 0.9 + 0.5 + 0.03 * sin(p.x * 9.0 + uTime * 3.0))), 0.6 * sin(band * 0.35 + uTime));
+  if (mode < 3.5) {
+    // ondas em faixas
+    float band = floor((p.y + 0.5) * 24.0);
+    float dir = mod(band, 2.0) * 2.0 - 1.0;
+    float w = sin(band * 0.5 + uTime * 2.2) * 0.22 + dir * uTime * 0.12;
+    vec3 c = tap(vec2(p.x / ar * 0.8 + w, p.y * 0.9 + 0.5 + 0.06 * sin(p.x * 9.0 + uTime * 3.0)));
+    return hue(vivid(c, 1.5), 2.2 * sin(band * 0.22 + uTime * 0.7));
+  }
+  if (mode < 4.5) {
+    // tinta líquida: a obra escorre em correntes que se dobram
+    vec2 q = vec2(fbm(p * 2.2 + slow * 3.0), fbm(p * 2.2 + 5.2 - slow * 2.4));
+    vec2 r = vec2(fbm(p * 1.8 + q * 2.6 + vec2(1.7, 9.2) + slow * 2.0), fbm(p * 1.8 + q * 2.6 + vec2(8.3, 2.8)));
+    vec3 c = vivid(tap((p + (r - 0.5) * 1.7) * fit + 0.5), 1.6);
+    float vein = smoothstep(0.42, 0.5, abs(fract(r.x * 7.0 + slow) - 0.5));
+    return mix(hue(c, r.y * 7.0 + uTime * 0.5), acid(r.x * 1.6 + slow * 2.0) * 0.9, 0.3 + 0.35 * vein);
+  }
+  if (mode < 5.5) {
+    // espiral infinita: a obra dentro dela mesma (Droste)
+    float r = max(length(p), 0.002), a = atan(p.y, p.x) / TAU;
+    float l = log(r) * 0.62 - uTime * 0.22;
+    vec2 q = vec2(a * 3.0 + l, l * 1.5 - a * 2.0);
+    vec3 c = hue(vivid(tap(q), 1.6), (l + a) * TAU);
+    float arm = smoothstep(0.03, 0.07, abs(fract(q.x) - 0.5));
+    return mix(acid(l + slow) * 1.1, c, arm) * smoothstep(0.0, 0.10, r);
+  }
+  if (mode < 6.5) {
+    // fractal de dobras
+    vec2 q = p * 1.5;
+    float glow = 0.0, k = 1.0, trap = 9.0;
+    for (int i = 0; i < 6; i++) {
+      q = abs(q) - vec2(0.42 + 0.10 * sin(slow * 2.0), 0.30 + 0.08 * cos(slow * 2.7));
+      q = rot(0.62 + slow * 0.7) * q * 1.32;
+      k *= 1.32;
+      trap = min(trap, dot(q, q));
+      glow += 0.005 / (abs(q.x) / k + 0.005);
+    }
+    vec3 c = hue(vivid(tap(q * 0.8 * fit), 1.6), sqrt(trap) * 9.0 + length(q) * 1.6 + uTime * 0.5);
+    return c * (0.35 + 1.1 * smoothstep(0.0, 0.35, trap)) + acid(length(p) * 0.9 - slow * 3.0) * glow * (0.045 + 0.02 * pulse);
+  }
+  if (mode < 7.5) {
+    // interferência: três fontes de ondas em círculo, coloridas pela obra
+    float w = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float f = float(i);
+      vec2 c = vec2(cos(slow * (3.0 + f) + f * 2.1) * 0.75, sin(slow * (4.0 - f) + f * 1.7) * 0.32);
+      w += sin(length(p - c) * 46.0 - uTime * 4.0);
+    }
+    vec3 c = vivid(tap((p * 0.8 + normalize(p + 0.001) * w * 0.03) * fit + 0.5), 1.7);
+    float ring = smoothstep(-0.25, 0.25, w);
+    return mix(hue(c, 2.6 + uTime * 0.6) * 0.45, hue(c, uTime * 0.6), ring) + acid(w * 0.15 + slow * 3.0) * smoothstep(0.35, 0.0, abs(w)) * 0.45;
+  }
+  if (mode < 8.5) {
+    // prismas: triângulos espelhados com as cores separadas como num cristal
+    lod = 2.5;
+    vec2 q = rot(slow) * p * 3.2 + slow;
+    vec2 sk = vec2(q.x + q.y * 0.57735, q.y * 1.1547);
+    vec2 id = floor(sk), f = fract(sk);
+    float up = step(1.0, f.x + f.y);
+    vec2 u = mix(f, 1.0 - f.yx, up);
+    float h = hash(id + up * 17.0);
+    float edge = min(min(u.x, u.y), 1.0 - u.x - u.y);
+    vec2 b = rot(floor(h * 6.0) * TAU / 6.0 + 0.5 * sin(uTime * 0.6 + h * 9.0)) * (u - 0.33) * 0.7 + 0.5;
+    float sp = 0.03 + 0.05 * (1.0 - smoothstep(0.0, 0.3, edge));
+    vec3 c = vec3(tap(b + sp).r, tap(b).g, tap(b - sp).b);
+    c = hue(vivid(c, 1.7), h * TAU + uTime * 0.7) * (0.65 + 0.5 * h);
+    return c + acid(h + slow * 2.0) * smoothstep(0.035, 0.0, edge) * 0.8;
+  }
+  if (mode < 9.5) {
+    // contorno neon: as linhas da obra acesas, com ecos que se afastam
+    vec3 col = vec3(0.0);
+    for (int i = 0; i < 4; i++) {
+      float z = fract(float(i) * 0.25 + uTime * 0.12);
+      vec2 q = rot((z - 0.5) * 0.7) * p * mix(1.7, 0.45, z) * fit + 0.5;
+      float e = 0.006;
+      float c0 = lum(tap(q));
+      float g = abs(lum(tap(q + vec2(e, 0.0))) - c0) + abs(lum(tap(q + vec2(0.0, e))) - c0);
+      col += acid(z + c0 * 0.6 + slow * 2.0) * smoothstep(0.03, 0.22, g) * sin(z * 3.1416);
+    }
+    return col * 1.1 + hue(tap(p * fit + 0.5), uTime * 0.4) * 0.07;
+  }
+  if (mode < 10.5) {
+    // bolhas de lava: cada bolha é uma lente sobre a obra
+    float f = 0.0;
+    vec2 g = vec2(0.0);
+    for (int i = 0; i < 7; i++) {
+      float n = float(i);
+      vec2 c = vec2(sin(n * 2.4 + slow * 1.8) * uAspect * 0.42, sin(uTime * (0.22 + 0.05 * n) + n * 1.9) * 0.40);
+      vec2 d = p - c;
+      float s = 0.036 + 0.014 * sin(n * 3.0);
+      float k = s / (dot(d, d) + 0.004);
+      f += k;
+      g += d * k;
+    }
+    float in_ = smoothstep(0.95, 1.05, f);
+    vec3 lens = hue(vivid(tap((p * 0.5 - g * 0.8 / max(f, 0.2)) * fit + 0.5), 1.7), f * 0.9 + uTime * 0.4) * 1.15;
+    vec3 out_ = hue(vivid(tap(p * 0.7 * fit + 0.5 + 0.04 * sin(p.yx * 8.0 + uTime)), 1.4), 3.0 - uTime * 0.3) * 0.32;
+    float rim = smoothstep(0.35, 0.0, abs(f - 1.0));
+    return mix(out_, lens, in_) + acid(f * 0.3 + slow * 3.0) * rim * 0.55;
+  }
+  // colmeia: hexágonos em ondas que saem do centro
+  vec2 q = p * 6.0, s = vec2(1.0, 1.7320508);
+  vec2 a = mod(q, s) - s * 0.5, b = mod(q - s * 0.5, s) - s * 0.5;
+  vec2 h = dot(a, a) < dot(b, b) ? a : b;
+  vec2 id = q - h;
+  float d = max(abs(h.x), dot(abs(h), s * 0.5));
+  float wave = 0.5 + 0.5 * sin(length(id) * 1.1 - uTime * 2.4);
+  vec2 z = rot(wave * 2.2) * h * (0.35 + 0.5 * wave);
+  vec3 c = hue(vivid(tap((id / 6.0 + z * 0.5) * fit + 0.5), 1.7), length(id) * 0.6 - uTime * 0.9);
+  return c * (0.35 + 0.85 * wave) * smoothstep(0.5, 0.46, d) + acid(length(id) * 0.12 - slow * 3.0) * smoothstep(0.05, 0.0, abs(d - 0.47)) * (0.25 + 0.6 * wave);
 }
 
 /* Fundos muito claros são contidos para o painel não ofuscar. */
-vec3 pattern(sampler2D t, float ar, float has, vec2 p, float mode){
-  vec3 c = raw(t, ar, has, p, mode);
-  return c * mix(1.0, 0.55, smoothstep(0.55, 1.0, dot(c, vec3(0.2126, 0.7152, 0.0722))));
+vec3 pattern(vec2 p, float mode){
+  vec3 c = raw(p, mode);
+  // desenho em preto e branco também ganha cor: os cinzas recebem um arco-íris que corre pelo painel
+  float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+  c = mix(acid(length(p) * 0.45 + lum(c) * 0.5 - uTime * 0.12) * lum(c) * 1.5, c, smoothstep(0.10, 0.32, sat));
+  return c * mix(1.0, 0.55, smoothstep(0.55, 1.0, lum(c)));
 }
 
-/* Obra inteira ("contain"), sobre um eco escuro dela mesma e linhas vermelhas de perspectiva. */
-vec3 stage(sampler2D t, float ar, float has, vec2 p, float mode, float px){
+/* Obra inteira ("contain"), sobre um eco escuro do efeito e linhas vermelhas de perspectiva. */
+vec3 stage(sampler2D t, float ar, float has, vec2 p, vec3 echo, float px){
   vec2 center = uCompact > 0.5 ? vec2(0.0, 0.07) : vec2(0.50, 0.0);
   vec2 box = uCompact > 0.5 ? vec2(1.6, 0.76) : vec2(1.24, 0.88);
   float h = min(box.y, box.x / ar);
   vec2 size = vec2(h * ar, h);
   vec2 q = (p - center) / size + 0.5;
-  vec3 bg = uReduce > 0.5 ? vec3(0.012, 0.012, 0.018) : pattern(t, ar, has, p, mode) * 0.035 + vec3(0.006, 0.005, 0.01);
+  vec3 bg = echo * 0.10 + vec3(0.006, 0.005, 0.01);
   float lx = abs(fract(p.x * 6.0) - 0.5), ly = abs(fract(p.y * 6.0 + (uReduce > 0.5 ? 0.0 : uTime * 0.25)) - 0.5);
   float grid = max(smoothstep(0.03 + px * 6.0, 0.0, lx), smoothstep(0.03 + px * 6.0, 0.0, ly));
   bg += vec3(0.45, 0.01, 0.015) * grid * 0.28;
@@ -84,14 +206,22 @@ vec3 stage(sampler2D t, float ar, float has, vec2 p, float mode, float px){
   float out_ = max(d.x, d.y);
   bg = mix(vec3(0.70, 0.02, 0.02), bg, smoothstep(0.012, 0.012 + px, out_)); // filete vermelho
   float in_ = smoothstep(px, 0.0, out_);
-  vec3 art = has > 0.5 ? texture2D(t, clamp(q, 0.0, 1.0)).rgb : vec3(0.02);
+  vec3 art = has > 0.5 ? textureGrad(t, clamp(q, 0.0, 1.0), dFdx(q), dFdy(q)).rgb : vec3(0.02);
   return mix(bg, art, in_);
 }
 
 void main(){
   vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
   float px = max(fwidth(p.y), 0.0005) * 1.2;
-  vec3 col = stage(tB, arB, hasB, p, uModeB, px);
+
+  // sai: o efeito toma o painel em blocos; entra: a obra nova se monta em blocos sobre o efeito da anterior
+  vec2 cell = floor(vec2(vUv.x * uAspect, vUv.y) * 12.0);
+  float n = hash(cell) * 0.6 + 0.4 * clamp(length(p) / 1.3, 0.0, 1.0);
+  bool in_ = uReduce < 0.5 && uEnter < 1.0 && n > uEnter * 1.02;
+  bool out_ = uReduce < 0.5 && uWild > 0.0 && n < uWild * 1.02;
+  src = in_ ? 0.0 : 1.0;
+  vec3 fx = uReduce > 0.5 ? vec3(0.06) : pattern(p, in_ ? uModeA : uModeB); // calculado uma vez só por ponto
+  vec3 col = stage(tB, arB, hasB, p, fx, px);
 
   // letreiro e sequenciador de 16 passos
   vec2 tc = uCompact > 0.5 ? vec2(0.0, -0.415) : vec2(-0.70, 0.06);
@@ -112,13 +242,9 @@ void main(){
   }
 
   if (uReduce > 0.5) {
-    col = mix(stage(tA, arA, hasA, p, uModeA, px), col, uEnter);
+    col = mix(stage(tA, arA, hasA, p, fx, px), col, uEnter);
   } else {
-    // sai: padrões tomam o painel em blocos; entra: a obra nova se monta em blocos
-    vec2 cell = floor(vec2(vUv.x * uAspect, vUv.y) * 12.0);
-    float n = hash(cell) * 0.6 + 0.4 * clamp(length(p) / 1.3, 0.0, 1.0);
-    if (uWild > 0.0 && n < uWild * 1.02) col = pattern(tB, arB, hasB, p, uModeB);
-    if (uEnter < 1.0 && n > uEnter * 1.02) col = pattern(tA, arA, hasA, p, uModeA);
+    if (in_ || out_) col = fx;
     col *= 0.96 + 0.06 * exp(-3.0 * fract(uBeat));
   }
 
@@ -304,8 +430,8 @@ export function Led({ p, show, ctl, compact, onSelect }: { p: Placed; show: LedS
     u.uBeat.value = ph.beat;
     u.uEnter.value = ph.enter;
     u.uWild.value = reduce ? 0 : ph.wild;
-    u.uModeA.value = (ph.index - 1 + MODES) % MODES;
-    u.uModeB.value = ph.index % MODES;
+    u.uModeA.value = effectAt(ph.index - 1, show.effect);
+    u.uModeB.value = effectAt(ph.index, show.effect);
     u.uCompact.value = compact ? 1 : 0;
     u.uReduce.value = reduce ? 1 : 0;
     const c = b?.color ?? a?.color;
