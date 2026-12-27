@@ -1,0 +1,2726 @@
+{
+ "source": "Drive: Coleção Aleatória (2026-12-27)",
+ "collection": "colecao-aleatoria",
+ "codePrefix": "MV-AL",
+ "newCollection": {
+  "title": "Coleção Aleatória",
+  "summary": "Desenhos em papel de 2017 a 2026: máquinas, criaturas, letras e personagens, reunidos por ano.",
+  "bodyMd": "O acaso dá nome à coleção, mas não governa o desenho. Folha após folha, Marcio Vitale volta aos mesmos motivos com liberdade crescente: olhos que viram engrenagens, polvos mecânicos, cabos que ligam coisas distantes, letras que ganham pernas, homens de nariz grande que observam tudo com ironia.\n\nO suporte é o papel, e a matéria é a mais direta possível: grafite, nanquim, caneta e marcador. A linha preta conduz quase sempre, firme e sem hesitação, e a cor aparece em pontos escolhidos, com peso de acontecimento. Há folhas densas, tomadas de borda a borda, e outras em que uma única figura basta ao branco inteiro.\n\nDispostas por ano, de 2017 a 2026, as obras permitem acompanhar a formação de um vocabulário próprio, em que o humor, a técnica e a imaginação trabalham juntos.",
+  "curatorialNote": "As descrições e leituras são curatoriais, assim como os títulos das obras sem inscrição. Não representam uma intenção declarada pelo artista. O ano é o que aparece na assinatura de cada obra.",
+  "sort": 6
+ },
+ "note": "108 dos 111 JPEGs da pasta \"Coleção Aleatória - By Vitale\" enviada pelo autor em 2026-12-27, em ordem de ano da assinatura e, dentro do ano, de número do arquivo. Faltam os arquivos 107, 108 e 109, que entram depois como 109 a 111. title = texto escrito na própria obra (não é título confirmado pelo autor); vazio quando não há texto. proposedTitle e reading = título e leitura curatorial propostos. section = ano lido na assinatura. family = tema proposto. review = ponto a conferir antes de publicar. medium = técnica deduzida das digitalizações. colors = cores predominantes, calculadas. sourceFile e receivedSize = arquivo recebido. Folhas digitalizadas de lado foram giradas e margens do scanner, cortadas (arquivos 1, 12 e 75).",
+ "mediumBasis": "deduzida das digitalizações",
+ "support": "Papel",
+ "filledOn": "2026-12-27",
+ "records": [
+  {
+   "id": 1,
+   "title": "I ♥ Motown",
+   "section": "2017",
+   "description": "Letreiro manuscrito I love Motown, com coração vermelho e uma lista de artistas da gravadora em letras pretas.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2017,
+   "review": "Homenagem com o nome da gravadora Motown e nomes de artistas reais",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A lista de nomes desce pela página como os créditos de um disco e ganha, pela inclinação das linhas, um balanço próprio. Um único elemento em cor, o coração vermelho, resume a declaração. O largo vazio em torno do texto lhe dá a presença de um cartaz e a intimidade de um bilhete.",
+   "medium": "Marcador sobre papel",
+   "techniques": [
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "vermelho"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1TUzx_RXACj5DwVycyvcyztWgC3npFuE5/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 2,
+   "title": "",
+   "section": "2017",
+   "description": "Cubos e prismas vazados que se cruzam em torno de um quadrado central com uma pequena abertura.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2017,
+   "review": "",
+   "w": 1763,
+   "h": 1137,
+   "featured": false,
+   "proposedTitle": "Quatro Janelas",
+   "reading": "Volumes vazados se encaixam em cruz e tornam incerto o que está dentro e o que está fora. A linha, quase sem sombra, confia na inteligência do olhar para completar a profundidade. É uma obra de grande economia, em que o espaço vazio pesa tanto quanto a matéria.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/10_axRJHK1yFmyWlUV_qGA2tOw5QjEWq8/view",
+   "receivedSize": "1137 × 1763 px"
+  },
+  {
+   "id": 3,
+   "title": "",
+   "section": "2018",
+   "description": "Corpo redondo e pontilhado do qual se abrem hastes com formas de gota, semelhantes a olhos ou penas de pavão.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2018,
+   "review": "",
+   "w": 755,
+   "h": 1235,
+   "featured": false,
+   "proposedTitle": "Plumagem de Olhos",
+   "reading": "De um núcleo pequeno se abre um leque de formas que são, ao mesmo tempo, pena, semente e olho. A repetição com variação de escala cria um movimento de expansão, quase uma respiração. O grafite, deixado à vista em suas falhas, preserva a velocidade do gesto.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/12Ag4H-ObRzsu1Zwq6Cxf1jdp7zvqmTQQ/view",
+   "receivedSize": "1235 × 755 px"
+  },
+  {
+   "id": 4,
+   "title": "Herows!",
+   "section": "2018",
+   "description": "Estudos de formigas com capacetes de astronauta e antenas que emitem sinais, com os letreiros HRWS, Herows e Working for the future.",
+   "family": "Bichos",
+   "signatureYear": 2018,
+   "review": "Parece estudo de marca (HRWS / Herows): conferir se pode ser publicado",
+   "w": 2048,
+   "h": 1414,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A formiga, emblema do trabalho coletivo, veste capacete de astronauta e passa a emitir sinais. A folha registra o nascimento de um personagem, das primeiras cabeças esboçadas às versões firmes, e permite acompanhar cada decisão do artista. O diagrama ramificado ao centro liga a colônia à ideia de rede.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1p93O2BvRBVKMzP3xhzf_aDBnNRBQwsub/view",
+   "receivedSize": "2238 × 3241 px"
+  },
+  {
+   "id": 5,
+   "title": "Monsters",
+   "section": "2018",
+   "description": "Letreiro colorido Monsters, com olhos e pernas, cercado de monstros de um olho só, números, setas e objetos.",
+   "family": "Monstros",
+   "signatureYear": 2018,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O letreiro ocupa o centro como um palco e cada letra vira criatura, com olhos, pernas e cor própria. Em volta, uma multidão de seres de um olho só acena para o espectador, entre números e pequenas máquinas. A folha une desenho de personagem e desenho de letra, dois eixos constantes na produção do artista.",
+   "medium": "Nanquim, grafite e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1bvVuzU9pD18bFPb8zshxZpxzif6-epH4/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 6,
+   "title": "The game changer!!!",
+   "section": "2019",
+   "description": "Retrato em caricatura de homem calvo, de óculos e barba grisalha, camisa branca e lenço vermelho, sob um balão pontiagudo.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2019,
+   "review": "Retrato que parece ser de uma pessoa real",
+   "w": 1957,
+   "h": 2048,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O retrato concentra a cor no rosto e deixa a camisa ao branco do papel, de modo que o olhar vai direto aos óculos e à barba. O balão explosivo, vindo dos quadrinhos, anuncia o personagem antes que ele fale. A letra amarela que transparece do verso acrescenta, por acaso, uma camada de tempo à obra.",
+   "medium": "Marcador sobre papel",
+   "techniques": [
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "rosa",
+    "preto",
+    "vermelho"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1Fhf0dNVTKxLS9g5hFa6MqJ8sxt4_Kqbf/view",
+   "receivedSize": "2544 × 3504 px"
+  },
+  {
+   "id": 7,
+   "title": "Coletânea",
+   "section": "2019",
+   "description": "Seis bilhetes adesivos amarelos e vermelhos com frases manuscritas sobre luto, liderança, comunicação e agilidade.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2019,
+   "review": "Tema pessoal (falecimento da mãe) e uma frase creditada a Simon Sinek. A assinatura traz 2017-2019; foi classificada em 2019, ano em que a folha foi concluída",
+   "w": 1448,
+   "h": 2048,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Seis bilhetes, escritos entre 2017 e 2019, são reunidos como quem monta um retábulo de papel. O vermelho do luto e o vermelho do humor convivem na mesma grade, e a ordem de trabalho dá lugar à confidência. A obra preserva o suporte cotidiano e faz dele documento de vida.",
+   "medium": "Marcador sobre bilhetes adesivos e papel",
+   "techniques": [
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "laranja",
+    "vermelho",
+    "marrom",
+    "rosa"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1XKSy_rCkizuVfM82CaHjMo0mJ_5a_pbV/view",
+   "receivedSize": "3508 × 2480 px",
+   "signature": "\"byVitale2017-2019 @marciovitale\", na frente"
+  },
+  {
+   "id": 8,
+   "title": "",
+   "section": "2020",
+   "description": "Campos de linhas paralelas, pontos e tramas que formam uma paisagem em relevo, sem contorno.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2020,
+   "review": "",
+   "w": 1251,
+   "h": 1412,
+   "featured": false,
+   "proposedTitle": "Relevo de Linhas",
+   "reading": "Nenhum contorno fecha as formas: são as direções da linha que erguem encostas, vales e placas. O bloco preto ao centro ancora a composição, enquanto os pontos se dispersam na borda como poeira ou sementes. A obra mostra domínio do traço como construção de espaço, e aproxima o desenho da cartografia.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1QU20jL96Eg6GcQBjX2SAwdRJ4_Hb4kMv/view",
+   "receivedSize": "1412 × 1251 px"
+  },
+  {
+   "id": 9,
+   "title": "Love, Fique em Casa",
+   "section": "2020",
+   "description": "Palavra Love em letras magenta, amarela, azul e verde sobre um coração vermelho emoldurado e a frase Fique em casa.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2020,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Quatro letras em cores francas, um coração vermelho e um pedido simples compõem este cartaz de 2020. A economia dos meios serve à urgência da mensagem, e o brilho branco no coração lhe devolve leveza. A obra vale como desenho e como documento afetivo de um tempo de recolhimento.",
+   "medium": "Marcador e caneta sobre papel",
+   "techniques": [
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "vermelho",
+    "amarelo",
+    "rosa"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1IPvwWg68PgsmrAxpbHsPDNhZi5crn7mA/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 10,
+   "title": "",
+   "section": "2020",
+   "description": "Homem de corpo redondo, chapéu verde, suspensórios e calça azul, de braços abertos, com argola no nariz e brincos.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2020,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "O Anfitrião",
+   "reading": "De braços abertos e sorriso discreto, o personagem recebe quem chega como um bom anfitrião. O corpo em forma de ovo, sobre pernas mínimas, resume o humor do desenho, enquanto azuis e verdes calmos lhe dão doçura. A sombra solta no chão basta para situá-lo no mundo.",
+   "medium": "Marcador e nanquim sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "azul"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1ON4OTKmKqacKtjnhuQjX4fm1msCBqvw6/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 11,
+   "title": "",
+   "section": "2022",
+   "description": "Máquina de encaixes e tubos sobre disco aparafusado, com um raio saindo da ponta e um calçamento de blocos ao lado.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2022,
+   "review": "",
+   "w": 1757,
+   "h": 1132,
+   "featured": false,
+   "proposedTitle": "Aparelho de Transmitir",
+   "reading": "A máquina ocupa o centro com a segurança de um projeto técnico, mas sua função permanece em aberto. Os parafusos nos quatro cantos transformam o próprio papel em placa, como se o desenho estivesse fixado ao que representa. O contraste entre o traço grosso do aparelho e o cinza leve do calçamento resolve a profundidade sem recorrer à cor.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1x1RKieTOOKXKOl2KDBEQ4kb9UXF9QzIa/view",
+   "receivedSize": "1132 × 1757 px"
+  },
+  {
+   "id": 12,
+   "title": "",
+   "section": "2023",
+   "description": "Folha povoada de peixes de olhos grandes, besouro, olhos, setas, estrela e objetos desenhados a grafite.",
+   "family": "Bichos",
+   "signatureYear": 2023,
+   "review": "",
+   "w": 2048,
+   "h": 1594,
+   "featured": false,
+   "proposedTitle": "Aquário de Ideias",
+   "reading": "Peixes, olhos e ferramentas nadam na mesma água, sem cena nem horizonte. O peixe maior, com escamas trabalhadas uma a uma, dá a escala do conjunto e mostra o cuidado com o acabamento. A variação do grafite, do cinza leve ao preto denso, cria planos de profundidade numa folha que se percorre devagar.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/112baEoAnIJ5bRrdOErcIMuX5G4p-4y4J/view",
+   "receivedSize": "2136 × 2745 px"
+  },
+  {
+   "id": 13,
+   "title": "",
+   "section": "2023",
+   "description": "Pássaro mecânico de asas emplumadas sobre base com tomada, entre pautas musicais, discos voadores, nuvens, bandeirinhas e um presente alado, em papel amarelo.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2023,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Pássaro Musical",
+   "reading": "Um pássaro de engrenagens e penas se apoia num pedestal ligado à tomada, enquanto duas pautas musicais jorram para o céu. Bandeirinhas de festa junina e discos voadores dividem o mesmo horizonte, numa mistura muito brasileira de quintal e ficção científica. O papel amarelo aquece o grafite e faz do fundo a luz da cena.",
+   "medium": "Grafite sobre papel amarelo",
+   "techniques": [],
+   "colors": [
+    "amarelo",
+    "branco"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1PDYcRe3JAEeybIw1uCZsBV4GQ78qBu1y/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 14,
+   "title": "",
+   "section": "2023",
+   "description": "Estrutura de quadrados, círculos, corações e linhas tracejadas a grafite, com um rosto geométrico ao centro, em papel amarelo.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2023,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Planta Baixa de um Rosto",
+   "reading": "Linhas cheias e tracejadas organizam a folha como uma planta de arquitetura, e no meio dela surge um rosto. Corações, discos e escadas ocupam os cômodos dessa casa imaginária. O grafite sobre papel amarelo, com hachuras contidas, dá à construção a intimidade de um projeto de ateliê.",
+   "medium": "Grafite sobre papel amarelo",
+   "techniques": [],
+   "colors": [
+    "amarelo",
+    "branco"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1W9pMBpwTV9U7kJ29V1y7mFRyMzt3XM3p/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 15,
+   "title": "Deep / 200M",
+   "section": "2024",
+   "description": "Folha com letreiros Deep e 200M, setas, cerquilhas, sólidos perfurados e um canivete vermelho no centro.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 1792,
+   "h": 1184,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Letras, setas e engrenagens são tratadas como objetos de mesma natureza, todos com volume e sombra. O canivete vermelho, única cor da folha, funciona como centro de gravidade e também como chave de leitura: uma ferramenta feita de muitas. A composição distribui os vazios com cuidado e deixa cada peça respirar.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1p61i5zqfMUiCas0YFEqfU4PoTuRe_ZI-/view",
+   "receivedSize": "1184 × 1792 px"
+  },
+  {
+   "id": 16,
+   "title": "Limite",
+   "section": "2024",
+   "description": "Letreiros tridimensionais com as palavras Limits, em vermelho, e Limite, em preto e branco, entre letras e peças soltas.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 1766,
+   "h": 1136,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A mesma palavra aparece duas vezes, em duas línguas e dois temperamentos: compacta e vermelha, depois larga e em preto e branco. A sombra espessa dá ao letreiro a presença de um objeto pousado no papel. A metade vazia da folha participa da obra, porque é ali que o limite se torna visível.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "vermelho"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/166AJhR7O6oXOiefaRpJM22VCas35UeH_/view",
+   "receivedSize": "1136 × 1766 px"
+  },
+  {
+   "id": 17,
+   "title": "",
+   "section": "2024",
+   "description": "Losango central com quatro pontas simétricas sobre campos hachurados em vermelho, violeta, azul e verde.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 1759,
+   "h": 1139,
+   "featured": false,
+   "proposedTitle": "Quatro Territórios",
+   "reading": "Quatro campos de cor se encontram num mesmo ponto, e é ali que o artista instala uma forma simétrica, entre brasão e mecanismo. A hachura deixa o papel visível e faz a cor vibrar em vez de cobrir. O contorno preto, curvo e firme, organiza a tensão entre áreas que disputam o mesmo espaço.",
+   "medium": "Marcador e caneta sobre papel",
+   "techniques": [
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "rosa",
+    "cinza",
+    "verde",
+    "azul"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1dmNmOlw_yjROKUu1mYwk1yyosUjPuvZS/view",
+   "receivedSize": "1139 × 1759 px"
+  },
+  {
+   "id": 18,
+   "title": "Rosca",
+   "section": "2024",
+   "description": "Folha densa com torres de discos, grade de padrões geométricos, um edifício colorido entre gráficos, uma rosquinha com a palavra Rosca e muitas peças soltas.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2024,
+   "review": "Tem anotações de trabalho com valores (custo, totais): conferir se podem aparecer",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O papel é ocupado por todos os lados, sem direção única, e pede que o espectador gire em torno dele. O edifício cercado de gráficos e a rosquinha concentram a cor e disputam o centro com humor. Grafite e nanquim se alternam entre estudo e acabamento, e a folha guarda a energia de um dia inteiro de trabalho.",
+   "medium": "Nanquim, grafite e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1lorhHP43ifqG88MqKNYpqz5kZKAWWcTc/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 19,
+   "title": "",
+   "section": "2024",
+   "description": "Polvo em preto e branco com olhos arregalados, faixa escura na cabeça e tentáculos cobertos de ventosas.",
+   "family": "Bichos",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Polvo em Linha",
+   "reading": "A linha contínua desenha oito percursos e dá ao animal uma elegância de caligrafia. O preto se reserva à cabeça e ao contorno dos olhos, que fixam o espectador com espanto. Sozinho no papel, o polvo mostra como o artista alcança presença com pouquíssimos recursos.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1MaZH3TFnZSLibXyyLVPJIF_mbgUmGbaX/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 20,
+   "title": "",
+   "section": "2024",
+   "description": "Polvo vermelho de corpo metálico, olho azul, antena e tentáculos segmentados, suspenso num papel vazio.",
+   "family": "Bichos",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Polvo Mecânico",
+   "reading": "Rebites, juntas e antena transformam o molusco em nave, sem retirar dele a leveza do nado. O vermelho e o laranja, modelados em camadas, dão volume e brilho de metal pintado. O largo vazio à esquerda é parte da composição: é o espaço que a criatura ainda vai atravessar.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "vermelho",
+    "marrom"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1zEw3N243urWPXAx3mbsklTjscx9bvNPj/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 21,
+   "title": "",
+   "section": "2024",
+   "description": "Máquina de tubos, olhos e garras que se estende por um campo de futebol e um painel de anotações com braços, com um palhaço em vermelho ao pé da folha.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2024,
+   "review": "Tem anotações de trabalho com valores e nomes de pessoas: conferir se podem aparecer",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Máquina de Olhos",
+   "reading": "Olhos em hastes saem de todos os cantos e transformam o quadro de reunião em bicho curioso. A cena de futebol no alto e o palhaço de ponta-cabeça desarmam qualquer solenidade. É uma folha de excesso controlado, em que a hachura densa segura o que o assunto dispersa.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1lTqlluqzyxYyYi-h7YKTBA1KYwnhwy4o/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 22,
+   "title": "Cool",
+   "section": "2024",
+   "description": "Mãos, luvas, gotas, bolas de futebol e relógios em nanquim, com o letreiro Cool em vermelho e anotações de trabalho.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2024,
+   "review": "Tem anotações de trabalho com nomes de empresas (cartões e bancos): conferir se podem aparecer",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Mãos de goleiro, mãos de esqueleto e mãos mecânicas se erguem no centro como numa assembleia. As gotas pretas marcam o compasso entre uma e outra, e o letreiro vermelho responde embaixo como um carimbo. O tema do gesto, essencial a quem desenha, aparece aqui em todas as suas versões.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1s6Rp7bq5tIR_OKlsLVIAgIeB6C_ZT0aI/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 23,
+   "title": "",
+   "section": "2024",
+   "description": "Estudos a grafite de folhas serrilhadas, figuras humanas sem rosto, relógios, pinos e pequenos mecanismos.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Herbário e Engrenagens",
+   "reading": "Folhas de nervura detalhada convivem com relógios e válvulas, e o desenho dá a ambos a mesma atenção de naturalista. As figuras sem rosto, na borda, parecem visitantes de um gabinete de curiosidades. A marca de copo no papel, preservada, acrescenta o traço humano do ateliê.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1fx48miLQVewHmAiPWPovgZpdzpPKKoRs/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 24,
+   "title": "",
+   "section": "2024",
+   "description": "Construções dobradas em perspectiva, mesa, gancho, anéis e esferas a grafite, com um macaco, um pássaro e um peixe.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Arquitetura em Dobra",
+   "reading": "Muros que se dobram e mesas sem tampo testam a perspectiva até o limite do possível. O grafite macio, esfregado em alguns pontos, dá às peças um peso de pedra. Macaco, pássaro e peixe surgem no canto como moradores inesperados dessa arquitetura.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1w6xyYw-eiX5IXjKca45UxG9d7MawKJ5j/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 25,
+   "title": "",
+   "section": "2024",
+   "description": "Mecanismo circular ligado por tubos a dezenas de rodas, hélices, insetos, relógios e pequenas naves em nanquim.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Motor Central",
+   "reading": "Um grande mostrador distribui energia para uma constelação de rodas, insetos e naves. O traço fino e regular mantém cada peça legível, mesmo onde a densidade é maior. Vista de longe, a obra é uma explosão; de perto, um relógio em perfeito funcionamento.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "cinza",
+    "branco",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1NDPxnLuljb7bz0shDuJyxQ3Kqsw8OS1x/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 26,
+   "title": "",
+   "section": "2024",
+   "description": "Estudos de cabeças com tentáculos em preto e branco e, abaixo, uma fila de rostos narigudos e uma flor verde.",
+   "family": "Bichos",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Família de Polvos",
+   "reading": "O polvo passa por uma série de variações, de caveira a inseto, de máscara a alienígena, e mostra um personagem à procura de sua forma final. Embaixo, cinco rostos de nariz grande assistem ao desfile com espanto bem-humorado. O preto denso das cabeças dá à folha uma força gráfica imediata.",
+   "medium": "Nanquim, grafite e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1L8VRP21KM3PLwwUEbNkLXaRAUOK9k-Qs/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 27,
+   "title": "",
+   "section": "2024",
+   "description": "Polvo de fones de ouvido ao centro, a grafite, rodeado por treze estudos menores de cabeças com tentáculos.",
+   "family": "Bichos",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Polvo Ouvinte",
+   "reading": "No centro, um polvo de olhos vazios escuta algo que não ouvimos, enquanto os esboços em volta ensaiam outros destinos para a mesma ideia. As linhas de construção permanecem à vista e revelam o método do artista. Vista ao lado das versões acabadas, a folha tem o valor de um documento de origem.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1LHjBAlDtga6C544qbL2gRERR1T6DYhRJ/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 28,
+   "title": "Zoom",
+   "section": "2024",
+   "description": "Estudos de letras T e A, rosto de óculos escuros, robôs, um ciclope mergulhador e uma luva, em nanquim.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2024,
+   "review": "Parece estudo de marca (letras TA/TAT) com anotações de trabalho: conferir se pode ser publicado",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As letras T e A são giradas, dobradas e vestidas até se tornarem quase personagens. Entre elas surgem rostos de grande presença, como o homem de óculos escuros e o ciclope de sorriso discreto. A folha documenta a passagem do sinal gráfico à figura, um dos caminhos mais férteis desta produção.",
+   "medium": "Nanquim e grafite sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1Vi0DqUA_94_yitzgT4sgz0LhYnAUs9dv/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 29,
+   "title": "",
+   "section": "2024",
+   "description": "Figura radial de formas geométricas coloridas que termina em penas de pavão, cercada de escudos, um cilindro violeta e sólidos dobrados.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Pavão Geométrico",
+   "reading": "Uma ave se anuncia sem nunca se completar: há penas, crista e olhos, mas o corpo é pura geometria. Magenta, violeta e verde-esmeralda são usados com brilho de joia e contrastam com os pequenos escudos em preto e branco. O amplo vazio inferior funciona como pedestal e realça a delicadeza do conjunto.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "azul",
+    "preto",
+    "verde"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1dDv6vH1KOdF9jBGR0ahOqmEMG6VPraxm/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 30,
+   "title": "",
+   "section": "2024",
+   "description": "Dezenas de olhos em preto, azul e turquesa sobre uma coruja, um sapo de pé, um gato robô e estudos de letras.",
+   "family": "Bichos",
+   "signatureYear": 2024,
+   "review": "Parece estudo de marca (Veeta, TAT): conferir se pode ser publicado",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Olhos de Safira",
+   "reading": "Olhos azuis se espalham pela folha como gemas num mostruário e transformam o ato de ver em assunto. A coruja e o sapo, lado a lado, sustentam esse olhar coletivo com um ar de casal improvável. A cor única, em duas ou três temperaturas, prova quanto se pode obter com pouco.",
+   "medium": "Nanquim, caneta e grafite sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "azul",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/16POakYlzyCJrxTB-NC0KcTpr7J0eKvRG/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 31,
+   "title": "",
+   "section": "2024",
+   "description": "Rostos de palhaços em várias expressões, a grafite, com alienígena de chapéu, sapo de óculos, robô, dominós e peças mecânicas.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Trupe de Palhaços",
+   "reading": "Uma trupe inteira de palhaços se apresenta em expressões que vão da euforia à melancolia. O grafite macio favorece essa ambiguidade e aproxima a folha dos estudos clássicos de fisionomia. Alienígena, sapo e robô entram no elenco sem cerimônia e ampliam o circo para além do humano.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1-AV-I4Jal3PIDQlcgPc6k2kk2bIxgyqB/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 32,
+   "title": "The Truth",
+   "section": "2024",
+   "description": "Três figuras de capacete sentadas à mesa e ligadas por cabos a monitores vazios, entre as palavras The e Truth em letras infladas.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Três figuras mascaradas recebem por cabos a verdade que as telas, todas em branco, não mostram. As letras infladas nas laterais funcionam como colunas de um palco e também estão conectadas ao sistema. Com grafite e grandes áreas vazias, o artista constrói uma das imagens mais críticas da coleção.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1pUSCOS3An6iy4AAqp15dzsTzZjU12xUU/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 33,
+   "title": "Hard Work",
+   "section": "2024",
+   "description": "Letras construídas em perspectiva com linhas de fuga tracejadas, os letreiros Hard Work, Nunca foi sorte e Faça seu melhor, e uma peça verde.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As linhas tracejadas atravessam o papel e mostram a engenharia que sustenta cada letra. As três frases, reduzidas a iniciais monumentais, viram blocos de construção, coerentes com o que afirmam sobre o trabalho. O pequeno objeto verde, no canto, é a nota de cor que tira o conjunto da austeridade.",
+   "medium": "Grafite e lápis de cor sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "verde"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1sesvTTCC0lCVOUW1y3YiA6AmOnxSxHeM/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 34,
+   "title": "",
+   "section": "2024",
+   "description": "Cubo com alavanca e hélice no centro, ligado por tubos grossos a uma série de monitores vazios.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Telas em Branco",
+   "reading": "No centro, uma alavanca espera a mão que ligará o sistema; em volta, todas as telas permanecem vazias. A repetição de retângulos arredondados e tubos dá à composição um ritmo quase musical. A obra constrói expectativa com recursos mínimos e deixa ao espectador a escolha da imagem que falta.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1mkcx7RvkH_vmXrwCowOSo8JTYLAkBUw6/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 35,
+   "title": "",
+   "section": "2024",
+   "description": "Hexágonos, anéis, triângulos arredondados, hélices e cubos em nanquim com toques de azul, com um pergaminho e pequenos rostos.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2024,
+   "review": "Parece estudo de marca (Safra i): conferir se pode ser publicado",
+   "w": 2048,
+   "h": 1419,
+   "featured": false,
+   "proposedTitle": "Alfabeto de Peças",
+   "reading": "Formas elementares são giradas, furadas e encaixadas até parecerem peças de um kit sem manual. O azul da caneta surge em poucos lugares e pontua a leitura como uma vírgula. A folha mostra um pensamento de designer em liberdade, atento à variação e ao encaixe.",
+   "medium": "Nanquim e caneta sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "azul"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1DFjP4LAWtenHhPOIwBpHPqoNGxE7kKjt/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 36,
+   "title": "Safari",
+   "section": "2024",
+   "description": "Leão, gorila mergulhador, cão aviador de óculos azuis e outros personagens entre estudos coloridos do letreiro Safrai.",
+   "family": "Bichos",
+   "signatureYear": 2024,
+   "review": "Parece estudo de marca (Safrai): conferir se pode ser publicado",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O cão aviador, em marrom e azul, ocupa o primeiro plano com carisma de protagonista. Em torno dele, leão, gorila e narigudos formam uma expedição que corresponde ao título. As cores vivas, distribuídas em pequenos emblemas, dão à folha a alegria de um álbum de figurinhas.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "azul",
+    "preto",
+    "rosa"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1TGxwfMNimJ75qnfnW99yjoS5nqPEqqn3/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 37,
+   "title": "",
+   "section": "2024",
+   "description": "Botões e parafusos em violeta, azul e ocre, uma gema vermelha facetada, bombas, cães de orelhas longas e um homem de perfil.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Parafusos Violeta",
+   "reading": "Uma mesma peça é girada dezenas de vezes no espaço, em violeta, azul e ocre, com o prazer de quem estuda um tema musical. A gema vermelha, facetada, faz o papel de solista. Os cães de orelhas longas observam a cena e trazem ternura a esse inventário de ferragens.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "azul",
+    "roxo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1Wf25oHvbR33gMyuUuj2mg467oyQUjWxB/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 38,
+   "title": "",
+   "section": "2024",
+   "description": "Segunda digitalização da folha de botões e parafusos em violeta, azul e ocre, com gema vermelha e cães de orelhas longas.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2024,
+   "review": "É a mesma folha do arquivo 77, digitalizada de novo",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Parafusos Violeta (segunda digitalização)",
+   "reading": "Segunda digitalização da obra Parafusos Violeta, com a mesma composição de peças giradas no espaço e a gema vermelha ao centro. O registro fica no acervo como documentação da folha.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "azul",
+    "roxo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/16WIYcNr7m0swOcQwWeqDQYLvAaYqlg7Y/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 39,
+   "title": "",
+   "section": "2024",
+   "description": "Homem de camisa violeta e óculos azuis, de braços abertos, cercado de microfones, balões de fala, timão, dados e peças coloridas.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2024,
+   "review": "Traz as letras TAT (parece estudo de marca) e o nome BlackRock: conferir se pode ser publicado",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "O Apresentador",
+   "reading": "De braços abertos e óculos azuis, o personagem conduz o espetáculo de objetos que gira à sua volta. Microfones e balões de fala definem o tema da voz, enquanto as cores saturadas dão à folha um ar de programa de auditório. A figura central, em violeta, segura com firmeza uma composição que poderia se dispersar.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "azul",
+    "preto",
+    "rosa"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1J1c851ubiR1FIkOxH5nxYGirWtuZQumc/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 40,
+   "title": "Feliz",
+   "section": "2024",
+   "description": "Caixa verde e ocre com a palavra Barkley, olho em moldura magenta, robô dourado e peças em azul sobre um quadro de anotações de trabalho.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2024,
+   "review": "Tem anotações de trabalho e a palavra Barkley (possível marca): conferir se podem aparecer",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A metade superior concentra cor e volume; a inferior guarda o esqueleto de uma reunião. A caixa verde, trabalhada em camadas de caneta, tem a densidade de um objeto real, e o olho em magenta a observa de perto. O contraste entre abundância e vazio conta, com graça, como o desenho escapa do expediente.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "azul",
+    "amarelo",
+    "marrom"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1LhHmMzzshqNOOVT1lTEOlr5suZr4TbsR/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 41,
+   "title": "",
+   "section": "2024",
+   "description": "Núcleo circular com setas e a letra i, do qual saem braços articulados com ímãs, esferas e cabos, a grafite.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Máquina de Ímãs",
+   "reading": "Do núcleo com quatro setas partem braços flexíveis que terminam em ímãs, esferas e faíscas. A figura cresce para a direita e deixa metade do papel em branco, o que acentua a sensação de alcance e de busca. O grafite alterna massas escuras e linhas soltas com segurança de quem conhece o peso de cada peça.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1aI6ctkCRi-a15urnrxq9FQ-Gf22UeY4j/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 42,
+   "title": "",
+   "section": "2024",
+   "description": "Grande massa de hexágonos, prismas e estrelas a grafite, com peças soltas, cabos e um anel octogonal ao redor.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Colmeia",
+   "reading": "Hexágonos de todos os tamanhos se encaixam até formar uma massa viva, a meio caminho entre a colmeia e o cristal. Nas bordas, prismas ganham volume e algumas peças se soltam, como se o conjunto ainda estivesse em formação. A repetição paciente do módulo cria um ritmo quase musical, sustentado só pelo grafite.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1n7L5aiLLVmVEC2JDKjEt6xIXAaBrjYeG/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 43,
+   "title": "",
+   "section": "2024",
+   "description": "Letras GPT ligadas por tubos a telas, mãos e teclados, ao lado de um homem com fones de ouvido conectado a um monitor, com camiseta Look for Future.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2024,
+   "review": "Traz a sigla GPT, ligada a um produto de terceiros: conferir se pode ser publicada",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Look for Future",
+   "reading": "As letras ganham mãos e digitam sozinhas, enquanto o homem de fones, ligado à tela por um tubo, apenas acena. A cena comenta com ironia a relação entre pessoa e inteligência artificial, e pergunta quem opera quem. O traço direto e as telas vazias deixam a resposta por conta do espectador.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1nCRO0wK2AtPu5p9xkeGEfxXHRHAEqW6a/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 44,
+   "title": "",
+   "section": "2024",
+   "description": "Dezenas de pequenas figuras em preto, com olhos, flores, peixes, rostos e hélices, e uma grande flor geométrica em verde, azul e laranja.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2024,
+   "review": "Tem o nome Thermo Fischer escrito de cabeça para baixo, que parece empresa: conferir se pode aparecer",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Gabinete de Olhos e Flores",
+   "reading": "A folha reúne um repertório inteiro de formas, em que olhos viram flores, peixes viram poliedros e um rosto veste elmo de cavaleiro. A grande flor geométrica, em verde, azul e laranja, atua como centro de gravidade desse gabinete de curiosidades. O preto firme da caneta dá a cada miniatura a autonomia de um selo.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "roxo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1tc9y1MchpgQUB3OLk5U-XeY1iKXuUggO/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 45,
+   "title": "Vamos Juntos",
+   "section": "2024",
+   "description": "Rosto grande de boné colorido, personagem magenta que sai de um sino, retratos menores, letras, números e as palavras Vamos Juntos e Junior.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2024,
+   "review": "As palavras Vamos Juntos e Junior parecem estudo de marca: conferir se pode ser publicada",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O rosto de boné, em marrom profundo, encara o espectador com uma inclinação cheia de afeto. Ao lado, a criatura magenta traz o humor e o excesso, e as palavras do rodapé convidam à companhia. As camadas de caneta, muito densas nas figuras principais, contrastam com o traço leve dos objetos em volta.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "vermelho",
+    "rosa"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1PxJE2LsVdx6QGbgwJ5KOorZjJf1yJiKb/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 46,
+   "title": "Força de Trabalho",
+   "section": "2024",
+   "description": "Placa com as palavras Força de Trabalho suspensa por fios sobre cinco janelas de computador vazias, ligadas por tubos.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2024,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A placa pende de fios como um letreiro de teatro, e abaixo dela cinco janelas vazias se alimentam umas às outras por tubos. A ausência de figuras humanas é o ponto mais eloquente da obra. Com cinza, preto e muito branco, o artista constrói uma imagem precisa do trabalho na era das telas.",
+   "medium": "Nanquim e grafite sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1NnCemY6rNTKH-IKAOiOcDFYACUtYDj6w/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 47,
+   "title": "",
+   "section": "2025",
+   "description": "Algarismos grandes em estilos diferentes, um helicóptero verde com olhos, pequenos robôs e estudos circulares a grafite.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Um, Dois, Três, Quatro",
+   "reading": "Os números deixam de contar e passam a posar: cada um tem corpo, material e temperamento. As figuras em nanquim avançam, os estudos a grafite recuam, e a folha ganha dois tempos sobrepostos. O helicóptero verde, única cor plena, cruza a cena como um visitante bem-humorado.",
+   "medium": "Nanquim, grafite e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1Pt0DsntTJeyEEJHXNDEFeOUoqYH1Yu5K/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 48,
+   "title": "",
+   "section": "2025",
+   "description": "Folha com bolsos costurados, porcas, martelo, bolas de futebol, luminária, personagens narigudos e um rabisco azul.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Inventário de Bolso",
+   "reading": "Bolsos, ferramentas e brinquedos formam o inventário de um observador que não separa o útil do afetivo. Cada objeto é resolvido em poucos traços, com atenção ao peso e ao encaixe. O rabisco azul no centro, puro gesto, lembra que o desenho começa antes da figura.",
+   "medium": "Nanquim, grafite e caneta sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1dC47CjNBPJUYzaLmuswu89LjrL7dR8rr/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 49,
+   "title": "Gol",
+   "section": "2025",
+   "description": "Estudos de letras em volume, com a palavra gol ao centro e as letras XYZ em laranja construídas com círculos.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A letra é tratada como escultura: dobra, incha, ganha espessura e projeta sombra. Em XYZ, os círculos de construção ficam à vista e revelam o método por trás da forma. A folha funciona como oficina tipográfica aberta ao público, na qual o processo tem tanto valor quanto o resultado.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo",
+    "vermelho"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1omhAsfK4lQvSz3NpYTIUp8zCWkBI3-Ub/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 50,
+   "title": "Cheguei",
+   "section": "2025",
+   "description": "Personagens, máscaras, um inseto voador, peças mecânicas e um diagrama de equipe em vermelho, amarelo e azul.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Um organograma de trabalho é invadido por máscaras, insetos e bonecos, e perde a solenidade. O humor nasce do contraste entre o esquema ordenado, ao centro, e a multidão que o cerca. A obra fala do cotidiano das equipes com a liberdade de quem desenha nas margens da reunião.",
+   "medium": "Nanquim, caneta e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1ajUeWG_kCoVqm6LTwjY3WWQDyUdY21S4/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 51,
+   "title": "Workflow",
+   "section": "2025",
+   "description": "Tubos, anéis, cubos e letras em perspectiva espalhados pela folha, com uma figura de cabelo ruivo e siglas de métodos de gestão.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Siglas de método e peças de encanamento se encontram numa mesma lógica de fluxo, em que tudo se conecta ou poderia se conectar. A hachura firme dá solidez a formas impossíveis de montar. A figura de cabelo ruivo, quase escondida, devolve presença humana a esse sistema de tubos e engrenagens.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1P6jExfgPWTRsJJCBQ_u95g4CAZODNfTe/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 52,
+   "title": "Taking Corporate",
+   "section": "2025",
+   "description": "Relógios em azul, mão gigante, pássaro, prismas e peças dobradas em torno dos letreiros Taking Corporate e Trism.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Relógios de pulso marcam a borda da folha e impõem um compasso ao acúmulo de formas. A mão ampliada, quase sem hachura, abre um silêncio no meio da densidade e muda a escala de tudo. O tempo, medido e desmontado, parece ser o fio que une objetos tão distintos.",
+   "medium": "Nanquim, caneta e grafite sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "azul"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1O7eBH4V8ceypyBFe_mGigtvhzgAHfbIC/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 53,
+   "title": "Radar de Competências",
+   "section": "2025",
+   "description": "Mostrador circular com a inscrição Radar de Competências, cercado de fitas, medalhas, números, marcadores de mapa e um pássaro.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2025,
+   "review": "Traz uma conta de numerologia com o que parece ser uma data de nascimento",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O grande mostrador organiza a folha como um relógio de sol e atrai para sua órbita fitas, medalhas e ponteiros. O vocabulário das empresas é tomado como matéria visual e devolvido em forma de brasão. Feita só em preto, a obra sustenta a riqueza de detalhes pela variação da hachura.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1vaSFtSIllIl9nA-q3nRGzIvEnIFvFi9J/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 54,
+   "title": "",
+   "section": "2025",
+   "description": "Polvo laranja com óculos de mergulho e cartola, cercado de olhos, rostos caricatos, bolas, lâmpada voadora e objetos.",
+   "family": "Bichos",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Polvo Aviador",
+   "reading": "O polvo laranja domina a folha com porte de protagonista: costuras, lentes e cartola o situam entre o animal e o escafandro. A cor quente avança sobre um elenco em preto e branco que parece observá-lo. É uma das figuras mais completas do repertório do artista, em que invenção mecânica e graça animal se equilibram.",
+   "medium": "Nanquim, grafite e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "vermelho",
+    "marrom",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/11q63NrFcja9ib-gtCbxcDmtYA1ecYfdn/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 55,
+   "title": "Humanize",
+   "section": "2025",
+   "description": "Homem de braços abertos sob um balão de fala vazio, com polvo, peças mecânicas e a palavra Humanize em um grande ponto de interrogação.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O balão está vazio e o homem abre os braços: a fala que falta é o assunto da obra. Ao lado, Humanize se aloja na curva de uma interrogação, e a palavra deixa de ser ordem para virar pergunta. A linha limpa e os grandes brancos dão à cena o tom de uma peça de teatro no início do ato.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1or-0IH27DaLnaYJTkdEc_3YN6gdk3VKd/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 56,
+   "title": "",
+   "section": "2025",
+   "description": "Polvo de grandes olhos escuros diante de uma porta, com outros moluscos, rostos caricatos, caneta e relógio ao redor.",
+   "family": "Bichos",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "O Polvo e a Porta",
+   "reading": "Um polvo gigante alcança a porta com um dos tentáculos, e basta esse gesto para instalar uma narrativa. A linha solta mostra o desenho enquanto se decide, com correções e hesitações preservadas. Rostos, caneta e relógio cercam a cena como notas de um roteiro.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1QAM0thnJs7PglCwevmV_CxedXXbOywGO/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 57,
+   "title": "",
+   "section": "2025",
+   "description": "Polvo de rosto sério com fones de ouvido e um celular em um dos tentáculos, entre robôs, narigudos e formas soltas.",
+   "family": "Bichos",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Polvo de Fones",
+   "reading": "De fones e celular na mão, o polvo é um retrato irônico do sujeito conectado: muitos braços, um só olhar vidrado. O traço nervoso, repetido em várias passagens, traduz essa agitação. As pequenas máquinas em volta, mais limpas e contidas, servem de contraponto ao desassossego do personagem.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1tFMZRf_gDmnK6TEDqxeHPuQj6bAv1zGG/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 58,
+   "title": "",
+   "section": "2025",
+   "description": "Lustre de lâmpadas pendentes ao centro, um grande rosto deformado, bonecos, caixas e fitas dobradas em nanquim.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Lustre de Ideias",
+   "reading": "As lâmpadas descem em cacho e dão à folha um centro luminoso feito apenas de linha preta. O rosto ampliado, com os olhos em desalinho, introduz uma nota expressionista entre objetos precisos. Pequenas figuras percorrem o espaço como visitantes de uma exposição dentro do próprio desenho.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/12z9ksWXvNieyBzuUP3ZPf9pye-Z_xJjz/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 59,
+   "title": "",
+   "section": "2025",
+   "description": "Pessoas, robô, esqueleto, figura em meditação, moléculas e joysticks de bola vermelha espalhados por toda a folha.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Multidão em Rede",
+   "reading": "Gente e moléculas compartilham a mesma estrutura: pontos ligados por linhas, próximos e separados. Três acentos vermelhos guiam o percurso por uma superfície quase sem descanso. A obra pode ser lida como um mapa da vida em comum, em que cada figura mantém sua singularidade e depende das outras.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1DLu29e7RbReDjz0nTv3g_2FOVb-f6VZn/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 60,
+   "title": "The Matrix 1999",
+   "section": "2025",
+   "description": "Quarto em perspectiva com mesa, computador, telefone antigo, monitores com código verde e cartazes na parede.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2025,
+   "review": "Homenagem ao filme Matrix, com o título e elementos do filme",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O quarto vazio espera alguém que acabou de sair ou que ainda vai entrar. A perspectiva ampla conduz o olhar da porta aos monitores, e o verde do código aparece como única luz do ambiente. É uma homenagem ao cinema feita com meios de desenho, em que a ausência do personagem cria a tensão.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "verde",
+    "preto",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1rS6vaht0ry6jlozYXY4lZOVaUMkYfe42/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 61,
+   "title": "Credibilômetro",
+   "section": "2025",
+   "description": "Anotações visuais a grafite com os letreiros Credibilidade, Credibilômetro, Conceito e Silêncio de Ouro.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2025,
+   "review": "Anotações de um método de vendas, com frase creditada a \"JP\": conferir direitos sobre o conteúdo",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A palavra é desenhada antes de ser explicada: tem volume, sombra e temperatura, como no termômetro que mede a confiança. O artista organiza ideias abstratas em objetos que se poderia segurar. A folha revela o ponto em que o educador e o desenhista trabalham com a mesma mão.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/15A5q28W_r2DVQzxSMHKXgWI8Ftw0tSgR/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 62,
+   "title": "Objetivo Único",
+   "section": "2025",
+   "description": "Mapa visual a grafite com círculo central, tubos que ligam caixas de texto e um leque de quatro faixas numeradas.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2025,
+   "review": "Anotações de um método de vendas (Objetivo Único de Venda): conferir direitos sobre o conteúdo",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O diagrama corre por tubos, como se as ideias fossem fluido sob pressão. O leque numerado abre a composição para a direita e lhe dá um ritmo de arquibancada. O que poderia ser apenas esquema ganha corpo e movimento pela qualidade do traço.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1P1jsS0SOf69kNHQJRdWUwRR8KUcFyz8D/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 63,
+   "title": "Neurociência",
+   "section": "2025",
+   "description": "Mapa visual vertical a grafite com cérebro, olho, braço forte e balões ligados por um longo tubo sinuoso.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2025,
+   "review": "Anotações de conteúdo de terceiros (modelo SCARF): conferir direitos",
+   "w": 1448,
+   "h": 2048,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Um tubo sinuoso atravessa a folha e conduz a leitura de cima a baixo, como a correnteza de um rio. Cérebro, olho e braço surgem como estações desse percurso, resolvidos com economia e clareza. A obra pertence à linhagem dos cadernos de estudo, em que aprender e desenhar são o mesmo gesto.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/162qG0TNcV-ddP1k2C-0k1ma9lAFuGzCz/view",
+   "receivedSize": "2480 × 3508 px"
+  },
+  {
+   "id": 64,
+   "title": "Perguntas",
+   "section": "2025",
+   "description": "Coluna de balões de fala a grafite com perguntas como Quem?, Onde? e Como?, em torno de uma grande interrogação.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2025,
+   "review": "Anotações de um método de perguntas de vendas: conferir direitos sobre o conteúdo",
+   "w": 1448,
+   "h": 2048,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "As perguntas se empilham e formam uma torre de vozes em torno de uma interrogação escultórica. Os balões se sobrepõem como pessoas que falam ao mesmo tempo, e a variação do grafite distingue as mais altas das mais baixas. O papel à volta, vazio, funciona como o silêncio de quem ainda vai responder.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/14GSzZVyAkk0lLYMJjrcDHihQFnk6kOE8/view",
+   "receivedSize": "2480 × 3508 px"
+  },
+  {
+   "id": 65,
+   "title": "",
+   "section": "2025",
+   "description": "Círculo azul cortado por setas que ligam as palavras Produtividade, Horas extras, Microgerenciamento, Felicidade e Desengajamento.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Ciclo Azul",
+   "reading": "O disco azul, pleno e luminoso, dá peso de pintura a um diagrama de causas e efeitos. As setas o atravessam como cicatrizes e mostram um sistema que se alimenta do próprio desgaste. As tiras coladas sob as palavras preservam a marca da correção, e a obra ganha com essa franqueza.",
+   "medium": "Marcador e colagem sobre papel",
+   "techniques": [
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "azul"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1K92olTB4fIOBjSIcN0JOsk6hD2f6G3Rj/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 66,
+   "title": "",
+   "section": "2025",
+   "description": "Montanha feita de cabeças de parafuso, com botões de elevador e uma entrada, sob discos voadores e sobre personagens caninos.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Montanha de Parafusos",
+   "reading": "Centenas de parafusos se acumulam até virar montanha, com porta e botões de elevador, como se houvesse um prédio lá dentro. Os discos voadores a sondam com seus feixes, enquanto cães e figuras de cartola circulam embaixo. A densidade do alto e o espaço aberto da base organizam a cena com senso teatral.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/12cgPQb5L26UZhYEYimK_YMhApXnhJj8G/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 67,
+   "title": "AI Tech",
+   "section": "2025",
+   "description": "Cabeça em forma de cubo coberta por linhas onduladas, com um olho aberto e engrenagens na lateral, entre setas, letras e pequenas figuras.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2025,
+   "review": "Cita os nomes de quatro artistas (Grant Snider, Gemma Correll, Tom Gauld e Kandinsky)",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O rosto é um bloco, e as linhas que o cobrem lembram ao mesmo tempo veio de madeira, impressão digital e mapa. De um lado, a pele; do outro, engrenagens e a inscrição AI Tech: a obra pensa a inteligência como construção. A trama cruzada, de execução paciente, dá à cabeça uma densidade quase escultórica.",
+   "medium": "Nanquim e caneta sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1kmsA9vCXEaFcfBtXSfz9qWWbLvVhj0vw/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 68,
+   "title": "Open Your Mind",
+   "section": "2025",
+   "description": "Composição que cobre toda a folha, com letras coloridas embutidas em mosaico, os letreiros Open Your Mind e Earth, robô dourado e máquinas em preto e branco à esquerda.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A folha se lê como uma cidade vista de cima, em que ruas e quarteirões são letras. À esquerda, uma engrenagem em preto e branco parece bombear cor para o restante da composição. Entre muitas palavras escondidas, uma se impõe com clareza, Open Your Mind, e resume a proposta: abrir a leitura para que a imagem entre.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "cinza",
+    "branco",
+    "azul",
+    "rosa",
+    "verde"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1xHfam-3CdXIpthVV5UUKEw-hHyhs-TRo/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 69,
+   "title": "",
+   "section": "2025",
+   "description": "Figura de perfil formada por triângulos e retângulos coloridos, sobre um fundo inteiro de pequenos círculos.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Mosaico Vivo",
+   "reading": "A figura nasce de fragmentos e poderia voltar a eles a qualquer momento, tão próxima está do fundo de milhares de círculos. A cor é distribuída em pontos vivos, como num vitral ou num mosaico, e mantém o olhar em trânsito. Pela escala do trabalho e pelo rigor da execução, é uma obra de primeira linha na coleção.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "cinza",
+    "verde",
+    "bege",
+    "rosa",
+    "azul"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1i3oiBHLF4wnI55PAyWkODBx2j3rkDMK2/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 70,
+   "title": "",
+   "section": "2025",
+   "description": "Mecanismo circular com a metade esquerda finalizada em laranja e preto e a direita em grafite e tracejado, com cabos que saem para o alto.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Meio Construído",
+   "reading": "Metade da máquina está pronta, em laranja e nanquim; a outra ainda é projeto, em grafite e linha tracejada. O artista transforma o inacabado em assunto e deixa ver, na mesma figura, o objeto e a sua ideia. A composição isolada, com cabos que escapam pelo alto, tem elegância e raro senso de medida.",
+   "medium": "Nanquim, marcador e grafite sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/13aLDttB9LKQfDt9vl-uZwNNMozrZGKsr/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 71,
+   "title": "",
+   "section": "2025",
+   "description": "Coluna segmentada da qual se abrem cabos, cápsulas, rodas, placas e pontas luminosas, a grafite.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Árvore Elétrica",
+   "reading": "Um tronco de anéis sobe pelo papel e floresce em cabos, cápsulas e faíscas. A estrutura é botânica, a matéria é industrial, e o encontro entre as duas se faz sem esforço aparente. O grafite leve e o espaço livre ao redor dão à obra a delicadeza de uma prancha científica.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1Y_NwvfJs71bpx05r1Orr63GBgsN2vRdY/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 72,
+   "title": "",
+   "section": "2025",
+   "description": "Relógios de pulso, um núcleo radial de barras e círculos, um prisma aberto e diagramas orbitais, a grafite.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Relógios e Constelações",
+   "reading": "Dois relógios de pulso ladeiam uma explosão ordenada de barras, círculos e grades, como se o tempo tivesse aberto a sua mecânica. Cada figura guarda distância das outras e o papel respira entre elas. A linha clara do grafite aproxima a folha dos cadernos de inventor, onde a ideia vale tanto quanto a forma.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1sYTWV35-o3ll0EmmvEaOt21BNrRiqqz3/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 73,
+   "title": "",
+   "section": "2025",
+   "description": "Grande forma de coração preenchida por pontos e peças coloridas, com três personagens no alto e balões de fala, relógios e cabos ao redor.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Coração Mosaico",
+   "reading": "Um coração de mosaico pulsa no centro, cheio de peças vermelhas, azuis e verdes que se ajustam como azulejos. No alto, um gato, um homem de chapéu e um cão espiam a cena com cumplicidade. Balões vazios à esquerda e relógios à direita sugerem que ali se guardam, juntos, a conversa e o tempo.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "rosa",
+    "azul"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1CPQxYeWBU164_90TTBKB5QQ20Qh3BcHA/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 74,
+   "title": "Product & Creative",
+   "section": "2025",
+   "description": "Aglomerado de peças vazadas, plugues e molas em preto e ocre, com o número 1.0 em relevo e as palavras Product e Creative em letras coloridas.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Peças vazadas se empilham em perspectiva e formam um aparelho que nenhum manual explicaria. O ocre, usado com parcimônia, guia o olhar até o núcleo da montagem. As palavras em cores, no alto, dão nome ao encontro entre produto e invenção que a imagem já havia demonstrado.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "marrom"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1LdEJdw2PlgCEPznTMjqGmChTokxeVLdX/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 75,
+   "title": "",
+   "section": "2025",
+   "description": "Hexágonos facetados em azul, verde, ocre e laranja, cubos vazados, uma raposa geométrica e dezenas de pequenas hélices, olhos e engrenagens.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Vitral de Hexágonos",
+   "reading": "Hexágonos facetados se alinham como vidros de um vitral e concentram a cor da folha. Em torno deles, uma raposa de papel dobrado, cubos vazados e pequenas hélices mostram a geometria em estado de brincadeira. O desenho passa do plano ao volume com naturalidade e revela um olhar treinado para a estrutura das coisas.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "azul",
+    "verde"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1JPWlTVwu7WqodqO3EtgWldBrtYD6lHXx/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 76,
+   "title": "",
+   "section": "2025",
+   "description": "Flor de miolo preto e pétalas em lâminas laranja, vermelhas, verdes, azuis e roxas, que se desdobram em fios com terminais e partes sem cor.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Girassol Elétrico",
+   "reading": "Um girassol de lâminas coloridas explode à esquerda e se dissolve em fios e terminais à direita, onde a cor cede lugar à linha pura. A passagem do pleno ao vazio conduz o olhar e dá à folha um movimento de vento. Laranja e vermelho no centro, frios nas pontas: a paleta é construída com verdadeira inteligência de colorista.",
+   "medium": "Marcador e nanquim sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "laranja",
+    "azul",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1vkluLGv4K269rK1LoPVrmni1x_M5QsKI/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 77,
+   "title": "",
+   "section": "2025",
+   "description": "Rosto em primeiro plano, com sobrancelhas grossas e nariz longo, metade em linha sobre o branco e metade coberta por largas faixas pretas.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2025,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Meia Sombra",
+   "reading": "Metade do rosto se entrega à luz, a outra mergulha em faixas de preto aplicadas com gesto largo. O olho que resiste na sombra é o detalhe que sustenta toda a tensão da obra. Com pouquíssimos traços e um toque de amarelo e ocre, o artista alcança uma presença de grande retrato.",
+   "medium": "Marcador sobre papel",
+   "techniques": [
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "preto",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1AASG1napE281XmT90LrlnQzAb3hliAta/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 78,
+   "title": "Fluxo de Processo",
+   "section": "2026",
+   "description": "Objetos em azul, verde e vermelho, entre eles um barbeador e um telefone, ao lado de anotações de trabalho em letra manuscrita.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2026,
+   "review": "Tem anotações de trabalho com valores e o nome de uma pessoa: conferir se podem aparecer",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Objetos domésticos ganham porte de personagem, com destaque para o barbeador azul, quase um retrato de corpo inteiro. As anotações de gestão, no canto direito, mostram o ambiente em que o desenho nasceu. A obra registra a convivência entre o pensamento de trabalho e a mão que não para de inventar formas.",
+   "medium": "Nanquim, grafite e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo",
+    "azul",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1L-C-uTPEpwC3sBpp4-0oh7Q33WTRsNJH/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 79,
+   "title": "",
+   "section": "2026",
+   "description": "Girassol, foguete, serpente, parafuso e círculos entrelaçados em nanquim, sobre manchas azuis e verdes que atravessam o papel.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Girassol e Foguete",
+   "reading": "Flor, serpente e foguete dividem o alto da folha com a mesma dignidade gráfica. As manchas que vazaram do verso compõem um segundo desenho, involuntário, que o artista deixa viver ao lado do primeiro. O resultado é uma obra de vazios generosos, em que o acaso do material também assina.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "azul"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1BgPl_tCzC7vh_ueJNaWpyPioj_U_-SYN/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 80,
+   "title": "",
+   "section": "2026",
+   "description": "Dezenas de notas musicais invertidas espalhadas pela folha, da massa densa à esquerda até poucas notas isoladas à direita.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Revoada de Notas",
+   "reading": "As notas aparecem de cabeça para baixo e se comportam como um bando de pássaros em voo. A densidade cai da esquerda para a direita, num diminuendo visual que transforma a página em partitura de movimento. Com apenas preto e branco, a obra faz o silêncio do papel soar tanto quanto o som.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1urcB80OwGlh4_SNfaSeTW6fG9MTEz6zx/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 81,
+   "title": "Lobo",
+   "section": "2026",
+   "description": "Galeria de rostos caricatos e animais, dominada por um grande lobo com a palavra Lobo sobre o focinho.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O lobo sorri no centro e carrega o próprio nome no rosto, como se a palavra fosse parte da anatomia. Ao redor, uma plateia de narigudos, cães e óculos escuros compõe um teatro de tipos. A caneta azul e o nanquim preto criam duas distâncias, e o conjunto confirma a força do artista na caricatura.",
+   "medium": "Nanquim, caneta e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "azul",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1myNxv5XEdigq2x92Aly-n6ILP9mGvSbY/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 82,
+   "title": "",
+   "section": "2026",
+   "description": "Paisagem com disco voador, notas musicais, circuitos, cacto, dados, bolas, números e uma máquina central de tubos que despeja música.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2026,
+   "review": "Traz versos de uma canção de Raul Seixas (Metamorfose Ambulante)",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Metamorfose Sonora",
+   "reading": "Da boca de uma máquina saem notas e versos, e toda a paisagem parece crescer desse sopro. Balões vazios e áreas de esferas miúdas alternam repouso e vertigem, numa composição de grande fôlego. Jogo, tecnologia e música deixam de ser temas separados e passam a formar um único organismo.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1jgqyTR4WLKCsqjIE_7qgyHUba5YwMngS/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 83,
+   "title": "",
+   "section": "2026",
+   "description": "Peixes de corpo mecânico, tomadas, antenas, cubos vazados e peças soltas em nanquim.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 1872,
+   "h": 2048,
+   "featured": false,
+   "proposedTitle": "Peixes Elétricos",
+   "reading": "Os peixes têm grelhas, botões e topetes, e nadam entre tomadas e antenas como se fossem eletrodomésticos libertos. A hachura constrói volumes convincentes para seres que não poderiam existir. A folha deixa margens abertas, onde uma linha solta sugere que o cardume continua fora do papel.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1uA6Zyyc5pS7jAWyqyW6xXv2pxniIE3zF/view",
+   "receivedSize": "2371 × 2167 px"
+  },
+  {
+   "id": 84,
+   "title": "",
+   "section": "2026",
+   "description": "Grande pirâmide mecânica voando entre planetas, luas com crateras, ilhas com árvores, foguetes e robôs.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Pirâmide Espacial",
+   "reading": "A pirâmide atravessa o espaço como uma nave antiga, com engrenagens à mostra e canos que se enrolam pelas faces. Em volta, árvores crescem sobre pedaços de terra soltos, imagem delicada de um mundo que perdeu o chão sem perder a vida. O grafite permite passagens suaves de luz e dá à cena uma atmosfera de fábula.",
+   "medium": "Grafite e nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1T92IYix3fHTTs_gEWliOGPVr1FsFSjxI/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 85,
+   "title": "Truck",
+   "section": "2026",
+   "description": "Conjunto de máquinas e plataformas em vista isométrica, com tubos, cabos, redes de esferas e um caminhão com a palavra Truck.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Tudo é visto do alto e em ângulo, como na maquete de uma fábrica sem função declarada. Cabos costuram uma peça à outra e fazem da ligação, mais do que do objeto, o assunto principal. O grafite leve mantém o caráter de projeto e convida o olhar a terminar a montagem.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1KsagvRLER4_RbXbRi65c69EZPcmcPcn4/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 86,
+   "title": "",
+   "section": "2026",
+   "description": "Máquina circular com braços flexíveis que terminam em garra, mão, conector e telas, com garrafa, copo e tambor ao redor.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Central de Braços",
+   "reading": "Do núcleo redondo partem braços para todos os lados, cada um com uma habilidade diferente. As telas estão em branco, e esse silêncio contrasta com a atividade da máquina. O grafite, em tons quentes sobre o papel, confere ao aparelho uma presença quase orgânica.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1ve51dak4t0Jd_VdJrx58JD4lQKb10evB/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 87,
+   "title": "",
+   "section": "2026",
+   "description": "Forma circular de placas sobrepostas, com um olho no centro e pontas em estrela, sobre fundo de linhas concêntricas.",
+   "family": "Abstração e estruturas",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Flor de Escamas",
+   "reading": "Placas sobrepostas giram em torno de um olho discreto e compõem uma forma entre a flor, a pinha e o réptil. O fundo de linhas quebradas propaga a energia do centro até as bordas do papel. É das obras mais unitárias da coleção, sustentada por ritmo, paciência e um claro sentido de monumentalidade.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/15RPL16yqYwoSceNO9lFYi_1NgPtcXwuQ/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 88,
+   "title": "",
+   "section": "2026",
+   "description": "Bancada com cilindro verde, tubos, televisão rosa, ventilador, luminárias, rádio colorido, dados e cartas de baralho.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Laboratório de Invenções",
+   "reading": "Uma bancada de laboratório reúne aparelhos que se alimentam uns aos outros por tubos e fios. As cores fortes marcam as máquinas principais e deixam as demais em estado de projeto. Entre a ciência e o jogo de cartas, a obra trata a invenção como atividade séria e divertida em partes iguais.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "azul",
+    "marrom",
+    "verde"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1uyFzW5kqCWx9asunijvhONNHZj0Os7e_/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 89,
+   "title": "",
+   "section": "2026",
+   "description": "Correntes de peças articuladas por rebites que se dobram por toda a folha, com pequenos robôs, relógio e hélices.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Articulações",
+   "reading": "Hastes e rebites se encadeiam como ossos e percorrem o papel em todas as direções. A repetição de um único módulo gera uma surpreendente variedade de movimentos, do braço ao colar, da corrente à coluna. Robôs e pinguins, nas margens, assistem à coreografia e trazem escala ao conjunto.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "cinza",
+    "branco",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1jFXMoMbDm7PnwFjdopkTt8umJBW7R4b4/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 90,
+   "title": "",
+   "section": "2026",
+   "description": "Folha repleta de ferramentas, cadeado, ventilador, cactos, moedas, livros empilhados e máquinas em nanquim.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Oficina Geral",
+   "reading": "A oficina não tem paredes: ferramentas, cozinha, moedas e plantas ocupam a mesma bancada infinita. A linha segura e a sombra marcada dão peso a dezenas de objetos sem que um apague o outro. A obra se lê como enciclopédia pessoal, organizada pela memória e não pela ordem alfabética.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "cinza",
+    "branco",
+    "preto",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1UqCqI3vwlKUhpB6o19vXE0-egdCXLIED/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 91,
+   "title": "",
+   "section": "2026",
+   "description": "Grande esfera com três hastes aparafusadas, cercada de cubos quadriculados e tubos que terminam em lâmpadas, garras e sensores.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Esfera de Comando",
+   "reading": "A esfera reina no centro com a calma de um planeta, enquanto cubos giram à sua volta em órbita regular. Dos quatro lados do papel chegam tubos curiosos, cada um com sua ferramenta ou seu olho. O encontro entre a grade rígida dos cubos e a curva livre dos cabos dá à obra sua pulsação.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1yS5bdycs6yD76LnIaD8UsP7G-OiKBlL1/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 92,
+   "title": "",
+   "section": "2026",
+   "description": "Jornal aberto do qual saem braços, cabos, celulares, antenas e garras, com perfis humanos de um lado e moedas do outro.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Notícias em Rede",
+   "reading": "O jornal ganha braços e se transforma em criatura que alcança telas, antenas e pessoas. Entre os retratos sugados no alto e as moedas que caem embaixo, a obra comenta a economia da atenção sem precisar de legenda. O grafite acinzentado reforça o tom de imprensa e unifica uma composição de grande complexidade.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1dMajnTdq3kycLGEkmuguGMRp4rXed7BW/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 93,
+   "title": "",
+   "section": "2026",
+   "description": "Grande máquina circular de gavetas, rolos e tubos, com lâmpada, cérebro ligado a circuitos, mãos articuladas e estrelas.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Usina de Estrelas",
+   "reading": "A máquina se abre como um anfiteatro de gavetas e cilindros em torno de uma roda pontilhada. À direita, um cérebro meio orgânico, meio circuito se liga ao conjunto e sugere de onde vem a energia. A riqueza de tons do grafite e a segurança da perspectiva fazem desta uma das obras de maior ambição da coleção.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "cinza",
+    "branco",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/13w28qluDOI5C4EiWWvj_nVCqAOLQqim8/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 94,
+   "title": "",
+   "section": "2026",
+   "description": "Dezenas de rostos caricatos de nariz grande, com óculos, barbas e topetes, em torno de um diagrama com as palavras pede, faz, aprova e recebe.",
+   "family": "Figuras e personagens",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Plateia de Narigudos",
+   "reading": "Cada rosto se resolve em poucos traços e nenhum se repete: o artista tem aqui o seu elenco completo. No centro, o fluxo de trabalho parece governar toda essa gente, que responde com caretas. A economia da linha preta e o ritmo dos perfis fazem da folha um pequeno tratado de caricatura.",
+   "medium": "Nanquim e caneta sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1j9T9XAho5olUVMMCK7H89jClH1jQh95j/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 95,
+   "title": "",
+   "section": "2026",
+   "description": "Anéis com pedras coloridas, plugue amarelo, luminária azul, estrutura dourada aparafusada e uma rede de losangos, sobre círculos concêntricos a lápis.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2026,
+   "review": "Tem um diagrama a lápis com termos de família: conferir se pode aparecer",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Joias e Conexões",
+   "reading": "Anéis, plugue e luminária recebem o mesmo acabamento de vitrine, como se a eletricidade fosse também uma joia. A rede de losangos liga o que estava solto e dá ao conjunto um centro nervoso. Os círculos a lápis, quase apagados, acrescentam uma camada íntima sob o brilho dos objetos.",
+   "medium": "Nanquim, caneta colorida e grafite sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo",
+    "preto",
+    "marrom"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1YwA-d-Ir9sfhi0dy-RWXOnBao6ms-kti/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 96,
+   "title": "",
+   "section": "2026",
+   "description": "Pequeno polvo mecânico de placas rebitadas e olhos de escotilha, em linha preta, isolado no papel.",
+   "family": "Bichos",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Polvo de Rebites",
+   "reading": "Sozinho no meio do papel, o pequeno polvo de rebites tem a nitidez de um emblema. A linha é única, limpa, sem sombra que a socorra, e cada articulação está no lugar certo. O vazio em volta lhe dá a solidão de um explorador no fundo do mar.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1X2tQn-P422gYs-qnavqjKo5YvZfhZtX_/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 97,
+   "title": "",
+   "section": "2026",
+   "description": "Árvore verde ao centro, hélices em azul, cafeteira, girassol e sólidos coloridos, com um astronauta em linha e um diagrama em pirâmide.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Árvore e Astronauta",
+   "reading": "A árvore, único elemento natural de grande porte, firma o centro de um mundo de hélices, cafeteiras e prismas. No canto, um astronauta apenas contornado parece ter acabado de pousar nesse território de cor. Azul, magenta e verde se distribuem com equilíbrio e mantêm a leveza de uma folha muito povoada.",
+   "medium": "Nanquim e caneta colorida sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "azul",
+    "rosa",
+    "verde"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1dNWSkQuXPIOFR66Ps46QKD2qOEqkrnAO/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 98,
+   "title": "",
+   "section": "2026",
+   "description": "Rede de círculos conectados, setas, estrelas e robôs a grafite, com uma pirâmide colorida e um cone em vermelho e verde.",
+   "family": "Organismos e conexões",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Rede e Pirâmide",
+   "reading": "O grafite domina a folha com uma rede contínua de nós e ligações, e apenas dois pontos se acendem em cor plena. A pirâmide listrada e o cone em chamas funcionam como polos entre os quais a energia circula. A gradação dos cinzas, do fio leve ao preto cheio, mostra completo domínio do material.",
+   "medium": "Grafite e marcador sobre papel",
+   "techniques": [
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "amarelo",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1EEBpR1Xg_HzKfoYiCKBafqi3mVaoNJpF/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 99,
+   "title": "Será que Existe Palhaço ET?",
+   "section": "2026",
+   "description": "Palhaços, robôs, retratos, cápsulas, ferramentas e circuitos espalhados pela folha, com um palhaço de rosto verde e a pergunta Será que existe palhaço ET?",
+   "family": "Figuras e personagens",
+   "signatureYear": 2026,
+   "review": "Tem anotações de trabalho com valores e nomes de empresas (Claude, Cloudflare, MiroFish): conferir se podem aparecer",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "A pergunta, escrita em volta de um palhaço verde, dá o tom de toda a folha: aqui a imaginação trabalha sem supervisão. Palhaços, robôs e engenhocas dividem o espaço em pequenas cenas independentes, pontuadas por vermelho, verde e amarelo. O conjunto tem a graça de um circo montado dentro de uma oficina.",
+   "medium": "Nanquim, marcador e grafite sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "vermelho"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1LkdRH5iw4ZUaVSGTe_RtzT7ZF0X4yo6G/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 100,
+   "title": "[IA]gora?",
+   "section": "2026",
+   "description": "Caminhão, retratos, manequim, letras sobre molas, caveiras, televisão e um gato robô, com as expressões [IA]gora? e Rock'n Roll.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2026,
+   "review": "Traz estudos de logotipo com as letras AS e AE e o retrato de um homem de barba: conferir se podem ser publicados",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "O jogo de palavras entre inteligência artificial e agora resume a inquietação desta folha. Letras saltam sobre molas, um manequim espera instruções e um gato robô sai correndo pela margem. Verde, roxo e amarelo aparecem em pontos escolhidos e marcam o compasso de uma composição solta e musical.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "azul"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1L80Kfvk7PXkWo4X1a5Pg6qysTXOj4Hkr/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 101,
+   "title": "",
+   "section": "2026",
+   "description": "Dezenas de estudos com as letras A e S, algumas transformadas em personagens com olhos e pernas, além de fitas, números e um menino sorridente.",
+   "family": "Palavra e imagem",
+   "signatureYear": 2026,
+   "review": "É um estudo de marca com as letras AS e AI2, com anotações de trabalho: conferir se pode ser publicado",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "Alfabeto de Criaturas",
+   "reading": "A letra A ganha olhos, pernas, chapéu e antenas, e deixa de ser sinal para virar bicho. A variação paciente sobre o mesmo motivo mostra o método do artista, que pensa desenhando. A linha preta uniforme e o espaço bem repartido dão à folha a clareza de um caderno de tipografia.",
+   "medium": "Nanquim sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1_cjbq05BL4V7qyJQZG3wR3-UXpNFj5xq/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 102,
+   "title": "",
+   "section": "2026",
+   "description": "Cavalo com alças de ginástica em vermelho e amarelo, ligado por um tubo a colchões vermelhos, e um fotógrafo de camisa listrada visto de costas.",
+   "family": "Cenas e objetos",
+   "signatureYear": 2026,
+   "review": "",
+   "w": 2048,
+   "h": 1448,
+   "featured": false,
+   "proposedTitle": "O Salto e o Fotógrafo",
+   "reading": "Um aparelho de ginástica em vermelho e amarelo espera o atleta que não aparece, e um fotógrafo de listras já dispara o flash. A cena vive dessa ausência, contada com formas largas e pouquíssimas cores. O preto espesso do contorno dá à composição a força imediata de um cartaz.",
+   "medium": "Marcador sobre papel",
+   "techniques": [
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "vermelho",
+    "preto",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1gdh_vCxgAmhu_jxB4fZMeqxrOvbQcbr2/view",
+   "receivedSize": "3508 × 2480 px"
+  },
+  {
+   "id": 103,
+   "title": "Pega o código!",
+   "section": "Sem ano na assinatura",
+   "description": "Folha de estudos com personagens de nariz grande, veículos, sólidos geométricos e o letreiro \"Pega o código!\".",
+   "family": "Figuras e personagens",
+   "signatureYear": null,
+   "review": "",
+   "w": 2048,
+   "h": 730,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Uma folha de ateliê em que nada foi hierarquizado: o mascarado, o homem de barba, o caminhão vermelho e as pirâmides dividem o mesmo papel, com a mesma atenção. A cor aparece em poucos pontos e conduz o olhar de um personagem ao outro. O interesse está em ver o repertório do artista ainda em estado de invenção, antes de cada figura ganhar obra própria.",
+   "medium": "Caneta e marcador sobre papel",
+   "techniques": [
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "marrom",
+    "vermelho",
+    "amarelo"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1BN6O44XxHUiWqRJrVMirCjKxIrEguN8g/view",
+   "receivedSize": "1232 × 3456 px"
+  },
+  {
+   "id": 104,
+   "title": "Game",
+   "section": "Sem ano na assinatura",
+   "description": "Conjunto de sólidos, setas, discos e letras em perspectiva, com a palavra Game e detalhes em azul.",
+   "family": "Abstração e estruturas",
+   "signatureYear": null,
+   "review": "",
+   "w": 2048,
+   "h": 750,
+   "featured": false,
+   "proposedTitle": "",
+   "reading": "Cubos vazados, setas e discos se espalham como peças de um jogo cujas regras ficaram de fora. A hachura dá peso e sombra a cada volume; o azul, usado com economia, marca poucos lugares e cria um segundo percurso dentro do desenho. É um vocabulário de formas que reaparece, montado, em outras obras do artista.",
+   "medium": "Caneta sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto",
+    "azul"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1d-MK-cRjXvoaSscPSYPEg1Hp9jc4nQB3/view",
+   "receivedSize": "2544 × 3504 px"
+  },
+  {
+   "id": 105,
+   "title": "",
+   "section": "Sem ano na assinatura",
+   "description": "Coluna estreita feita de dados empilhados, com pontos variados em cada face, ao lado de dois quadrados cruzados.",
+   "family": "Abstração e estruturas",
+   "signatureYear": null,
+   "review": "",
+   "w": 443,
+   "h": 2048,
+   "featured": false,
+   "proposedTitle": "Torre de Dados",
+   "reading": "O acaso vira arquitetura: dezenas de dados sobem em coluna, cada um com um resultado diferente. O formato estreito acentua a vertigem, e as mudanças de ângulo na base sugerem que a torre se dobra sob o próprio peso. O desenho a grafite mantém a repetição viva, porque nenhum módulo é igual ao vizinho.",
+   "medium": "Grafite sobre papel",
+   "techniques": [],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1x-x1TBwWcXi0T_uKhfEqVOIyH2OpRoJv/view",
+   "receivedSize": "629 × 2906 px"
+  },
+  {
+   "id": 106,
+   "title": "",
+   "section": "Sem ano na assinatura",
+   "description": "Grande triângulo invertido, formado por pirâmides, janelas e semicírculo, do qual se desprendem peças mecânicas e um pequeno robô.",
+   "family": "Abstração e estruturas",
+   "signatureYear": null,
+   "review": "",
+   "w": 1675,
+   "h": 1913,
+   "featured": false,
+   "proposedTitle": "Prisma Invertido",
+   "reading": "Uma pirâmide invertida sustenta, contra a lógica, toda uma cidade de planos, cilindros e engrenagens. O traço grosso fixa o núcleo, enquanto a hachura mais leve deixa as bordas se desfazerem em peças soltas. Entre o rigor da geometria e o humor do pequeno robô, a obra encontra seu equilíbrio.",
+   "medium": "Nanquim e grafite sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1lWVmedzwZx8pKOs09-4BFPUfnf3YsO4S/view",
+   "receivedSize": "1675 × 1913 px"
+  },
+  {
+   "id": 107,
+   "title": "",
+   "section": "Sem ano na assinatura",
+   "description": "Estrela de seis pontas com esferas nas extremidades e um olho no centro, cercada de discos e sólidos dobrados.",
+   "family": "Abstração e estruturas",
+   "signatureYear": null,
+   "review": "",
+   "w": 897,
+   "h": 1398,
+   "featured": false,
+   "proposedTitle": "Estrela Articulada",
+   "reading": "A estrela parece montada, não traçada: cada ponta tem hachura própria e termina numa esfera, como peça de um mecanismo. No centro, círculo e triângulo se encaixam em torno de um pequeno olho que devolve o olhar. Os fragmentos ao redor funcionam como variações do mesmo alfabeto geométrico.",
+   "medium": "Nanquim e grafite sobre papel",
+   "techniques": [
+    "nanquim"
+   ],
+   "colors": [
+    "branco",
+    "cinza",
+    "preto"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1Fs6QEuJQcAjkwLChSrCC9q-nxXkQbQnN/view",
+   "receivedSize": "897 × 1398 px"
+  },
+  {
+   "id": 108,
+   "title": "",
+   "section": "Sem ano na assinatura",
+   "description": "Pequenas máquinas em preto e branco com olhos, engrenagens, cabos e uma cápsula de vidro.",
+   "family": "Organismos e conexões",
+   "signatureYear": null,
+   "review": "",
+   "w": 629,
+   "h": 982,
+   "featured": false,
+   "proposedTitle": "Bichos de Lata",
+   "reading": "O preto chapado domina e transforma pilhas, lentes e engrenagens em criaturas compactas. Os olhos surgem onde se esperaria um botão ou uma tampa, e bastam para dar temperamento à máquina. Em formato pequeno, a obra tem a força gráfica de uma gravura.",
+   "medium": "Nanquim e marcador sobre papel",
+   "techniques": [
+    "nanquim",
+    "marcador"
+   ],
+   "colors": [
+    "branco",
+    "preto",
+    "cinza"
+   ],
+   "sourceFile": "https://drive.google.com/file/d/1M9ZYAGCph2gQCCqhe2D9bhtjZT1dPMvB/view",
+   "receivedSize": "629 × 982 px"
+  }
+ ]
+}
