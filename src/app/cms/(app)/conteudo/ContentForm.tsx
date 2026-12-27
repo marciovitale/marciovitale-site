@@ -9,8 +9,8 @@ const SECTION_OPTIONS = [
   ...VERTICALS.filter((v) => v.key !== "nas-redes").map((v) => [v.key, v.title] as const),
 ] as const;
 
-export function ContentFields({ v, type, albums = [] }: { type?: string; albums?: { slug: string; title: string }[]; v?: { title?: string; summary?: string | null; bodyMd?: string; seoTitle?: string | null; seoDescription?: string | null; tags?: string[]; meta?: unknown } }) {
-  const meta = (v?.meta ?? {}) as { externalUrl?: string; externalLabel?: string; coverUrl?: string; showInFooter?: boolean; section?: string };
+export function ContentFields({ v, type, albums = [], covers = [] }: { type?: string; covers?: { id: string; title: string }[]; albums?: { slug: string; title: string }[]; v?: { title?: string; summary?: string | null; bodyMd?: string; seoTitle?: string | null; seoDescription?: string | null; tags?: string[]; meta?: unknown } }) {
+  const meta = (v?.meta ?? {}) as { externalUrl?: string; externalLabel?: string; coverUrl?: string; showInFooter?: boolean; section?: string; magazine?: boolean; magazineCoverId?: string; magazineDate?: string };
   if (type && isMuralType(type)) return <MuralFields v={v} albums={albums} />;
   const showPlacement = !type || type === "page";
   return (
@@ -24,6 +24,17 @@ export function ContentFields({ v, type, albums = [] }: { type?: string; albums?
         <Field label="Rótulo do link" name="externalLabel" defaultValue={meta.externalLabel} />
       </div>
       <Field label="Capa do álbum (opcional, imagem do Spotify)" name="coverUrl" defaultValue={meta.coverUrl} hint="Música: a capa vem do Spotify automaticamente; preencha só se ela não aparecer." />
+      {(!type || type === "article") && (
+        <fieldset className="grid gap-4 rounded border border-line p-4">
+          <legend className="px-1 text-sm font-medium">Revista [IA]GORA?</legend>
+          <p className="text-xs text-muted">Vale para o tipo Artigo. O texto vira uma edição em /revista, já diagramada. Os posts do Substack entram sozinhos; use aqui para as edições do LinkedIn. No texto, ## abre uma seção e &gt; destaca uma frase.</p>
+          <Check label="Incluir na revista" name="magazine" defaultChecked={meta.magazine === true} />
+          <div className="grid gap-4 md:grid-cols-2">
+            <Select label="Capa" name="magazineCoverId" options={[["", "Primeira imagem do texto, ou capa só com o título"], ...covers.map((c) => [c.id, c.title] as const)]} defaultValue={meta.magazineCoverId ?? ""} hint="Imagens aprovadas e com direitos liberados em Mídia." />
+            <Field label="Data da edição" name="magazineDate" type="date" defaultValue={meta.magazineDate} hint="Em branco, vale a data em que foi publicada aqui." />
+          </div>
+        </fieldset>
+      )}
       {showPlacement && (
         <fieldset className="grid gap-4 rounded border border-line p-4">
           <legend className="px-1 text-sm font-medium">Onde esta página aparece no site</legend>

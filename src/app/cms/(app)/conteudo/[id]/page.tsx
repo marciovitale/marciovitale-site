@@ -9,6 +9,7 @@ import { Badge, Button, CmsHeader, Flash, Section } from "@/components/cms/ui";
 import { listVersions, publicPathFor } from "@/modules/content/service";
 import { can } from "@/lib/auth/rbac";
 import { formatDate } from "@/lib/site";
+import { imageSources } from "@/modules/art/flipbooks";
 import { ContentFields } from "../ContentForm";
 import { narrateAction, restoreAction, saveAction, transitionAction } from "../actions";
 import { findNarration, narrationConfigured } from "@/modules/narration/service";
@@ -40,6 +41,7 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
   const path = publicPathFor(c);
   const isMural = isMuralType(c.type);
   const albums = isMural ? await listMusicAlbums() : [];
+  const covers = c.type === "article" ? (await imageSources()).filter((s) => s.live) : [];
   const narrationText = published ? contentNarrationText(published) : null;
   const narration = narrationText ? await findNarration(narrationText) : null;
   const placement = pagePlacement((published?.meta ?? draft?.meta) as Record<string, unknown>);
@@ -53,6 +55,7 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
   } else {
     const v = verticalByKey(c.vertical);
     where.push(`${path}`);
+    if (((published?.meta ?? draft?.meta) as { magazine?: boolean } | undefined)?.magazine) where.push(`Revista (/revista/${c.slug})`);
     if (v) where.push(`Lista de ${v.title} (${v.path})`);
     where.push("Publicações recentes da home e busca");
   }
@@ -66,7 +69,7 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
       <Flash searchParams={sp} />
       <div className="grid gap-8 xl:grid-cols-[1fr_320px]">
         <ActionForm action={saveAction.bind(null, c.id)} keepValues>
-          <ContentFields v={draft ?? undefined} type={c.type} albums={albums} />
+          <ContentFields v={draft ?? undefined} type={c.type} albums={albums} covers={covers} />
           {isMural && canPublish ? (
             <div className="flex flex-wrap gap-3">
               <Button name="intent" value="publish">Salvar e publicar</Button>

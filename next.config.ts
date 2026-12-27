@@ -8,7 +8,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://i.scdn.co",
+  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://i.scdn.co https://substackcdn.com https://substack-post-media.s3.amazonaws.com",
   "font-src 'self' data:",
   "connect-src 'self'",
   // Incorporações oficiais: publicações em /nas-redes e players do Spotify.

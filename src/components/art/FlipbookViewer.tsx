@@ -14,8 +14,12 @@ import {
   type Vec,
 } from "./flipbook-geometry";
 
-/** Página com imagem (`url`) ou página de texto (`text`; título e corpo vazios = página em branco). */
-export type FlipPage = { url: string | null; alt: string; caption?: string | null; text?: { title: string; body: string } };
+/**
+ * Página com imagem (`url`), página de texto (`text`; título e corpo vazios = página em branco) ou página
+ * diagramada (`node`, desenhada no tamanho lógico `pageSize` do leitor e ampliada para caber).
+ */
+export type FlipPage = { url: string | null; alt: string; caption?: string | null; text?: { title: string; body: string }; node?: React.ReactNode };
+type PageSize = { w: number; h: number };
 
 type FaceContent = FlipPage | "blank" | null;
 
@@ -52,8 +56,9 @@ const TWEEN_MS = 720;
  * Teclado, botões, clique, sumário, contador e modo leitura simples (sem animação).
  * Tela cheia: API nativa quando existe; onde não existe (iPhone), o livro cobre a janela inteira.
  * Respeita prefers-reduced-motion. Ver ADR-0005.
+ * Páginas diagramadas: links funcionam dentro da página, e [data-goto="n"] leva à página de índice n.
  */
-export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: string }) {
+export function FlipbookViewer({ pages, title, kind = "Catálogo", pageSize }: { pages: FlipPage[]; title: string; kind?: string; pageSize?: PageSize }) {
   const [spread, setSpread] = useState(2);
   const [index, setIndex] = useState(0);
   const [simple, setSimple] = useState(false);
@@ -409,6 +414,7 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
 
   function onPointerDown(e: React.PointerEvent) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
+    if ((e.target as Element).closest("a, [data-goto]")) return; // link dentro da página: não vira a folha
     if (!book) {
       swipeX.current = e.clientX;
       return;
@@ -417,6 +423,14 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
     const pt = local(e);
     pointer.current = { id: e.pointerId, start: pt, pending: true, samples: [{ t: e.timeStamp, ...pt }] };
     rootRef.current?.setPointerCapture(e.pointerId);
+  }
+
+  function onClick(e: React.MouseEvent) {
+    const to = (e.target as Element).closest<HTMLElement>("[data-goto]")?.dataset.goto;
+    if (to == null) return;
+    settleNow();
+    setIndex(Math.max(0, Math.min(pages.length - 1, Number(to) || 0)));
+    rootRef.current?.focus({ preventScroll: true });
   }
 
   function onPointerMove(e: React.PointerEvent) {
@@ -511,7 +525,9 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
   const canPrev = first > 0;
   const canNext = first + step < pages.length;
   // Em tela cheia o livro cresce até encostar na largura ou na altura livre, sem deformar a página.
-  const stageSize = full
+  const ratio = pageSize ? (step * pageSize.w) / pageSize.h : 0;
+  const stageStyle = pageSize ? { aspectRatio: ratio, width: full ? `min(100cqw, calc(100cqh * ${ratio}))` : `min(100%, calc(80vh * ${ratio}))` } : undefined;
+  const stageSize = pageSize ? (full ? "touch-none" : "touch-pan-y max-w-6xl") : full
     ? `touch-none ${simple ? "h-full w-full" : step === 1 ? "aspect-[4/5] w-[min(100cqw,80cqh)]" : "aspect-[16/9] w-[min(100cqw,calc(100cqh*16/9))]"}`
     : `touch-pan-y w-full max-w-6xl ${step === 1 ? "aspect-[4/5] max-h-[75vh]" : "aspect-[16/9]"}`;
   // Celular deitado: os botões vão para os lados do livro, que fica com a altura toda.
@@ -521,7 +537,7 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
     <div style={full ? { minHeight: fullFrom } : undefined}>
       <section
         ref={sectionRef}
-        aria-label={`Catálogo: ${title}`}
+        aria-label={`${kind}: ${title}`}
         onKeyDown={full ? onKey : undefined}
         className={`dark-surface bg-dark-canvas text-dark-ink ${full ? "fixed inset-0 z-[100] flex flex-col px-3 py-2 md:px-6 md:py-4" : "rounded-sm p-4 md:p-8"}`}
       >
@@ -548,28 +564,30 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
             aria-roledescription="livro"
             aria-label="Use as setas do teclado, clique ou arraste qualquer parte da página para virar"
             onKeyDown={full ? undefined : onKey}
+            onClick={onClick}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
+            style={stageStyle}
             className={`relative mx-auto ${stageSize} select-none ${step === 1 ? "overflow-hidden" : ""} ${book ? (grabbing ? "cursor-grabbing" : "cursor-grab") : ""}`}
           >
             {size.w > 0 && !flip && visible.map((pg, i) => (
-              <PageFace key={first + i} page={pg} rect={i === 0 ? leftRect : rightRect} spine={step === 2 ? (i === 0 ? "right" : "left") : null} />
+              <PageFace size={pageSize} key={first + i} page={pg} rect={i === 0 ? leftRect : rightRect} spine={step === 2 ? (i === 0 ? "right" : "left") : null} />
             ))}
             {flip && (
               <>
-                {flip.oppositeRect && <PageFace page={flip.opposite} rect={flip.oppositeRect} spine={step === 2 ? (flip.oppositeRect.x < spineX ? "right" : "left") : null} />}
-                <PageFace page={flip.under} rect={flip.sheet} spine={step === 2 ? (flip.sheet.x < spineX ? "right" : "left") : null} />
+                {flip.oppositeRect && <PageFace size={pageSize} page={flip.opposite} rect={flip.oppositeRect} spine={step === 2 ? (flip.oppositeRect.x < spineX ? "right" : "left") : null} />}
+                <PageFace size={pageSize} page={flip.under} rect={flip.sheet} spine={step === 2 ? (flip.sheet.x < spineX ? "right" : "left") : null} />
                 <div ref={castRef} className="pointer-events-none absolute inset-0 overflow-hidden" style={{ visibility: "hidden" }}>
                   <div ref={castGradRef} className="absolute left-0 top-0 h-[10000px] w-[4000px] origin-top-left" />
                 </div>
                 <div ref={frontRef} className="pointer-events-none absolute inset-0" style={{ willChange: "clip-path" }}>
-                  <PageFace page={flip.front} rect={flip.sheet} spine={step === 2 ? (flip.sheet.x < spineX ? "right" : "left") : null} />
+                  <PageFace size={pageSize} page={flip.front} rect={flip.sheet} spine={step === 2 ? (flip.sheet.x < spineX ? "right" : "left") : null} />
                 </div>
                 <div ref={backWrapRef} className="pointer-events-none absolute inset-0" style={{ visibility: "hidden", filter: "drop-shadow(0 3px 10px rgba(0,0,0,0.35))" }}>
                   <div ref={backRef} className="absolute inset-0 origin-top-left" style={{ willChange: "transform, clip-path" }}>
-                    <PageFace page={flip.back} rect={flip.backRect} spine={step === 2 ? (flip.backRect.x < spineX ? "right" : "left") : null} />
+                    <PageFace size={pageSize} page={flip.back} rect={flip.backRect} spine={step === 2 ? (flip.backRect.x < spineX ? "right" : "left") : null} />
                   </div>
                   <div ref={flapShadeRef} className="absolute inset-0 overflow-hidden">
                     <div ref={flapGradRef} className="absolute left-0 top-0 h-[10000px] w-[4000px] origin-top-left" />
@@ -588,9 +606,17 @@ export function FlipbookViewer({ pages, title }: { pages: FlipPage[]; title: str
   );
 }
 
-function PageFace({ page, rect, spine }: { page: FaceContent; rect: Rect; spine: "left" | "right" | null }) {
+function PageFace({ page, rect, spine, size }: { size?: PageSize; page: FaceContent; rect: Rect; spine: "left" | "right" | null }) {
   if (!page) return null;
   const gutter = spine === "right" ? "linear-gradient(to left, rgba(0,0,0,0.14), transparent 9%)" : spine === "left" ? "linear-gradient(to right, rgba(0,0,0,0.14), transparent 9%)" : undefined;
+  if (size && page !== "blank" && page.node) {
+    return (
+      <div className="pointer-events-none absolute overflow-hidden bg-[#fbfaf6] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]" style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}>
+        <div className="origin-top-left" style={{ width: size.w, height: size.h, transform: `scale(${rect.w / size.w})` }}>{page.node}</div>
+        {gutter && <div className="absolute inset-0" style={{ backgroundImage: gutter }} />}
+      </div>
+    );
+  }
   return (
     <figure
       className="pointer-events-none absolute m-0 flex items-center justify-center bg-[#fbfaf6] p-3 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)] md:p-6"
