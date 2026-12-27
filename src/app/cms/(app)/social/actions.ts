@@ -5,6 +5,7 @@ import { db, schema } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { can } from "@/lib/auth/rbac";
 import { bool, guarded, invalidate, optInt, optStr, str, type ActionState } from "@/lib/cms/actions";
+import { addFeedLinks } from "@/modules/social/feed";
 import { SOCIAL_PROVIDERS } from "@/modules/social/providers";
 
 export async function saveAccount(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -17,12 +18,47 @@ export async function saveAccount(_: ActionState, fd: FormData): Promise<ActionS
       const confirmed = bool(fd, "confirmed");
       const isPublic = bool(fd, "isPublic");
       if (isPublic && !confirmed) throw new Error("Só perfis confirmados pelo titular podem aparecer no site.");
-      const values = { provider, handle: str(fd, "handle", 120), url, confirmed, isPublic, sort: optInt(fd, "sort") ?? 0, updatedAt: new Date() };
+      const values = { provider, handle: str(fd, "handle", 120), url, confirmed, isPublic, showFeed: bool(fd, "showFeed"), sort: optInt(fd, "sort") ?? 0, updatedAt: new Date() };
       await db.insert(schema.socialAccounts).values(values).onConflictDoUpdate({ target: [schema.socialAccounts.provider, schema.socialAccounts.handle], set: values });
       await audit({ actorId: u.userId, action: "social.account_save", entityType: "social_account", diff: { provider, handle: values.handle, confirmed, isPublic } });
     });
     invalidate("social");
     return { message: "Canal salvo." };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Erro" };
+  }
+}
+
+/** Coloca publicações já feitas na rede em /nas-redes, a partir dos links. */
+export async function addFeedItems(accountId: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    const r = await guarded("social:publish", async (u) => {
+      const out = await addFeedLinks(accountId, str(fd, "links", 20000), optStr(fd, "caption", 300));
+      await audit({ actorId: u.userId, action: "social.feed_add", entityType: "social_account", entityId: accountId, diff: { added: out.added } });
+      return out;
+    });
+    invalidate("social");
+    const bad = r.rejected.length ? ` Não reconheci como publicação desta rede: ${r.rejected.join(", ")}` : "";
+    if (!r.added.length && bad) return { error: bad.trim() };
+    return { message: `${r.added.length} publicação(ões) no site.${r.repeated ? ` ${r.repeated} já estava(m) na lista.` : ""}${bad}` };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Erro" };
+  }
+}
+
+/** Mostra, oculta ou remove da lista. Nunca mexe na publicação original. */
+export async function updateFeedItem(itemId: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await guarded("social:publish", async (u) => {
+      const op = str(fd, "op", 10);
+      const where = eq(schema.socialFeedItems.id, itemId);
+      if (op === "remove") await db.delete(schema.socialFeedItems).where(where);
+      else if (op === "show" || op === "hide") await db.update(schema.socialFeedItems).set({ isPublic: op === "show" }).where(where);
+      else throw new Error("Ação inválida.");
+      await audit({ actorId: u.userId, action: `social.feed_${op}`, entityType: "social_feed_item", entityId: itemId });
+    });
+    invalidate("social");
+    return { message: "Lista atualizada." };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Erro" };
   }

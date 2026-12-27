@@ -34,6 +34,12 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Áudio ElevenLabs: gerado ao publicar um conteúdo (`after()`), pelo botão "Gerar narração agora" no CMS, no cron diário e no `vercel-build` (`pnpm narration:generate`). Uma só rotina (`narrateAll`, em `src/modules/narration/service.ts`) cobre verticais, conteúdos, coleções, boas-vindas da galeria virtual e obras (destaques primeiro). Guardado no Blob; `assets.source_locator = narration:<sha256 do texto>`: texto igual não gera de novo, texto alterado gera áudio novo. Voz Carla; acima de 700 caracteres, Christine; obras com Rafaella. Limite de 6.000 caracteres por texto. Builds de prévia não geram áudio (gastavam a mesma cota).
 - Plano gratuito da ElevenLabs: 10.000 créditos por mês e só vozes padrão ("provisória" no crédito do asset). Em plano pago, a rotina refaz sozinha os áudios provisórios nas vozes escolhidas. O log do build mostra plano, créditos restantes, data de renovação e quanto falta gerar.
 
+## Publicações em Nas Redes (2026-12-27)
+- `/nas-redes` mostra uma seção por rede confirmada e pública, só com incorporações oficiais (iframe da própria rede, carregado ao chegar perto da tela). Sem token, sem API privada, sem scraping.
+- Feed automático do perfil: Instagram (6 mais recentes), Spotify (artista) e YouTube (endereço `/channel/UC…`). Liga e desliga em "Mostrar o feed do perfil" no canal (`social_accounts.show_feed`).
+- LinkedIn não libera leitura do perfil pessoal (`r_member_social` é restrito a apps aprovados): as publicações entram pelo link, em CMS → Social → "Publicações em Nas Redes" (`social_feed_items`, migração `0008_social_feed`). Vale para qualquer rede; rede sem incorporação vira cartão com link. Ocultar ou tirar da lista não mexe na rede.
+- Para mais de 6 posts automáticos do Instagram no visual do site: API oficial do Instagram (conta profissional + app na Meta), ainda não feito.
+
 ## Pendente / bloqueado
 | Item | Depende de |
 |---|---|

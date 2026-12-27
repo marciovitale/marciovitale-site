@@ -57,6 +57,13 @@
       "when": 1798387079412,
       "tag": "0007_mural_types",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798395343243,
+      "tag": "0008_social_feed",
+      "breakpoints": true
     }
   ]
 }
