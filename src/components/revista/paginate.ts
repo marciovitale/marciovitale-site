@@ -92,6 +92,8 @@ export async function paginate(host: HTMLElement, html: string, sheet: Sheet): P
   const root = document.createElement("div");
   root.innerHTML = html; // já sanitizado no servidor
   await Promise.all([sizeImages(root), document.fonts.load('400 16px "Source Serif 4"').catch(() => {}), document.fonts.ready]);
+  // O sumário lista as seções; num texto sem seções, os intertítulos.
+  const indexed = root.querySelector("h2") ? "h2" : "h3";
   const queue = toBlocks(root);
   const width = sheet.w - 2 * sheet.mx;
   const height = sheet.h - sheet.top - sheet.bottom;
@@ -110,18 +112,15 @@ export async function paginate(host: HTMLElement, html: string, sheet: Sheet): P
   const pages: BodyPage[] = [];
   let banner: string | null = null;
   let bodyH = height;
-  let sections: string[] = [];
-
   const open = (title: HTMLElement | null) => {
     body.replaceChildren();
     bannerEl.replaceChildren(...(title ? [title.cloneNode(true)] : []));
     banner = title ? bannerEl.innerHTML : null;
-    sections = title ? [title.textContent!.trim()] : [];
     bodyH = Math.floor(height - (title ? bannerEl.offsetHeight : 0));
     body.style.height = `${bodyH}px`;
   };
   const close = () => {
-    if (banner || body.childElementCount) pages.push({ banner, html: body.innerHTML, bodyH, sections });
+    if (banner || body.childElementCount) pages.push({ banner, html: body.innerHTML, bodyH, sections: [...bannerEl.querySelectorAll("h2"), ...body.querySelectorAll(indexed)].map((h) => h.textContent!.trim()) });
   };
   const overflows = () => body.scrollWidth > body.clientWidth + 1 || body.scrollHeight > body.clientHeight + 1;
   const filled = () => {
@@ -148,7 +147,6 @@ export async function paginate(host: HTMLElement, html: string, sheet: Sheet): P
         open(block);
         continue;
       }
-      sections.push(block.textContent!.trim());
     }
     body.append(block);
     if (!overflows()) continue;
@@ -186,7 +184,6 @@ export async function paginate(host: HTMLElement, html: string, sheet: Sheet): P
         while (body.childElementCount > 1 && leadsOn(body.lastElementChild)) {
           const moved = body.lastElementChild as HTMLElement;
           moved.remove();
-          if (moved.tagName === "H2") sections.pop();
           queue.unshift(moved);
         }
       }

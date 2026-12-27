@@ -27,6 +27,20 @@ test.describe("público", () => {
     expect(res.headers()["content-type"]).toContain("image/");
   });
 
+  test("revista: a página não anima a altura com \"reduzir movimento\"", async ({ page }) => {
+    // Se animasse, a diagramação mediria a altura antiga e cortaria o fim do texto.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/revista");
+    const property = await page.evaluate(() => {
+      const el = document.createElement("div");
+      el.className = "mag";
+      el.innerHTML = '<div class="mag-body"></div>';
+      document.body.append(el);
+      return getComputedStyle(el.firstElementChild!).transitionProperty;
+    });
+    expect(property).toBe("none");
+  });
+
   test("sitemap não lista rascunhos", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     expect(xml).not.toContain("patonauta");
