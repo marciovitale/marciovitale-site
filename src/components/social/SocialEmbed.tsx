@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-/** Altura inicial até a rede informar a real (o Instagram informa; as outras têm altura fixa). */
-const HEIGHT: Record<string, number> = { instagram: 560, linkedin: 560, spotify: 352 };
+/** Altura inicial até a rede informar a real (o Instagram informa). Abaixo de 352 px úteis o Spotify esconde a lista de faixas. */
+const HEIGHT: Record<string, number> = { instagram: 560, linkedin: 560, spotify: 420 };
 
 /** Incorporação oficial de uma rede. Só carrega quando chega perto da tela. */
 export function SocialEmbed({ provider, src, title }: { provider: string; src: string; title: string }) {
