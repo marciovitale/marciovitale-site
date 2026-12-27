@@ -37,6 +37,7 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 ## Publicações em Nas Redes (2026-12-27)
 - `/nas-redes` mostra uma seção por rede confirmada e pública, só com incorporações oficiais (iframe da própria rede, carregado ao chegar perto da tela). Sem token, sem API privada, sem scraping.
 - Feed automático do perfil: Instagram (6 mais recentes), Spotify (artista) e YouTube (endereço `/channel/UC…`). Liga e desliga em "Mostrar o feed do perfil" no canal (`social_accounts.show_feed`).
+- Substack: lê o RSS público da publicação (`nome.substack.com/feed`), só título, resumo, capa e data, com cache de horas. Artigos e newsletters do LinkedIn entram pelo link, como cartão.
 - LinkedIn não libera leitura do perfil pessoal (`r_member_social` é restrito a apps aprovados): as publicações entram pelo link, em CMS → Social → "Publicações em Nas Redes" (`social_feed_items`, migração `0008_social_feed`). Vale para qualquer rede; rede sem incorporação vira cartão com link. Ocultar ou tirar da lista não mexe na rede.
 - Para mais de 6 posts automáticos do Instagram no visual do site: API oficial do Instagram (conta profissional + app na Meta), ainda não feito.
 
