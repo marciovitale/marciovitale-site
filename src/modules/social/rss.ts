@@ -15,7 +15,8 @@ function tag(xml: string, name: string): string | null {
   const m = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`).exec(xml);
   if (!m) return null;
   const cdata = /^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/.exec(m[1]);
-  return (cdata ? cdata[1] : decode(m[1])).trim() || null;
+  // O Substack escreve entidades (&#231;) também dentro de CDATA.
+  return decode(cdata ? cdata[1] : m[1]).trim() || null;
 }
 
 /** Endereço do RSS quando o canal é uma publicação do Substack (nome.substack.com). O perfil @nome não tem RSS. */

@@ -28,11 +28,11 @@ describe("publicações das redes", () => {
   it("Substack: lê o RSS e ignora link de fora e imagem de outro servidor", () => {
     expect(substackFeedUrl("https://teste.substack.com/")).toBe("https://teste.substack.com/feed");
     expect(substackFeedUrl("https://substack.com/@teste")).toBeNull();
-    const item = (link: string, img: string) => `<item><title><![CDATA[A & B]]></title><description>x &#8220;y&#8221; &amp; z</description><link>${link}</link><pubDate>Thu, 04 Jun 2026 00:27:07 GMT</pubDate><enclosure url="${img}" length="0" type="image/jpeg"/></item>`;
+    const item = (link: string, img: string) => `<item><title><![CDATA[A & B est&#225;]]></title><description>x &#8220;y&#8221; &amp; z</description><link>${link}</link><pubDate>Thu, 04 Jun 2026 00:27:07 GMT</pubDate><enclosure url="${img}" length="0" type="image/jpeg"/></item>`;
     const xml = `<rss><channel><title>T</title>${item("https://teste.substack.com/p/a", "https://substackcdn.com/i?a=1&amp;b=2")}${item("https://teste.substack.com/p/b", "https://exemplo.com/i.png")}${item("https://exemplo.com/p/c", "")}</channel></rss>`;
     const r = parseRss(xml, "teste.substack.com");
     expect(r).toHaveLength(2);
-    expect(r[0]).toEqual({ url: "https://teste.substack.com/p/a", title: "A & B", summary: "x “y” & z", image: "https://substackcdn.com/i?a=1&b=2", date: "2026-06-04T00:27:07.000Z" });
+    expect(r[0]).toEqual({ url: "https://teste.substack.com/p/a", title: "A & B está", summary: "x “y” & z", image: "https://substackcdn.com/i?a=1&b=2", date: "2026-06-04T00:27:07.000Z" });
     expect(r[1].image).toBeNull();
   });
 
