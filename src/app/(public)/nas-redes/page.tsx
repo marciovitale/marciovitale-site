@@ -1,8 +1,8 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Container, EmptyState, Loading, PageHeader } from "@/components/ui/States";
 import { verticalByKey } from "@/modules/content/verticals";
 import { listNetworks, type Network, type NetworkPost } from "@/modules/social/queries";
-import type { Article } from "@/modules/social/rss";
 import { formatDate } from "@/lib/site";
 import { providerLabel } from "@/modules/social/providers";
 import { NewsletterForm } from "@/components/editorial/NewsletterForm";
@@ -13,6 +13,18 @@ export const metadata = { title: v.title, description: v.description, alternates
 
 /** Publicações escolhidas visíveis de início; o resto abre em "Mais publicações". */
 const FIRST = 6;
+
+const titleOf = (p: NetworkPost) => p.caption ?? new URL(p.url).pathname.split("/").filter(Boolean).at(-1);
+
+/** Leitura na revista do site, quando o texto está lá, e na rede de origem. */
+function ReadLinks({ url, magazine, label, title }: { url: string; magazine: string | null; label: string; title?: string }) {
+  return (
+    <p className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-4 text-sm text-navy">
+      {magazine && <Link href={magazine} className="font-medium underline underline-offset-4">Ler na revista<span className="sr-only">: {title}</span></Link>}
+      <a href={url} rel="noopener noreferrer" target="_blank" className="underline underline-offset-4">Ler no {label}<span className="sr-only">: {title}</span> ↗</a>
+    </p>
+  );
+}
 
 function Posts({ network, posts }: { network: Network; posts: NetworkPost[] }) {
   const label = providerLabel(network.provider);
@@ -27,10 +39,10 @@ function Posts({ network, posts }: { network: Network; posts: NetworkPost[] }) {
               {p.caption && <p className="mt-2 text-sm text-muted">{p.caption}</p>}
             </>
           ) : (
-            <a href={p.url} rel="noopener noreferrer" target="_blank" className="block rounded border border-line bg-surface p-6 hover:border-navy">
-              <span className="block break-words font-display text-xl text-navy">{p.caption ?? new URL(p.url).pathname.split("/").filter(Boolean).at(-1)}</span>
-              <span className="mt-3 block text-sm text-navy">Ler no {label} ↗</span>
-            </a>
+            <div className="rounded border border-line bg-surface p-6">
+              <h3 className="break-words text-xl text-navy">{titleOf(p)}</h3>
+              <ReadLinks url={p.url} magazine={p.magazine} label={label} title={titleOf(p)} />
+            </div>
           )}
         </li>
       ))}
@@ -39,21 +51,21 @@ function Posts({ network, posts }: { network: Network; posts: NetworkPost[] }) {
 }
 
 /** Textos do Substack, com capa e resumo; a leitura é lá. */
-function Articles({ network, articles }: { network: Network; articles: Article[] }) {
+function Articles({ network, articles }: { network: Network; articles: Network["articles"] }) {
   return (
     <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
       {articles.map((a) => (
         <li key={a.url}>
-          <a href={a.url} rel="noopener noreferrer" target="_blank" className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface hover:border-navy">
+          <article className="flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface">
             {/* eslint-disable-next-line @next/next/no-img-element -- capa servida pelo próprio Substack */}
             {a.image && <img src={a.image} alt="" loading="lazy" className="aspect-[3/2] w-full object-cover" />}
-            <span className="flex flex-1 flex-col p-6">
-              <span className="font-display text-2xl text-navy">{a.title}</span>
-              {a.summary && <span className="mt-2 text-ink/80">{a.summary}</span>}
-              {a.date && <span className="mt-3 text-sm text-muted">{formatDate(a.date)}</span>}
-              <span className="mt-auto pt-4 text-sm text-navy">Ler no {providerLabel(network.provider)} ↗</span>
-            </span>
-          </a>
+            <div className="flex flex-1 flex-col p-6">
+              <h3 className="text-2xl text-navy">{a.title}</h3>
+              {a.summary && <p className="mt-2 text-ink/80">{a.summary}</p>}
+              {a.date && <p className="mt-3 text-sm text-muted">{formatDate(a.date)}</p>}
+              <ReadLinks url={a.url} magazine={a.magazine} label={providerLabel(network.provider)} title={a.title} />
+            </div>
+          </article>
         </li>
       ))}
     </ul>
