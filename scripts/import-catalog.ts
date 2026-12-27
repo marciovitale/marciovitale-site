@@ -51,10 +51,14 @@ type CatalogRecord = {
   sourceFile?: string;
   /** Dimensões do arquivo recebido, quando a imagem de exibição foi reduzida. */
   receivedSize?: string;
+  /** Filtros de técnica da galeria; sem isso, a obra é tratada como desenho de iPad. */
+  techniques?: string[];
+  /** Assinatura como está na obra, quando foge do padrão "byVitale<ano>". */
+  signature?: string;
 };
 type CollectionTexts = { bodyMd: string; curatorialNote: string };
 type NewCollection = { title: string; summary: string; bodyMd: string; curatorialNote: string; sort: number };
-export type Catalog = { source: string; collection: string; note: string; codePrefix?: string; newCollection?: NewCollection; collectionText?: CollectionTexts & { replaces: CollectionTexts }; /** De onde vem a técnica; sem isso, é dedução das imagens. */ mediumBasis?: string; /** Data do preenchimento das fichas. */ filledOn?: string; records: CatalogRecord[] };
+export type Catalog = { source: string; collection: string; note: string; codePrefix?: string; newCollection?: NewCollection; collectionText?: CollectionTexts & { replaces: CollectionTexts }; /** De onde vem a técnica; sem isso, é dedução das imagens. */ mediumBasis?: string; /** Suporte das obras; sem isso, "Arquivo digital". */ support?: string; /** Data do preenchimento das fichas. */ filledOn?: string; records: CatalogRecord[] };
 
 const ROOT = resolve(process.cwd(), "content-import");
 const COMPLEMENTARY = "Acervo complementar";
@@ -275,10 +279,10 @@ export async function fillRecords(dir: string) {
           provisionalTitle,
           ...(year && !dated ? { creationDate: String(year), creationPrecision: "ano", creationYear: year } : {}),
           medium: a.medium ?? r.medium ?? null,
-          support: a.support ?? "Arquivo digital",
-          signature: a.signature ?? (year ? `"byVitale${year} @marciovitale", na frente` : null),
+          support: a.support ?? catalog.support ?? "Arquivo digital",
+          signature: a.signature ?? r.signature ?? (year ? `"byVitale${year} @marciovitale", na frente` : null),
           narrativeLong: a.narrativeLong ?? r.reading,
-          techniqueTags: a.techniqueTags.length ? a.techniqueTags : ["digital-ipad"],
+          techniqueTags: a.techniqueTags.length ? a.techniqueTags : (r.techniques ?? ["digital-ipad"]),
           colorTags: a.colorTags.length ? a.colorTags : (r.colors ?? []),
           seoDescription: a.seoDescription ?? seoFor(title, r, collection.title),
           updatedAt: new Date(),
