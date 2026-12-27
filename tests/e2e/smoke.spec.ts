@@ -41,6 +41,18 @@ test.describe("público", () => {
     expect(property).toBe("none");
   });
 
+  test("home: escolher a habilidade troca o retrato, o texto e os caminhos", async ({ page }) => {
+    await page.goto("/");
+    const tabs = page.getByRole("tablist", { name: "Habilidades" });
+    await expect(page.getByRole("img", { name: /guitarra vermelha/ })).toBeVisible();
+    await tabs.getByRole("tab", { name: "Gestão e Tecnologia" }).click();
+    await expect(page.getByRole("img", { name: /terno preto/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /guitarra vermelha/ })).toBeHidden();
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.getByRole("tab", { name: "Letras e Poesias" })).toBeFocused();
+    await expect(page.getByRole("tabpanel", { name: "Letras e Poesias" }).getByRole("link", { name: "Abrir o mural" })).toHaveAttribute("href", "/mural");
+  });
+
   test("sitemap não lista rascunhos", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     expect(xml).not.toContain("patonauta");

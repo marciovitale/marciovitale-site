@@ -1,0 +1,188 @@
+/*
+ * Um Vitale para cada habilidade. O palco é o navy da marca escurecido; a cor vem da luz de cada foto:
+ * lâmpada de filamento (música), denim (design), azul frio do terno (gestão) e papel (letras).
+ */
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f0a24e;
+}
+
+[data-persona="musica"] { --glow: #f0a24e; }
+[data-persona="design"] { --glow: #56c4e8; }
+[data-persona="gestao"] { --glow: #a3a6f2; }
+[data-persona="letras"] { --glow: #ece5d3; }
+
+/* Superfície escura: troca os tokens, e os componentes do site se adaptam sozinhos. */
+.stage {
+  --color-navy: #f5f4f0;
+  --color-ink: #f5f4f0;
+  --color-muted: #b4b5c6;
+  --color-line: rgb(255 255 255 / 0.16);
+  --color-surface: rgb(255 255 255 / 0.06);
+  --color-canvas: #10111f;
+  background: #10111f;
+  color: #f5f4f0;
+}
+.stage .bg-navy { background: #f5f4f0; color: #10111f; }
+.stage .art-mat { color: #545b65; }
+
+.glass {
+  background: rgb(38 38 66 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 24px 48px -28px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: #232440; backdrop-filter: none; }
+}
+
+/* ---------- retrato e luz */
+.persona-stage, .persona-hero { position: relative; overflow: clip; isolation: isolate; transition: --glow 0.7s ease; }
+.persona-scene { position: relative; }
+.persona-scene::before {
+  content: "";
+  position: absolute;
+  inset: -25% -30% 8%;
+  z-index: -1;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 44%, transparent), color-mix(in srgb, var(--glow) 12%, transparent) 58%, transparent);
+}
+/* Símbolo oficial do autor aceso atrás dele, como um letreiro. O desenho não é alterado. */
+.persona-symbol {
+  position: absolute;
+  z-index: -1;
+  top: 2%;
+  left: 50%;
+  height: 88%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--glow) 72%, white);
+  opacity: 0.5;
+  mask: url("/brand/mv-symbol-wireframe-navy.svg") center / contain no-repeat;
+}
+.persona-portrait {
+  --fade: linear-gradient(#000, #000);
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: var(--h, 100%);
+  transform: translateX(-50%);
+  mask: linear-gradient(to top, transparent, #000 14%), var(--fade);
+  mask-composite: intersect;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.55s ease, visibility 0.55s;
+}
+.persona-portrait[data-on="true"] { opacity: 1; visibility: visible; }
+.persona-portrait[data-look="musica"] { --h: 97%; mask: none; }
+.persona-portrait[data-look="design"] { --h: 98%; --fade: linear-gradient(90deg, transparent, #000 9% 88%, transparent); }
+.persona-portrait[data-look="gestao"] { --h: 84%; --fade: linear-gradient(90deg, transparent, #000 5% 95%, transparent); }
+.persona-portrait[data-look="letras"] { --h: 92%; --fade: linear-gradient(90deg, transparent, #000 20% 82%, transparent); }
+
+.persona-button {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.7rem 1.35rem;
+  font-weight: 600;
+  color: #10111f;
+  background: var(--glow);
+}
+.persona-button:hover { background: color-mix(in srgb, var(--glow) 80%, white); }
+
+/* ---------- abertura da home */
+.persona-stage-grid {
+  display: grid;
+  max-width: var(--container-site);
+  margin-inline: auto;
+  padding: 0 1.25rem 2.5rem;
+}
+.persona-stage .persona-scene { height: min(47svh, 26rem); }
+.persona-intro { position: relative; margin-top: -2.2rem; }
+.persona-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 1.25rem; }
+.persona-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.1rem;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: rgb(245 244 240 / 0.8);
+  cursor: pointer;
+}
+.persona-tab img { width: 3.75rem; height: 3.75rem; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.25); transition: border-color 0.3s, box-shadow 0.3s; }
+.persona-tab:hover { color: #fff; }
+.persona-tab[aria-selected="true"] { color: #fff; font-weight: 600; }
+.persona-tab[aria-selected="true"] img { border-color: var(--glow); box-shadow: 0 0 22px -2px var(--glow); }
+.persona-panels { display: grid; margin-top: 1rem; }
+.persona-panel { grid-area: 1 / 1; border-radius: 1.25rem; padding: 1.35rem; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s; }
+.persona-panel[data-on="true"] { opacity: 1; visibility: visible; }
+
+@media (min-width: 64rem) {
+  .persona-stage-grid {
+    grid-template: "intro scene" 1fr "panel scene" auto "tabs tabs" auto / minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: 2rem;
+    min-height: min(calc(100svh - 77px), 60rem);
+    padding: 0 2.5rem 2rem;
+  }
+  .persona-stage .persona-scene { grid-area: scene; height: auto; min-height: 34rem; }
+  .persona-intro { grid-area: intro; align-self: center; margin: 0; padding-block: 2.5rem 1.75rem; }
+  .persona-panels { grid-area: panel; z-index: 1; margin: 0 -5rem 2rem 0; }
+  .persona-panel { padding: 1.75rem 2rem; }
+  .persona-tabs { grid-area: tabs; z-index: 1; gap: 1rem; margin-top: 0; }
+  .persona-tab {
+    flex-direction: row;
+    gap: 0.9rem;
+    padding: 0.6rem;
+    border-radius: 1rem;
+    text-align: left;
+    font-size: 1.05rem;
+    background: rgb(38 38 66 / 0.55);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    backdrop-filter: blur(18px);
+  }
+  .persona-tab img { width: 3.5rem; height: 3.5rem; }
+  .persona-tab[aria-selected="true"] { border-color: var(--glow); }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .persona-stage-grid { padding-inline: 2.5rem; }
+}
+/* Notebook baixo: as quatro habilidades precisam caber na primeira tela. */
+@media (min-width: 64rem) and (max-height: 52rem) {
+  .persona-stage .persona-scene { min-height: 26rem; }
+  .persona-stage h1 { font-size: 4.5rem; }
+  .persona-intro { padding-block: 1.25rem 1rem; }
+  .persona-intro p { margin-top: 0.75rem; font-size: 1.2rem; }
+  .persona-panels { margin-bottom: 1rem; }
+  .persona-panel { padding: 1.1rem 1.5rem; }
+  .persona-panel p:last-child { margin-top: 0.9rem; }
+  .persona-tab { padding: 0.4rem 0.6rem; }
+  .persona-tab img { width: 2.75rem; height: 2.75rem; }
+  .persona-stage-grid { padding-bottom: 1rem; }
+}
+
+/* ---------- página de uma habilidade */
+.persona-hero-grid { display: flex; flex-direction: column-reverse; }
+.persona-hero-text { position: relative; padding-bottom: 2.5rem; }
+.persona-hero .persona-scene { height: min(44svh, 23rem); }
+@media (min-width: 64rem) {
+  .persona-hero-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); min-height: 33rem; }
+  .persona-hero-text { align-self: center; padding-block: 3rem; }
+  .persona-hero .persona-scene { height: auto; }
+}
+
+/* ---------- perfil (Sobre) */
+.persona-lineup { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-block: 2.5rem; }
+.persona-card { position: relative; display: block; height: 19rem; overflow: clip; isolation: isolate; border-radius: 1.25rem; border: 1px solid rgb(255 255 255 / 0.14); background: radial-gradient(120% 75% at 50% 25%, color-mix(in srgb, var(--glow) 42%, #10111f), #171829 80%); }
+.persona-card:hover { border-color: var(--glow); }
+.persona-card .persona-portrait { --h: 100%; }
+.persona-card .persona-portrait[data-look="gestao"] { --h: 92%; }
+.persona-card-text { position: absolute; inset: auto 0.5rem 0.5rem; border-radius: 0.85rem; padding: 0.75rem 0.9rem; }
+@media (min-width: 64rem) {
+  .persona-lineup { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-block: 3rem 4rem; }
+  .persona-card { height: 32rem; }
+}

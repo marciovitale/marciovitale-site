@@ -46,6 +46,11 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Substack: automático, pelo RSS público (`marciovitale1.substack.com/feed`, até 20 posts, cache de 1 h). `SUBSTACK_FEED_URL` troca o endereço em testes.
 - LinkedIn: não há leitura automática. O texto entra em CMS → Conteúdo, tipo Artigo, com "Incluir na revista", capa e data da edição.
 
+## Um Vitale para cada habilidade (2026-12-27)
+- Home, quatro verticais e Sobre abrem com o retrato do autor de cada habilidade: Composição & Música (chapéu e guitarra), Design e Criatividade (camisa jeans), Gestão e Tecnologia (terno preto), Letras e Poesias (chapéu e sobretudo). Textos e caminhos em `src/modules/content/personas.ts`; visual em `src/components/persona/`.
+- Fotos do Drive do autor, só recortadas do fundo (`public/media/vitale/`). As duas com chapéu vêm da pasta "Ensaio Vitale - Outubro 2025" e foram geradas no Gemini pelo autor; confirmar com ele antes de publicar.
+- `.stage` (persona.css) escurece uma área trocando os tokens de cor; as demais páginas seguem claras.
+
 ## Pendente / bloqueado
 | Item | Depende de |
 |---|---|

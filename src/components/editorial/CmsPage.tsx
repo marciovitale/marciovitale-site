@@ -7,12 +7,16 @@ import { Narration } from "@/components/narration/Narration";
 import { Container, EmptyState, PageHeader } from "@/components/ui/States";
 
 /** Página institucional servida pela versão publicada no CMS (tipo page, vertical geral). */
-export async function CmsPage({ slug, fallbackTitle, eyebrow, emptyText, required }: { slug: string; fallbackTitle: string; eyebrow?: string; emptyText?: string; required?: boolean }) {
+export async function CmsPage({ slug, fallbackTitle, eyebrow, emptyText, required, header }: { slug: string; fallbackTitle: string; eyebrow?: string; emptyText?: string; required?: boolean; /** Abertura própria no lugar do cabeçalho padrão. */ header?: (page: { title: string; intro?: string | null }) => React.ReactNode }) {
   const page = await getPublished("geral", slug);
   if (!page && required) notFound();
+  const title = page?.title ?? fallbackTitle;
+  const intro = page && !summaryIsRepeated(page.summary, page.bodyMd) ? page.summary : undefined;
   return (
+    <>
+    {header?.({ title, intro })}
     <Container className="py-16 md:py-24">
-      <PageHeader eyebrow={eyebrow} title={page?.title ?? fallbackTitle} intro={page && !summaryIsRepeated(page.summary, page.bodyMd) ? page.summary : undefined} />
+      {!header && <PageHeader eyebrow={eyebrow} title={title} intro={intro} />}
       {page ? (
         <>
           <Narration text={contentNarrationText(page)} />
@@ -23,6 +27,7 @@ export async function CmsPage({ slug, fallbackTitle, eyebrow, emptyText, require
       )}
       <RelatedPages section={slug} exclude={slug} />
     </Container>
+    </>
   );
 }
 
