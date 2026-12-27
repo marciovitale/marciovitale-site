@@ -8,21 +8,26 @@ import { Breadcrumbs, Container, EmptyState, PageHeader } from "@/components/ui/
 import { EditorialCard } from "@/components/editorial/Cards";
 import { BookCover, BookFeature } from "@/components/editorial/Book";
 import { bookCover } from "@/modules/content/books";
+import { isMuralType } from "@/modules/mural/kinds";
 import { publicPathFor } from "@/modules/content/paths";
 import { contentNarrationText, verticalNarrationText } from "@/modules/narration/text";
 import { Narration } from "@/components/narration/Narration";
+import { ShareLinks } from "@/components/editorial/ShareLinks";
+import { AlbumLyrics, MuralTeaser } from "@/components/mural/MuralLinks";
 import { RelatedPages } from "@/components/editorial/CmsPage";
 
 export async function VerticalIndex({ vertical, children }: { vertical: VerticalKey; children?: React.ReactNode }) {
   const v = verticalByKey(vertical)!;
-  const all = await listPublished({ vertical });
-  const books = all.filter((i) => i.type === "book");
-  const items = all.filter((i) => i.type !== "book");
+  // Letras, canções e poesias ficam no mural; aqui entra o convite para ele.
+  const published = await listPublished({ vertical });
+  const items = published.filter((i) => !isMuralType(i.type) && i.type !== "book");
+  const books = published.filter((i) => i.type === "book");
   return (
     <Container className="py-16 md:py-24">
       <PageHeader eyebrow={v.code} title={v.title} intro={v.description} />
       <Narration text={verticalNarrationText(v)} label="Ouvir a apresentação" />
       <RelatedPages section={vertical} title="Sobre esta seção" />
+      {(vertical === "musica-composicao" || vertical === "pensamentos-poesias") && <MuralTeaser />}
       {children}
       {books.map((b) => <BookFeature key={b.id} book={b} />)}
       {items.length > 0 ? (
@@ -30,7 +35,7 @@ export async function VerticalIndex({ vertical, children }: { vertical: Vertical
           {items.map((i) => <EditorialCard key={i.id} item={i} />)}
         </section>
       ) : (
-        !children && books.length === 0 && <EmptyState title="Em breve">Os primeiros conteúdos desta seção estão sendo preparados.</EmptyState>
+        !children && published.length === 0 && <EmptyState title="Em breve">Os primeiros conteúdos desta seção estão sendo preparados.</EmptyState>
       )}
     </Container>
   );
@@ -40,11 +45,9 @@ export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey;
   const v = verticalByKey(vertical)!;
   const c = await getPublished(vertical, slug);
   if (!c) notFound();
-  const isPoem = c.type === "poem";
   const isBook = c.type === "book";
   const cover = isBook ? bookCover(c.meta) : null;
-  const related = (await listPublished({ vertical, limit: 4 })).filter((r) => r.id !== c.id).slice(0, 3);
-  const url = absoluteUrl(publicPathFor(c));
+  const related = (await listPublished({ vertical, limit: 12 })).filter((r) => r.id !== c.id && !isMuralType(r.type)).slice(0, 3);
   const meta = c.meta as { externalUrl?: string; externalLabel?: string; embedUrl?: string };
   return (
     <Container className="py-12 md:py-20">
@@ -56,14 +59,15 @@ export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey;
           <p className="text-xs uppercase tracking-widest text-muted">
             {CONTENT_TYPE_LABEL[c.type as ContentType]}
             {!isBook && c.publishedAt && <> · <time dateTime={new Date(c.publishedAt).toISOString()}>{formatDate(c.publishedAt)}</time></>}
-            {!isPoem && !isBook && <> · {readingMinutes(c.bodyMd)} min de leitura</>}
+            {!isBook && <> · {readingMinutes(c.bodyMd)} min de leitura</>}
           </p>
           <h1 className="mt-3 text-4xl text-navy md:text-5xl">{c.title}</h1>
           {c.summary && <p className="mt-4 text-xl text-ink/75">{c.summary}</p>}
           <p className="mt-4 text-sm text-muted">Por Marcio Vitale</p>
         </header>
-        <Narration text={contentNarrationText(c)} label={isPoem ? "Ouvir a poesia" : "Ouvir este texto"} />
-        <div className={isPoem ? "poem" : "prose-mv text-lg"} dangerouslySetInnerHTML={{ __html: renderMarkdown(c.bodyMd, { preserveBreaks: isPoem }) }} />
+        <Narration text={contentNarrationText(c)} label="Ouvir este texto" />
+        <div className="prose-mv text-lg" dangerouslySetInnerHTML={{ __html: renderMarkdown(c.bodyMd) }} />
+        {c.type === "music" && <AlbumLyrics album={c.slug} />}
         {meta.externalUrl?.startsWith("https://") && (
           <p className="mt-8"><a href={meta.externalUrl} rel="noopener noreferrer" className="rounded border border-navy px-4 py-2 text-navy">{meta.externalLabel ?? "Abrir na plataforma"} ↗</a></p>
         )}
@@ -72,14 +76,7 @@ export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey;
             {c.tags.map((t) => <li key={t} className="rounded-full border border-line px-3 py-1 text-sm text-muted">{t}</li>)}
           </ul>
         )}
-        <aside className="mt-10 border-t border-line pt-6 text-sm">
-          <p className="mb-2 text-muted">Compartilhar</p>
-          <div className="flex flex-wrap gap-4">
-            <a className="text-navy underline" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} rel="noopener noreferrer" target="_blank">LinkedIn</a>
-            <a className="text-navy underline" href={`https://wa.me/?text=${encodeURIComponent(`${c.title} ${url}`)}`} rel="noopener noreferrer" target="_blank">WhatsApp</a>
-            <a className="text-navy underline" href={`mailto:?subject=${encodeURIComponent(c.title)}&body=${encodeURIComponent(url)}`}>E-mail</a>
-          </div>
-        </aside>
+        <ShareLinks title={c.title} url={absoluteUrl(publicPathFor(c))} className="mt-10 border-t border-line pt-6" />
         </div>
       </article>
       {related.length > 0 && (

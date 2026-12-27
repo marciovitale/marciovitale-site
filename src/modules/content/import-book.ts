@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { createContent, transition, type DraftInput } from "./service";
+import { createContent, publishNow, type DraftInput } from "./service";
 
 export type BookImport = { slug: string } & DraftInput;
 
@@ -18,9 +18,7 @@ export async function importBook(book: BookImport): Promise<boolean> {
   const existed = !!content;
   if (!existed) {
     content = await createContent({ type: "book", vertical: "autor-escritor", slug, ...draft }, null);
-    await transition(content.id, "in_review", null);
-    await transition(content.id, "approved", null);
-    await transition(content.id, "published", null);
+    await publishNow(content.id, null);
   }
   await db.insert(schema.siteSettings).values({ key, value: 1 }).onConflictDoNothing();
   return !existed;

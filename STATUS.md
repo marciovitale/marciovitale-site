@@ -136,8 +136,10 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Planta dos croquis do Vitale no 1º pavimento e nas salas de coleção: quatro quadros em cada parede longa, duas paredes soltas com quadro nas duas faces, elevador numa ponta e painel de LED na outra, holograma central com a descrição da obra. As paredes soltas ficam uma de cada lado do eixo para o painel aparecer já na saída do elevador. Medidas em `ROOM` (`scene/layout.ts`); a presença de um item `led` no andar liga essa planta.
 - Salas de coleção com até 12 obras, divididas por igual (`roomSlice`). Próxima e anterior ao lado do painel; salão, flipbook e página da coleção na parede do elevador. O 1º pavimento aceita mais fileiras e mantém os totens antes do painel.
 - Caminhos contornam paredes soltas e holograma (`route`, grafo de visibilidade).
-- Painel (`scene/Led.tsx`, `led-show.ts`): o visitante escolhe uma coleção ou todas; as obras passam em ordem aleatória, 8 s cada, inteiras e com as cores originais, e se dissolvem em padrões feitos da própria imagem. Lê `/api/v1/gallery/led`, só com obras públicas de coleções públicas: uma coleção entra no painel ao ser publicada no CMS. Movimento reduzido: só troca suave. Há botão de pausa.
-- Trilha original de 128 s, sintetizada por `scripts/render-led-track.ts`, sem samples: `public/media/galeria/painel-led.mp3`. Só toca após um clique, baixa com a distância e para durante as narrações.
+- Painel (`scene/Led.tsx`, `led-show.ts`): o visitante escolhe uma coleção ou todas; as obras passam em ordem aleatória, cerca de 8 s cada (16 tempos da música), inteiras e com as cores originais, e se dissolvem em padrões feitos da própria imagem. Lê `/api/v1/gallery/led`, só com obras públicas de coleções públicas: uma coleção entra no painel ao ser publicada no CMS. Movimento reduzido: só troca suave. Há botão de pausa.
+- Doze efeitos feitos com a própria obra (`EFFECTS`), alternados sem repetir ou fixados pelo visitante. Desenhos em preto e branco ganham cor nos efeitos; a obra inteira aparece sempre nas cores originais.
+- Piso da sala (`scene/NeonFloor.tsx`): escuro, com neon no contorno da sala, das paredes soltas e dos tapetes, e ondas de luz no compasso. Tapetes em `roomRugs` (`scene/layout.ts`), com cinco estampas originais desenhadas por `scripts/render-rugs.ts` em `public/media/galeria/tapetes/`. As cinco imagens que o autor enviou como referência não estão no site: só entram se ele confirmar a origem e o direito de uso.
+- Quatro músicas originais que se alternam, sintetizadas por `scripts/render-led-track.ts` (partituras em `scripts/led-songs.ts`), sem samples: `public/media/galeria/painel-led*.mp3`. Cada uma dura 16 obras; títulos provisórios. A música só toca após um clique, baixa com a distância e para durante as narrações.
 
 ## Coleção Aleatória importada como rascunho (2026-12-27)
 
@@ -148,3 +150,11 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - 30 obras têm `conferir_antes_de_publicar`: estudos de marca, anotações de trabalho com valores e nomes, métodos de terceiros, versos, pessoas reais, tema familiar e uma folha digitalizada duas vezes.
 - Narração: só é gerada para obra publicada, em build de produção.
 - Pendente do autor: revisar e liberar a coleção.
+
+## Mural de letras, canções e poesias (2026-12-27)
+
+- `/mural`: varal com uma folha por texto (canção em papel amarelo com pauta, letra em folha pautada, poesia em papel branco), filtro por tipo e fixados no começo. `/mural/<slug>`: texto inteiro, player oficial do Spotify quando há link de faixa, narração quando gerada, créditos, compartilhar, anterior e próximo.
+- Tipos novos `song` (Canção) e `lyric` (Letra), ao lado de `poem` (migração `0007_mural_types`, só acrescenta valores ao enum). Os três dividem o endereço `/mural/<slug>`; poesias deixam de ter página em `/pensamentos-poesias/<slug>` (não havia nenhuma publicada).
+- CMS → Mural: formulário único para colar o texto e publicar em um clique (com permissão de publicar) ou salvar rascunho. O texto aparece como foi escrito; só `**negrito**`, `*itálico*` e linhas como `[Refrão]` são tratados.
+- Letra ligada a um álbum aparece na página do álbum e na galeria virtual, quando o álbum não tem letras próprias no corpo.
+- Correção geral: um texto publicado continua no site enquanto há rascunho novo em edição (antes saía do ar quando o cache expirava).

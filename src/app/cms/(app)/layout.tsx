@@ -9,6 +9,7 @@ export const metadata = { title: { default: "CMS", template: "%s — CMS Marcio 
 const NAV = [
   ["/cms", "Painel", "cms:read"],
   ["/cms/conteudo", "Conteúdo", "content:write"],
+  ["/cms/mural", "Mural", "content:write"],
   ["/cms/acervo", "Acervo", "art:write"],
   ["/cms/colecoes", "Coleções", "art:write"],
   ["/cms/flipbooks", "Flipbooks", "art:write"],

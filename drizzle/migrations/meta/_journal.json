@@ -50,6 +50,13 @@
       "when": 1797968396532,
       "tag": "0006_flipbooks",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798387079412,
+      "tag": "0007_mural_types",
+      "breakpoints": true
     }
   ]
 }

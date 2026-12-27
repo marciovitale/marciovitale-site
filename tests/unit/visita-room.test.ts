@@ -1,6 +1,7 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { Playlist, WORK_SEC, TRACK_SEC, phase, shuffleWorks } from "@/components/visita/led-show";
-import { ROOM, START_Z, ambienceFor, layoutFloor, ledDistance, nearestPiece, pushOut, route, viewNodes } from "@/components/visita/scene/layout";
+import { EFFECTS, Playlist, TRACKS, WORK_SEC, TRACK_SEC, audioTime, changeTrack, effectAt, makeShow, phase, shuffleWorks } from "@/components/visita/led-show";
+import { ROOM, START_Z, ambienceFor, layoutFloor, ledDistance, nearestPiece, pushOut, roomRugs, route, viewNodes, type Rug } from "@/components/visita/scene/layout";
 import type { LedWork, WallItem } from "@/modules/visita/types";
 
 const art = (i: number, totem = false): WallItem => ({ kind: "art", side: "L", d: 0, w: 420, h: 300, title: `Obra ${i}`, caption: "", href: null, img: null, totem });
@@ -85,5 +86,51 @@ describe("programação do painel", () => {
     expect(phase(4)).toMatchObject({ index: 0, enter: 1, wild: 0 });
     expect(phase(7.9).wild).toBe(1);
     expect(phase(8).index).toBe(1);
+  });
+
+  it("alterna as músicas no começo de uma obra e acompanha o andamento de cada uma", () => {
+    const s = makeShow();
+    s.t = 127.9;
+    changeTrack(s, 1);
+    expect(s).toMatchObject({ track: 1, t: 128, base: 128 });
+    expect(audioTime(s)).toBe(0);
+    s.t += 63;
+    expect(audioTime(s)).toBeCloseTo(60); // 126 BPM: um minuto de música adianta 63 s do relógio
+    changeTrack(s, TRACKS.length);
+    expect(s.track).toBe(0);
+    for (const t of TRACKS) expect(existsSync(`public${t.url}`)).toBe(true);
+  });
+
+  it("mostra todos os efeitos antes de repetir e respeita o escolhido", () => {
+    for (const lap of [0, 1, 2, 3]) expect(new Set(EFFECTS.map((_, i) => effectAt(lap * EFFECTS.length + i, null))).size).toBe(EFFECTS.length);
+    expect(effectAt(7, 4)).toBe(4);
+  });
+
+  it("os tapetes ficam dentro da sala, sem passar sob as paredes soltas nem se sobrepor", () => {
+        const corners = (r: Rug) => [-1, 1].flatMap((a) => [-1, 1].map((b) => {
+      const [x, z] = [(a * r.w) / 2, (b * r.l) / 2];
+      return [r.x + x * Math.cos(r.rot) + z * Math.sin(r.rot), r.z - x * Math.sin(r.rot) + z * Math.cos(r.rot)];
+    }));
+    const quad = (x: number, z: number, w: number, l: number) => [[x - w / 2, z - l / 2], [x + w / 2, z - l / 2], [x - w / 2, z + l / 2], [x + w / 2, z + l / 2]];
+    /** Eixo separador entre dois retângulos girados. */
+    const apart = (p: number[][], q: number[][], axes: number[]) =>
+      axes.some((t) => [t, t + Math.PI / 2].some((u) => {
+        const f = (k: number[][]) => k.map(([x, z]) => x * Math.cos(u) - z * Math.sin(u));
+        return Math.max(...f(p)) <= Math.min(...f(q)) || Math.max(...f(q)) <= Math.min(...f(p));
+      }));
+    for (const { plan } of [room(12), room(13, 3), room(5)]) {
+      const rugs = roomRugs(plan);
+      expect(rugs.length).toBeGreaterThan(4);
+      rugs.forEach((r, i) => {
+        expect(existsSync(`public${r.url}`)).toBe(true);
+        for (const [x, z] of corners(r)) {
+          expect(Math.abs(x)).toBeLessThan(plan.hw - 0.3);
+          expect(z).toBeGreaterThan(plan.end + 0.3);
+          expect(z).toBeLessThan(1.2);
+        }
+        for (const b of plan.walls) expect(apart(corners(r), quad(b.x, b.z, b.w, b.t), [r.rot, 0])).toBe(true);
+        for (const o of rugs.slice(i + 1)) expect(apart(corners(r), corners(o), [r.rot, o.rot])).toBe(true);
+      });
+    }
   });
 });

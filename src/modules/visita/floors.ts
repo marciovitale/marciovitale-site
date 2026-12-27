@@ -6,7 +6,8 @@ import { displayTitle } from "@/modules/art/display";
 import { floorVoice, introLocator } from "./voices";
 import { getPublicCollection, listFeaturedArtworks, listShowcaseArtworks, type PublicArtwork } from "@/modules/art/queries";
 import { bookCover, bookQuotes } from "@/modules/content/books";
-import { listPublished } from "@/modules/content/queries";
+import { listMuralContents, listPublished } from "@/modules/content/queries";
+import { publicPathFor } from "@/modules/content/paths";
 import { listAlbums } from "@/modules/music/albums";
 import { listUpcomingEvents } from "@/modules/events/service";
 import type { Floor, FloorRef, HoloWork, LedCollection, LedWork, Side, WallItem } from "./types";
@@ -178,17 +179,19 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
       break;
     }
     case "palavras": {
-      const [books, poems] = await Promise.all([listPublished({ vertical: "autor-escritor", limit: 3 }), listPublished({ vertical: "pensamentos-poesias", limit: 3 })]);
+      const [books, poems, mural] = await Promise.all([listPublished({ vertical: "autor-escritor", limit: 3 }), listPublished({ vertical: "pensamentos-poesias", limit: 3 }), listMuralContents()]);
       items.push(
         { kind: "link", side: "L", d: 700, title: "Autor & Escritor", sub: "livros, artigos e publicações", href: "/autor-escritor", dark: true },
         { kind: "link", side: "R", d: 1000, title: "Pensamentos & Poesias", sub: "ensaios curtos, poesias e aforismos", href: "/pensamentos-poesias", dark: true },
       );
+      if (mural.length) items.push({ kind: "link", side: "L", d: 1300, title: "Mural", sub: "letras, canções e poesias", href: "/mural", dark: true });
       [...books, ...poems].forEach((c, i) => {
+        const side = alt(mural.length ? i + 1 : i);
         const cover = c.type === "book" ? bookCover(c.meta) : null;
-        const href = `/${c.vertical}/${c.slug}`;
+        const href = publicPathFor(c);
         // Livro com capa: a capa vai para a parede, com a primeira citação no painel.
-        if (cover) items.push({ kind: "art", side: alt(i), d: 1400 + i * 380, w: 193, h: 300, title: c.title, caption: c.summary ?? "", href, linkLabel: "Abrir a página do livro", img: { url: cover, alt: `Capa do livro ${c.title}` }, text: bookQuotes(c.bodyMd)[0]?.text ?? null });
-        else items.push({ kind: "link", side: alt(i), d: 1400 + i * 380, title: c.title, sub: c.summary ?? "", href });
+        if (cover) items.push({ kind: "art", side, d: 1400 + i * 380, w: 193, h: 300, title: c.title, caption: c.summary ?? "", href, linkLabel: "Abrir a página do livro", img: { url: cover, alt: `Capa do livro ${c.title}` }, text: bookQuotes(c.bodyMd)[0]?.text ?? null });
+        else items.push({ kind: "link", side, d: 1400 + i * 380, title: c.title, sub: c.summary ?? "", href });
       });
       break;
     }

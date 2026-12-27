@@ -1,21 +1,25 @@
 /**
- * Trilha original do painel de LED da galeria virtual, sintetizada do zero (sem samples nem gravações).
- * Eletrônica sequenciada a 120 BPM em ré menor: 64 compassos = 128 s, feitos para repetir sem emenda.
- * Cada obra fica 16 tempos (8 s) no painel, então a duração é múltipla de 8 s (ver src/components/visita/led-show.ts).
+ * Trilhas originais do painel de LED da galeria virtual, sintetizadas do zero (sem samples nem gravações).
+ * Cada música tem 64 compassos (256 tempos): 16 obras de 16 tempos (ver src/components/visita/led-show.ts).
+ * As partituras estão em led-songs.ts.
  *
- * Uso: pnpm tsx scripts/render-led-track.ts saida.wav
- *      ffmpeg -i saida.wav -af loudnorm=I=-15:TP=-1.5 -ar 44100 -b:a 160k public/media/galeria/painel-led.mp3
+ * Uso: pnpm tsx scripts/render-led-track.ts circuito|tubos|veludo|estacao saida.wav
+ *      ffmpeg -i saida.wav -af loudnorm=I=-15:TP=-1.5 -ar 44100 -b:a 160k public/media/galeria/<arquivo>.mp3
  */
 import { writeFileSync } from "node:fs";
+import { SONGS } from "./led-songs";
+
+const [, , name = "", outFile = "painel-led.wav"] = process.argv;
+const song = SONGS[name];
+if (!song) throw new Error(`Informe a música: ${Object.keys(SONGS).join(", ")}`);
 
 const SR = 44100;
-const BEAT = SR / 2; // 120 BPM
+const BEAT = (SR * 60) / song.bpm;
 const BAR = BEAT * 4;
 const STEP = BEAT / 4;
 const BARS = 64;
-const N = BAR * BARS;
-const TAIL = SR * 6; // sobra de eco e reverberação, somada ao começo para fechar o ciclo
-const LEN = N + TAIL;
+const N = Math.round(BAR * BARS);
+const LEN = N;
 const TAU = Math.PI * 2;
 
 type Bus = [Float32Array, Float32Array];
@@ -71,43 +75,7 @@ function add(b: Bus, i: number, v: number, pan = 0) {
 }
 
 /* ---------------------------------------------------------------- partitura */
-/** Harmonia de 8 compassos: Dm Dm Gm Gm Bb Bb Am C (fundamental e tríade em MIDI). */
-const CHORDS = [
-  { root: 38, notes: [62, 65, 69] },
-  { root: 38, notes: [62, 65, 69] },
-  { root: 43, notes: [62, 67, 70] },
-  { root: 43, notes: [62, 67, 70] },
-  { root: 34, notes: [62, 65, 70] },
-  { root: 34, notes: [62, 65, 70] },
-  { root: 33, notes: [60, 64, 69] },
-  { root: 36, notes: [60, 64, 67] },
-];
-/** Oito seções de 8 compassos: o que toca em cada uma. */
-const PARTS = [
-  { arp: 0.75, bass: 0, kick: 0, snare: 0, hat: 0.6, lead: 0, choir: 0, pad: 0.3 },
-  { arp: 0.7, bass: 1, kick: 1, snare: 0, hat: 0.8, lead: 0, choir: 0, pad: 0 },
-  { arp: 0.45, bass: 1, kick: 1, snare: 1, hat: 1, lead: 1, choir: 0, pad: 0 },
-  { arp: 0.55, bass: 1, kick: 1, snare: 1, hat: 1, lead: 0, choir: 1, pad: 0.2 },
-  { arp: 0.35, bass: 0, kick: 0, snare: 0, hat: 0.25, lead: 0, choir: 0.6, pad: 1 },
-  { arp: 0.85, bass: 0.8, kick: 1, snare: 0.7, hat: 0.9, lead: 0, choir: 0, pad: 0.5 },
-  { arp: 0.5, bass: 1, kick: 1, snare: 1, hat: 1, lead: 2, choir: 0.8, pad: 0.2 },
-  { arp: 0.75, bass: 0.7, kick: 0.8, snare: 0, hat: 0.6, lead: 0, choir: 0.3, pad: 0.4 },
-];
-const part = (bar: number) => PARTS[Math.floor(bar / 8) % PARTS.length];
-
-const BASS = [0, null, 0, 12, null, 0, null, 12, 0, null, 7, null, 12, null, 10, 12];
-const ARP = [0, 1, 2, 3, 1, 2, 4, 2, 0, 2, 3, 1, 4, 3, 2, 1];
-/** Melodias: [tempo, duração em tempos, nota]. */
-const LEAD: Record<number, [number, number, number][]> = {
-  1: [
-    [0, 3, 69], [3, 1, 72], [4, 2.5, 74], [7, 1, 72], [8, 3, 70], [11, 1, 67], [12, 3.5, 69],
-    [16, 2, 77], [18, 2, 74], [20, 3, 70], [23, 1, 72], [24, 2.5, 76], [27, 1, 72], [28, 3.5, 67],
-  ],
-  2: [
-    [0, 1.5, 74], [2, 1.5, 77], [4, 3, 81], [7, 1, 79], [8, 1.5, 79], [10, 1.5, 74], [12, 3.5, 70],
-    [16, 1.5, 74], [18, 1.5, 77], [20, 3, 82], [23, 1, 81], [24, 3, 76], [27, 1, 72], [28, 3.5, 79],
-  ],
-};
+const part = (bar: number) => song.parts[Math.floor(bar / 8) % song.parts.length];
 
 /* -------------------------------------------------------------- instrumentos */
 const drums = bus();
@@ -116,6 +84,8 @@ const arpB = bus();
 const leadB = bus();
 const choirB = bus();
 const padB = bus();
+const tubeB = bus();
+const pluckB = bus();
 const duck = new Float32Array(LEN).fill(1);
 
 function kick(at: number, g: number) {
@@ -145,7 +115,7 @@ function hat(at: number, g: number, open: boolean, pan: number) {
     const t = i / SR;
     const x = noise();
     f.run(x, 7200, 0.8);
-    add(drums, at + i, (x - f.low) * Math.exp(-t * (open ? 24 : 85)) * 0.16 * g, pan);
+    add(drums, at + i, (x - f.low) * Math.exp(-t * (open ? 24 : 85)) * 0.27 * g, pan);
   }
 }
 /** Laser descendente, no fim das frases. */
@@ -168,7 +138,7 @@ function bassNote(at: number, midi: number, len: number, g: number, open: number
     p2 = (p2 + dt * 1.004) % 1;
     const env = Math.min(1, i / 90) * (i < len ? 1 : Math.exp(-(i - len) / (SR * 0.006)));
     const v = f.run((saw(p1, dt) + saw(p2, dt)) * 0.5, 110 + (900 + 1500 * open) * Math.exp(-t * 15), 3.2);
-    add(bassB, at + i, Math.tanh(v * 1.5) * env * 0.42 * g);
+    add(bassB, at + i, (Math.tanh(v * song.bassDrive) * env * 0.42 * g) / Math.sqrt(song.bassDrive / 1.5));
   }
 }
 function arpNote(at: number, midi: number, g: number, cut: number, pan: number) {
@@ -179,7 +149,7 @@ function arpNote(at: number, midi: number, g: number, cut: number, pan: number) 
     const t = i / SR;
     p = (p + dt) % 1;
     const sq = saw(p, dt) - saw((p + 0.32) % 1, dt);
-    add(arpB, at + i, f.run(sq, cut * (0.35 + Math.exp(-t * 16)), 2.6) * Math.min(1, i / 60) * Math.exp(-t * 17) * 0.17 * g, pan);
+    add(arpB, at + i, f.run(sq, cut * (0.35 + Math.exp(-t * 16)), 2.6) * Math.min(1, i / 60) * Math.exp(-t * song.arpDecay) * 0.17 * g, pan);
   }
 }
 /** Solo monofônico com portamento e vibrato. */
@@ -213,7 +183,6 @@ const VOWELS = [
   [300, 870, 2240], // u
   [270, 2290, 3010], // i
 ];
-const CHANT = [0, 1, null, 2, 0, null, 3, 4];
 function choir(start: number, notes: number[], g: number) {
   notes.forEach((midi, n) => {
     const fs = [new Svf(), new Svf(), new Svf()];
@@ -223,7 +192,7 @@ function choir(start: number, notes: number[], g: number) {
     let p2 = rand();
     let env = 0;
     for (let i = 0; i < BAR; i++) {
-      const c = CHANT[Math.floor(i / (BEAT / 2)) % 8];
+      const c = song.chant[Math.floor(i / (BEAT / 2)) % 8];
       const inStep = (i % (BEAT / 2)) / (BEAT / 2);
       env += ((c !== null && inStep < 0.72 && i < BAR - 1500 ? 1 : 0) - env) * 0.0028;
       p1 = (p1 + dt) % 1;
@@ -259,28 +228,139 @@ function pad(start: number, notes: number[], g: number) {
   });
 }
 
+/** Tubo de PVC percutido: coluna de ar grave com o estalo da palma na boca do tubo. */
+function tube(at: number, midi: number, g: number, pan: number) {
+  const f = new Svf();
+  let ph = 0;
+  const top = hz(midi);
+  for (let i = 0; i < SR * 0.42; i++) {
+    const t = i / SR;
+    ph += (top * (1 + 0.05 * Math.exp(-t * 45))) / SR;
+    f.run(noise(), top * 4, 2.5);
+    const body = Math.sin(TAU * ph) + 0.42 * Math.sin(TAU * 2 * ph) * Math.exp(-t * 12) + 0.25 * Math.sin(TAU * 3 * ph) * Math.exp(-t * 22);
+    add(tubeB, at + i, (body * Math.exp(-t * 8.5) * Math.min(1, i / 40) + f.band * 2 * Math.exp(-t * 70)) * 0.26 * g, pan);
+  }
+}
+/** Tambor grande, com a pele afinada e queda de altura. */
+function tom(at: number, k: number, g: number) {
+  const base = [62, 84, 112, 148][k];
+  let ph = 0;
+  for (let i = 0; i < SR * 0.55; i++) {
+    const t = i / SR;
+    ph += (base * (1 + 0.9 * Math.exp(-t * 28))) / SR;
+    const v = Math.sin(TAU * ph) * Math.exp(-t * 6.5) + 0.3 * Math.sin(TAU * 1.59 * ph) * Math.exp(-t * 14) + noise() * 0.35 * Math.exp(-t * 130);
+    add(drums, at + i, Math.tanh(v * 1.5) * 0.4 * g, [-0.45, -0.15, 0.2, 0.5][k]);
+  }
+}
+/** Guitarra dedilhada (corda de Karplus-Strong) com trêmulo. */
+function twang(at: number, midi: number, g: number, pan: number) {
+  const n = SR / hz(midi) - 0.5;
+  const size = Math.floor(n);
+  const frac = n - size;
+  const line = Array.from({ length: size + 1 }, () => noise());
+  for (let k = 1; k < line.length; k++) line[k] = (line[k] + line[k - 1]) * 0.5;
+  const mean = line.reduce((m, v) => m + v, 0) / line.length; // sem isso a corda deixa um resto de corrente contínua
+  for (let k = 0; k < line.length; k++) line[k] -= mean;
+  let w = 0;
+  let last = 0;
+  for (let i = 0; i < SR * 1.6; i++) {
+    const v = line[w] * frac + line[(w + 1) % line.length] * (1 - frac);
+    line[w] = (v + last) * 0.4985;
+    last = v;
+    w = (w + 1) % line.length;
+    const t = i / SR;
+    add(pluckB, at + i, v * (0.82 + 0.18 * Math.sin(TAU * 5.6 * t)) * clamp((1.6 - t) / 0.4, 0, 1) * 0.42 * g, pan);
+  }
+}
+/** Sino metálico em modulação de frequência; curto, vira bipe. */
+function bell(at: number, midi: number, dur: number, g: number, pan: number) {
+  const f = hz(midi);
+  const fade = dur < 1 ? 16 : 2.6;
+  for (let i = 0; i < SR * (dur < 1 ? 0.35 : 1.8); i++) {
+    const t = i / SR;
+    const m = Math.sin(TAU * f * 3.51 * t) * (dur < 1 ? 0.5 : 2.2) * Math.exp(-t * 5);
+    add(pluckB, at + i, Math.sin(TAU * f * t + m) * Math.min(1, i / 50) * Math.exp(-t * fade) * 0.13 * g, pan);
+  }
+}
+/** Chapa de metal percutida, no contratempo da caixa. */
+function clang(at: number, g: number, pan: number) {
+  for (let i = 0; i < SR * 0.5; i++) {
+    const t = i / SR;
+    let v = 0;
+    for (const [f, d] of [[417, 9], [683, 12], [1129, 15], [1873, 21], [2741, 30]]) v += Math.sin(TAU * f * t + 1.3 * Math.sin(TAU * f * 1.41 * t)) * Math.exp(-t * d);
+    add(drums, at + i, v * 0.055 * g, pan);
+  }
+}
+/** Voz robótica monofônica: sílabas sem palavras, uma vogal por nota. */
+function voxLine(start: number, notes: [number, number, number][], g: number) {
+  const fs = [new Svf(), new Svf(), new Svf()];
+  const fm = [...VOWELS[0]];
+  let p1 = 0;
+  let p2 = 0.4;
+  let env = 0;
+  let k = 0;
+  for (let i = 0; i < BAR * 8; i++) {
+    const b = i / BEAT;
+    while (k + 1 < notes.length && notes[k + 1][0] <= b) k++;
+    const [on, dur, midi] = notes[k];
+    env += ((b >= on && b < on + dur ? 1 : 0) - env) * 0.003;
+    const dt = hz(midi - 12) / SR;
+    p1 = (p1 + dt) % 1;
+    p2 = (p2 + dt * 2.006) % 1;
+    const x = saw(p1, dt) + saw(p2, dt * 2) * 0.6 + noise() * 0.1;
+    let v = 0;
+    for (let q = 0; q < 3; q++) {
+      fm[q] += (VOWELS[[2, 4, 0, 1, 3][k % 5]][q] - fm[q]) * 0.0012;
+      fs[q].run(x, fm[q], 10);
+      v += fs[q].band * [1, 0.85, 0.5][q];
+    }
+    add(choirB, start + i, Math.tanh(v * 1.4) * env * 0.62 * g);
+  }
+}
+
 /* ------------------------------------------------------------------ arranjo */
 for (let bar = 0; bar < BARS; bar++) {
-  const at = bar * BAR;
+  const at = Math.round(bar * BAR);
   const P = part(bar);
-  const c = CHORDS[bar % 8];
+  const c = song.chords[bar % 8];
   const phrase = bar % 8;
+  const tones = [c.notes[0], c.notes[1], c.notes[2], c.notes[0] + 12, c.notes[1] + 12];
+  if (bar === BARS - 1) {
+    // Fecho: um acorde no primeiro tempo e o eco se apaga antes da próxima música.
+    const i = song.chords[0];
+    kick(at, 1);
+    bassNote(at, i.root, BEAT, 0.9, 0.6);
+    i.notes.forEach((m, n) => bell(at, m + 12, 1, 0.8, (n - 1) * 0.5));
+    break;
+  }
   // O filtro do arpejo abre e fecha ao longo de 16 compassos.
   const sweep = 0.5 - 0.5 * Math.cos((TAU * bar) / 16);
-  const tones = [c.notes[0], c.notes[1], c.notes[2], c.notes[0] + 12, c.notes[1] + 12];
   for (let s = 0; s < 16; s++) {
-    const t = at + s * STEP;
-    if (P.arp) arpNote(t, tones[ARP[s]], P.arp * (s % 4 === 0 ? 1.15 : 0.9), 700 + 3600 * sweep + s * 40, Math.sin(s * 1.9) * 0.6);
-    const b = BASS[s];
+    const t = Math.round(bar * BAR + s * STEP);
+    const s32 = (bar % 2) * 16 + s;
+    if (P.arp) arpNote(t, tones[song.arp[s]], P.arp * (s % 4 === 0 ? 1.15 : 0.9), 700 + 3600 * sweep + s * 40, Math.sin(s * 1.9) * 0.6);
+    const b = song.bass[s];
     if (P.bass && b !== null) bassNote(t, c.root + b, STEP * (s % 3 === 0 ? 0.85 : 0.6), P.bass, sweep);
-    if (P.hat) hat(t, P.hat * (s % 4 === 2 ? 1.1 : s % 2 ? 0.45 : 0.6), s % 4 === 2 && bar % 2 === 1, s % 2 ? 0.3 : -0.3);
-    if (P.kick && (s % 4 === 0 || (s === 14 && phrase % 4 === 3))) kick(t, P.kick);
-    if (P.snare && (s === 4 || s === 12 || (phrase === 7 && s >= 13))) snare(t, P.snare * (s >= 13 ? 0.6 : 1));
+    if (P.hat) hat(t, P.hat * song.hat[s % 4], s % 4 === 2 && bar % 2 === 1, s % 2 ? 0.3 : -0.3);
+    if (P.kick && (song.kick.includes(s) || (s === 14 && phrase % 4 === 3))) kick(t, P.kick);
+    if (P.snare && (song.snare.includes(s) || (phrase === 7 && s >= 13))) snare(t, P.snare * (s >= 13 ? 0.6 : 1));
+    if (P.clang && s === (bar % 2 ? 10 : 12)) clang(t, P.clang, bar % 2 ? 0.5 : -0.4);
+    const tb = song.tubes?.[s32];
+    // Os tubos seguem o baixo quando a harmonia sai do centro.
+    if (P.tubes && tb) tube(t, tb + (phrase === 3 ? -2 : phrase === 6 ? -4 : phrase === 7 ? -5 : 0), P.tubes * (s % 4 === 0 ? 1.1 : 0.85), Math.sin(tb * 1.7) * 0.55);
+    const tm = song.toms?.[s32];
+    if (P.toms && tm !== null && tm !== undefined) tom(t, tm, P.toms);
+    const tw = song.twang?.[s32];
+    if (P.twang && tw !== null && tw !== undefined) twang(t, tones[tw] - (tw === 0 ? 12 : 0), P.twang, tw % 2 ? 0.35 : -0.35);
   }
-  if (phrase === 7) [10, 13].forEach((s, i) => zap(at + s * STEP, 1, i ? 0.7 : -0.7));
+  if (phrase === 7) [10, 13].forEach((s, i) => zap(Math.round(bar * BAR + s * STEP), 1, i ? 0.7 : -0.7));
   if (P.choir) choir(at, c.notes, P.choir);
   if (P.pad) pad(at, c.notes, P.pad);
-  if (P.lead && phrase === 0) leadLine(at, LEAD[P.lead], 1);
+  if (phrase === 0) {
+    if (P.lead) leadLine(at, song.lead[P.lead], 1);
+    if (P.vox && song.vox) voxLine(at, song.vox, P.vox);
+    if (P.bells) song.bells?.forEach(([b, d, m], k) => bell(Math.round(at + b * BEAT), m, d, P.bells!, k % 2 ? 0.6 : -0.6));
+  }
 }
 
 /* ------------------------------------------------------------------- efeitos */
@@ -359,17 +439,19 @@ phaser(padB, 2, 0.9);
 pingPong(arpB, 3, 0.55, 0.5);
 pingPong(leadB, 6, 0.45, 0.4);
 pingPong(choirB, 3, 0.3, 0.25);
+pingPong(pluckB, 3, 0.45, 0.4);
+pingPong(tubeB, 3, 0.25, 0.18);
 
 const send = bus();
 for (const s of [0, 1])
-  for (let i = 0; i < LEN; i++) send[s][i] = arpB[s][i] * 0.3 + leadB[s][i] * 0.5 + choirB[s][i] * 0.45 + padB[s][i] * 0.7 + drums[s][i] * 0.05;
+  for (let i = 0; i < LEN; i++) send[s][i] = arpB[s][i] * 0.3 + leadB[s][i] * 0.5 + choirB[s][i] * 0.45 + padB[s][i] * 0.7 + pluckB[s][i] * 0.6 + tubeB[s][i] * 0.22 + drums[s][i] * 0.07;
 const wet = reverb(send, 0.86);
 
 const mix: Bus = [new Float32Array(N), new Float32Array(N)];
 for (const s of [0, 1])
   for (let i = 0; i < LEN; i++) {
-    const v = drums[s][i] + (bassB[s][i] + arpB[s][i] + choirB[s][i] + padB[s][i] + wet[s][i] * 0.8) * duck[i] + leadB[s][i] * (0.6 + 0.4 * duck[i]);
-    mix[s][i % N] += v; // a sobra volta para o início: o ciclo não tem emenda
+    const v = drums[s][i] + (bassB[s][i] + arpB[s][i] + choirB[s][i] + padB[s][i] + pluckB[s][i] + wet[s][i] * 0.8) * duck[i] + leadB[s][i] * (0.6 + 0.4 * duck[i]) + tubeB[s][i] * (0.7 + 0.3 * duck[i]);
+    mix[s][i] = v * Math.min(1, (N - i) / (SR * 0.6));
   }
 
 const pcm = Buffer.alloc(44 + N * 4);
@@ -386,4 +468,4 @@ pcm.writeUInt16LE(16, 34);
 pcm.write("data", 36);
 pcm.writeUInt32LE(N * 4, 40);
 for (let i = 0; i < N; i++) for (const s of [0, 1]) pcm.writeInt16LE(Math.round(Math.tanh(mix[s][i] * 0.8) * 32000), 44 + i * 4 + s * 2);
-writeFileSync(process.argv[2] ?? "painel-led.wav", pcm);
+writeFileSync(outFile, pcm);
