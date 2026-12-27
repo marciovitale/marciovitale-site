@@ -3,7 +3,9 @@ import { marked } from "marked";
 
 /** Converte Markdown do CMS em texto corrido para leitura em voz alta. */
 export function speechFromMarkdown(md: string): string {
-  const html = marked.parse(md ?? "", { async: false, gfm: true, breaks: true }) as string;
+  // Marcações de letra em linha própria ("[Refrão]") orientam a leitura, não são lidas em voz alta.
+  const text = (md ?? "").replace(/^[ \t]*\[[^\]\n]+\][ \t]*$/gm, "");
+  const html = marked.parse(text, { async: false, gfm: true, breaks: true }) as string;
   return html
     .replace(/<img[^>]*>/gi, " ")
     .replace(/<\/(p|h[1-6]|li|blockquote|tr|pre)>/gi, "\n\n")

@@ -1,10 +1,11 @@
 import "server-only";
-import { and, desc, eq, lte, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import { db, schema, type Tx } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { SLUG_RE } from "@/lib/slug";
 import { canTransition, InvalidTransitionError, type ContentStatus } from "./workflow";
 import type { ContentType } from "./verticals";
+import { isMuralType, MURAL_TYPES } from "@/modules/mural/kinds";
 import { publicPathFor } from "./paths";
 export { publicPathFor };
 import { upsertSearchDocument, removeSearchDocument } from "@/modules/search/service";
@@ -26,6 +27,12 @@ export async function createContent(
 ) {
   if (!SLUG_RE.test(input.slug)) throw new Error("slug inválido");
   return db.transaction(async (tx) => {
+    if (isMuralType(input.type)) {
+      // As três formas do mural dividem o endereço /mural/<slug>: a trava serializa a checagem entre elas.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('mural-slug'))`);
+      const taken = await tx.select({ id: schema.contents.id }).from(schema.contents).where(and(inArray(schema.contents.type, [...MURAL_TYPES]), eq(schema.contents.slug, input.slug)));
+      if (taken.length) throw new Error("Já existe um texto do mural com este endereço.");
+    }
     const [content] = await tx
       .insert(schema.contents)
       .values({ type: input.type, vertical: input.vertical as never, slug: input.slug })
@@ -101,6 +108,17 @@ export async function transition(contentId: string, to: ContentStatus, actorId: 
     await audit({ actorId, action: `content.${to}`, entityType: "content", entityId: contentId, diff: { from, to } }, tx);
     return { ...c, status: to };
   });
+}
+
+/**
+ * "Publicar" em um passo só, para quem já tem permissão de publicar: percorre as mesmas etapas do fluxo
+ * editorial (revisão → aprovado → publicado), com auditoria de cada uma.
+ */
+export async function publishNow(contentId: string, actorId: string | null) {
+  const next: Partial<Record<ContentStatus, ContentStatus>> = { archived: "draft", draft: "in_review", in_review: "approved", approved: "published", scheduled: "published" };
+  const [c] = await db.select({ status: schema.contents.status }).from(schema.contents).where(eq(schema.contents.id, contentId));
+  if (!c) throw new Error("conteúdo não encontrado");
+  for (let to = next[c.status as ContentStatus]; to; to = next[to]) await transition(contentId, to, actorId);
 }
 
 async function publishLocked(tx: Tx, c: typeof schema.contents.$inferSelect, actorId: string | null) {

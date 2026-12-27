@@ -143,3 +143,11 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - 30 obras têm `conferir_antes_de_publicar`: estudos de marca, anotações de trabalho com valores e nomes, métodos de terceiros, versos, pessoas reais, tema familiar e uma folha digitalizada duas vezes.
 - Narração: só é gerada para obra publicada, em build de produção.
 - Pendente do autor: revisar e liberar a coleção.
+
+## Mural de letras, canções e poesias (2026-12-27)
+
+- `/mural`: varal com uma folha por texto (canção em papel amarelo com pauta, letra em folha pautada, poesia em papel branco), filtro por tipo e fixados no começo. `/mural/<slug>`: texto inteiro, player oficial do Spotify quando há link de faixa, narração quando gerada, créditos, compartilhar, anterior e próximo.
+- Tipos novos `song` (Canção) e `lyric` (Letra), ao lado de `poem` (migração `0007_mural_types`, só acrescenta valores ao enum). Os três dividem o endereço `/mural/<slug>`; poesias deixam de ter página em `/pensamentos-poesias/<slug>` (não havia nenhuma publicada).
+- CMS → Mural: formulário único para colar o texto e publicar em um clique (com permissão de publicar) ou salvar rascunho. O texto aparece como foi escrito; só `**negrito**`, `*itálico*` e linhas como `[Refrão]` são tratados.
+- Letra ligada a um álbum aparece na página do álbum e na galeria virtual, quando o álbum não tem letras próprias no corpo.
+- Correção geral: um texto publicado continua no site enquanto há rascunho novo em edição (antes saía do ar quando o cache expirava).

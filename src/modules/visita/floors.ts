@@ -5,7 +5,8 @@ import { db, schema } from "@/lib/db";
 import { displayTitle } from "@/modules/art/display";
 import { floorVoice, introLocator } from "./voices";
 import { getPublicCollection, listFeaturedArtworks, listShowcaseArtworks, type PublicArtwork } from "@/modules/art/queries";
-import { listPublished } from "@/modules/content/queries";
+import { listMuralContents, listPublished } from "@/modules/content/queries";
+import { publicPathFor } from "@/modules/content/paths";
 import { listAlbums } from "@/modules/music/albums";
 import { listUpcomingEvents } from "@/modules/events/service";
 import type { Floor, FloorRef, HoloWork, LedCollection, LedWork, Side, WallItem } from "./types";
@@ -177,12 +178,13 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
       break;
     }
     case "palavras": {
-      const [books, poems] = await Promise.all([listPublished({ vertical: "autor-escritor", limit: 3 }), listPublished({ vertical: "pensamentos-poesias", limit: 3 })]);
+      const [books, poems, mural] = await Promise.all([listPublished({ vertical: "autor-escritor", limit: 3 }), listPublished({ vertical: "pensamentos-poesias", limit: 3 }), listMuralContents()]);
       items.push(
         { kind: "link", side: "L", d: 700, title: "Autor & Escritor", sub: "livros, artigos e publicações", href: "/autor-escritor", dark: true },
         { kind: "link", side: "R", d: 1000, title: "Pensamentos & Poesias", sub: "ensaios curtos, poesias e aforismos", href: "/pensamentos-poesias", dark: true },
       );
-      [...books, ...poems].forEach((c, i) => items.push({ kind: "link", side: alt(i), d: 1400 + i * 380, title: c.title, sub: c.summary ?? "", href: `/${c.vertical}/${c.slug}` }));
+      if (mural.length) items.push({ kind: "link", side: "L", d: 1300, title: "Mural", sub: "letras, canções e poesias", href: "/mural", dark: true });
+      [...books, ...poems].forEach((c, i) => items.push({ kind: "link", side: alt(mural.length ? i + 1 : i), d: 1400 + i * 380, title: c.title, sub: c.summary ?? "", href: publicPathFor(c) }));
       break;
     }
     case "gestao":

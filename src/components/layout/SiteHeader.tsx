@@ -30,6 +30,7 @@ export function SiteHeader() {
                 <Link href={v.path} title={v.title} className="text-ink/80 hover:text-navy">{SHORT[v.key] ?? v.title}</Link>
               </li>
             ))}
+            <li><Link href="/mural" className="text-ink/80 hover:text-navy">Mural</Link></li>
             <li><Link href="/galeria" className="font-medium text-navy">Galeria</Link></li>
             <li><Link href="/eventos" className="text-ink/80 hover:text-navy">Agenda</Link></li>
             <li>

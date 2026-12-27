@@ -4,6 +4,8 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { pageUser } from "@/lib/cms/page-guard";
 import { renderMarkdown } from "@/lib/markdown";
+import { MuralText } from "@/components/mural/MuralText";
+import { isMuralType } from "@/modules/mural/kinds";
 
 /** Pré-visualização autenticada (no-store, noindex) do rascunho atual. */
 async function Preview({ params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +23,11 @@ async function Preview({ params }: { params: Promise<{ id: string }> }) {
       <p className="mb-6 rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">Pré-visualização do rascunho v{row.v.versionNo} — não publicado.</p>
       <h1 className="text-4xl text-navy">{row.v.title}</h1>
       {row.v.summary && <p className="mt-3 text-xl text-ink/75">{row.v.summary}</p>}
-      <div className={row.c.type === "poem" ? "poem mt-8" : "prose-mv mt-8 text-lg"} dangerouslySetInnerHTML={{ __html: renderMarkdown(row.v.bodyMd, { preserveBreaks: row.c.type === "poem" }) }} />
+      {isMuralType(row.c.type) ? (
+        <div className="mt-8"><MuralText body={row.v.bodyMd} /></div>
+      ) : (
+        <div className="prose-mv mt-8 text-lg" dangerouslySetInnerHTML={{ __html: renderMarkdown(row.v.bodyMd) }} />
+      )}
     </article>
   );
 }

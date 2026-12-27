@@ -1,44 +1,12 @@
 "use server";
 import { redirect } from "next/navigation";
-import { z } from "zod";
-import { after } from "next/server";
-import { bool, guarded, invalidate, optStr, str, type ActionState } from "@/lib/cms/actions";
-import { VERTICALS } from "@/modules/content/verticals";
+import { guarded, invalidate, optStr, str, type ActionState } from "@/lib/cms/actions";
 import { narrateAll, narrateContent } from "@/modules/narration/service";
-import { createContent, restoreVersion, saveDraft, transition } from "@/modules/content/service";
+import { createContent, publishNow, restoreVersion, saveDraft, transition } from "@/modules/content/service";
 import { can } from "@/lib/auth/rbac";
 import { SLUG_RE } from "@/lib/slug";
+import { draftFrom, narrateAfterPublish } from "./draft";
 import type { ContentStatus } from "@/modules/content/workflow";
-
-function draftFrom(fd: FormData) {
-  const meta: Record<string, unknown> = {};
-  const ext = optStr(fd, "externalUrl", 500);
-  if (ext) {
-    if (!ext.startsWith("https://")) throw new Error("Link externo deve começar com https://");
-    meta.externalUrl = ext;
-    meta.externalLabel = optStr(fd, "externalLabel", 80);
-  }
-  const cover = optStr(fd, "coverUrl", 500);
-  if (cover) {
-    if (!cover.startsWith("https://i.scdn.co/")) throw new Error("Capa: use o endereço da imagem do Spotify (https://i.scdn.co/…)");
-    meta.coverUrl = cover;
-  }
-  if (bool(fd, "showInFooter")) meta.showInFooter = true;
-  const section = optStr(fd, "section", 40);
-  if (section) {
-    if (section !== "sobre" && !VERTICALS.some((v) => v.key === section)) throw new Error("Seção inválida.");
-    meta.section = section;
-  }
-  return {
-    title: z.string().min(1, "Título obrigatório").max(200).parse(str(fd, "title", 200)),
-    summary: optStr(fd, "summary", 600),
-    bodyMd: str(fd, "bodyMd", 200_000),
-    seoTitle: optStr(fd, "seoTitle", 120),
-    seoDescription: optStr(fd, "seoDescription", 300),
-    tags: str(fd, "tags", 500).split(",").map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 20),
-    meta,
-  };
-}
 
 export async function createAction(_: ActionState, fd: FormData): Promise<ActionState> {
   let id: string;
@@ -58,7 +26,17 @@ export async function createAction(_: ActionState, fd: FormData): Promise<Action
 
 export async function saveAction(id: string, _: ActionState, fd: FormData): Promise<ActionState> {
   try {
-    const v = await guarded("content:write", (u) => saveDraft(id, draftFrom(fd), u.userId));
+    const publish = str(fd, "intent") === "publish";
+    const v = await guarded(publish ? "content:publish" : "content:write", async (u) => {
+      const saved = await saveDraft(id, draftFrom(fd), u.userId);
+      if (publish) await publishNow(id, u.userId);
+      return saved;
+    });
+    if (publish) {
+      narrateAfterPublish(id);
+      invalidate("content");
+      return { message: `Versão ${v.versionNo} publicada. Já está no site.` };
+    }
     return { message: `Versão ${v.versionNo} salva como rascunho. A versão publicada continua no ar até nova publicação.` };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Erro" };
@@ -76,16 +54,7 @@ export async function transitionAction(id: string, _: ActionState, fd: FormData)
       // datetime-local é interpretado no fuso de exibição (America/Sao_Paulo, UTC-3) e persistido em UTC.
       const scheduleAt = scheduleRaw ? new Date(`${scheduleRaw}:00-03:00`) : undefined;
       await transition(id, to, u.userId, { scheduleAt });
-      // Ao publicar, gera a narração da versão no ar (sem travar o CMS; se falhar, o cron diário tenta de novo).
-      if (to === "published") {
-        after(async () => {
-          const r = await narrateContent(id).catch((e) => ({ status: "failed" as const, reason: e instanceof Error ? e.message : "erro" }));
-          if (r.status === "ready" && r.created) {
-            try { invalidate("narration"); } catch { /* o cache expira sozinho em algumas horas */ }
-          }
-          if (r.status !== "ready") console.log(`narração ${id}: ${r.status} (${r.reason})`);
-        });
-      }
+      if (to === "published") narrateAfterPublish(id);
     });
     invalidate("content");
     return { message: "Status atualizado." };

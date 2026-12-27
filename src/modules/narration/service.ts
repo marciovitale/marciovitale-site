@@ -108,7 +108,7 @@ async function publishedContent(ids?: string[]) {
     .select({ id: schema.contents.id, slug: schema.contents.slug, title: schema.contentVersions.title, summary: schema.contentVersions.summary, bodyMd: schema.contentVersions.bodyMd })
     .from(schema.contents)
     .innerJoin(schema.contentVersions, eq(schema.contentVersions.id, schema.contents.publishedVersionId))
-    .where(ids ? and(eq(schema.contents.status, "published"), inArray(schema.contents.id, ids)) : eq(schema.contents.status, "published"));
+    .where(ids ? inArray(schema.contents.id, ids) : undefined);
 }
 
 /** Narração da versão publicada de um conteúdo do CMS. */
