@@ -12,6 +12,8 @@ import { contentNarrationText, verticalNarrationText } from "@/modules/narration
 import { Narration } from "@/components/narration/Narration";
 import { ShareLinks } from "@/components/editorial/ShareLinks";
 import { AlbumLyrics, MuralTeaser } from "@/components/mural/MuralLinks";
+import { PersonaHero } from "@/components/persona/PersonaHero";
+import { personaFor } from "@/modules/content/personas";
 import { RelatedPages } from "@/components/editorial/CmsPage";
 
 export async function VerticalIndex({ vertical, children }: { vertical: VerticalKey; children?: React.ReactNode }) {
@@ -19,10 +21,9 @@ export async function VerticalIndex({ vertical, children }: { vertical: Vertical
   // Letras, canções e poesias ficam no mural; aqui entra o convite para ele.
   const published = await listPublished({ vertical });
   const items = published.filter((i) => !isMuralType(i.type));
-  return (
-    <Container className="py-16 md:py-24">
-      <PageHeader eyebrow={v.code} title={v.title} intro={v.description} />
-      <Narration text={verticalNarrationText(v)} label="Ouvir a apresentação" />
+  const persona = personaFor(vertical);
+  const body = (
+    <>
       <RelatedPages section={vertical} title="Sobre esta seção" />
       {(vertical === "musica-composicao" || vertical === "pensamentos-poesias") && <MuralTeaser />}
       {children}
@@ -33,6 +34,23 @@ export async function VerticalIndex({ vertical, children }: { vertical: Vertical
       ) : (
         !children && published.length === 0 && <EmptyState title="Em breve">Os primeiros conteúdos desta seção estão sendo preparados.</EmptyState>
       )}
+    </>
+  );
+  if (persona) {
+    return (
+      <>
+        <PersonaHero persona={persona} title={v.title} intro={v.description}>
+          <Narration text={verticalNarrationText(v)} label="Ouvir a apresentação" tone="dark" />
+        </PersonaHero>
+        <Container className="py-14 md:py-20">{body}</Container>
+      </>
+    );
+  }
+  return (
+    <Container className="py-16 md:py-24">
+      <PageHeader eyebrow={v.code} title={v.title} intro={v.description} />
+      <Narration text={verticalNarrationText(v)} label="Ouvir a apresentação" />
+      {body}
     </Container>
   );
 }

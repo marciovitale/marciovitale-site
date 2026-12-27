@@ -6,12 +6,12 @@ export async function MuralTeaser() {
   const items = await listMural();
   if (!items.length) return null;
   return (
-    <section aria-labelledby="mural-convite" className="dark-surface mb-14 mt-8 bg-navy px-6 py-8 text-dark-ink md:px-10">
+    <section aria-labelledby="mural-convite" className="drift mb-14 mt-8 rounded-2xl border border-line bg-surface px-6 py-8 md:px-10">
       <h2 id="mural-convite" className="text-2xl md:text-3xl">Mural de letras, canções e poesias</h2>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-display text-lg">
         {items.slice(0, 4).map((i) => <li key={i.id}><Link href={`/mural/${i.slug}`} className="underline underline-offset-4">{i.title}</Link></li>)}
       </ul>
-      <p className="mt-6"><Link href="/mural" className="inline-block rounded bg-canvas px-5 py-2.5 font-medium text-navy">Ver o mural</Link></p>
+      <p className="mt-6"><Link href="/mural" className="inline-block rounded bg-navy px-5 py-2.5 font-medium">Ver o mural</Link></p>
     </section>
   );
 }

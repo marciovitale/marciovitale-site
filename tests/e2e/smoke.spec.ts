@@ -41,6 +41,18 @@ test.describe("público", () => {
     expect(property).toBe("none");
   });
 
+  test("home: escolher a habilidade troca o retrato, o texto e os caminhos", async ({ page }) => {
+    await page.goto("/");
+    const tabs = page.getByRole("tablist", { name: "Habilidades" });
+    await expect(page.getByRole("img", { name: /guitarra vermelha/ })).toBeVisible();
+    await tabs.getByRole("tab", { name: "Gestão e Tecnologia" }).click();
+    await expect(page.getByRole("img", { name: /terno preto/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /guitarra vermelha/ })).toBeHidden();
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.getByRole("tab", { name: "Letras e Poesias" })).toBeFocused();
+    await expect(page.getByRole("tabpanel", { name: "Letras e Poesias" }).getByRole("link", { name: "Abrir o mural" })).toHaveAttribute("href", "/mural");
+  });
+
   test("sitemap não lista rascunhos", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     expect(xml).not.toContain("patonauta");
@@ -112,4 +124,22 @@ test.describe("CMS", () => {
     await page.getByRole("button", { name: "Visita guiada (lista)" }).click();
     await expect(page.getByRole("dialog", { name: /Visita guiada/ }).getByRole("button", { name: /Vídeo: AI2 Prospect Hunter/ }).first()).toBeVisible();
   });
+});
+
+test("fundo animado: reage ao mouse e para quando a pessoa pede", async ({ page, isMobile }) => {
+  test.skip(isMobile, "no celular não há cursor");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const ambient = page.locator(".ambient");
+  const mx = () => ambient.evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--mx")));
+  // O cursor anda mais de uma vez: o primeiro movimento pode vir antes de a página ficar interativa.
+  let step = 0;
+  await expect.poll(async () => { await page.mouse.move(1000 + (step++ % 5), 300); return mx(); }).toBeGreaterThan(0.1);
+
+  await page.getByRole("button", { name: "Pausar animação do fundo" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-still", "");
+  await page.mouse.move(100, 300);
+  expect(await mx()).toBe(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Ativar animação do fundo" })).toBeVisible();
 });

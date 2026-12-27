@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function EmptyState({ title, children, action }: { title: string; children?: React.ReactNode; action?: { href: string; label: string } }) {
   return (
-    <div className="rounded border border-dashed border-line bg-surface/60 px-6 py-12 text-center">
+    <div className="rounded border border-dashed border-line bg-surface px-6 py-12 text-center">
       <p className="font-display text-xl text-navy">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-prose text-muted">{children}</div>}
       {action && (
@@ -49,7 +49,7 @@ export function Breadcrumbs({ items }: { items: { href?: string; label: string }
 
 export function PageHeader({ eyebrow, title, intro }: { eyebrow?: string; title: string; intro?: React.ReactNode }) {
   return (
-    <header className="mb-12 max-w-3xl">
+    <header className="depth mb-12 max-w-3xl" data-depth="-7">
       {eyebrow && <p className="mb-3 text-sm uppercase tracking-[0.2em] text-muted">{eyebrow}</p>}
       <h1 className="text-4xl text-navy md:text-6xl">{title}</h1>
       {intro && <div className="mt-5 text-lg text-ink/80 md:text-xl">{intro}</div>}

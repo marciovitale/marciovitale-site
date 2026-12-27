@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { VERTICALS } from "@/modules/content/verticals";
-import { VerticalCard, EditorialCard } from "@/components/editorial/Cards";
+import { PersonaStage } from "@/components/persona/PersonaStage";
+import { EditorialCard } from "@/components/editorial/Cards";
 import { Container, Loading } from "@/components/ui/States";
 import { listPublished } from "@/modules/content/queries";
 import { listPublicArtworks } from "@/modules/art/queries";
@@ -60,37 +60,45 @@ async function Agenda() {
   );
 }
 
+/** Destinos que não são uma das quatro habilidades da abertura. */
+const MORE = [
+  { href: "/galeria", title: "Galeria", text: "O acervo completo, por coleção, técnica e ano." },
+  { href: "/visita", title: "Galeria virtual", text: "Caminhe pelos pavimentos e veja as obras na parede." },
+  { href: "/autor-escritor", title: "Autor & Escritor", text: "Livros, artigos e ensaios sobre ideias, organizações, criatividade e transformação." },
+  { href: "/mural", title: "Mural", text: "Letras, canções e poesias, penduradas uma a uma." },
+  { href: "/revista", title: "Revista [IA]GORA?", text: "A newsletter em páginas de revista, para folhear." },
+  { href: "/nas-redes", title: "Nas Redes", text: "Publicações e canais oficiais em um só lugar." },
+];
+
 export default function Home() {
   return (
-    <>
-      <section className="border-b border-line">
-        <Container className="grid gap-10 py-20 md:py-32 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <p className="mb-6 text-sm uppercase tracking-[0.25em] text-muted">Creative &amp; Knowledge Hub</p>
-            <h1 className="text-5xl leading-[1.05] text-navy md:text-7xl lg:text-8xl">Marcio Vitale</h1>
-            <p className="mt-8 max-w-2xl font-display text-2xl text-ink/85 md:text-3xl">
-              Arte, música, palavras e pensamento. Diferentes formas de criar, conectar e transformar.
-            </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <a href="#universo" className="rounded bg-navy px-6 py-3 font-medium text-white">Explore meu universo</a>
-              <Link href="/visita" className="rounded border border-navy px-6 py-3 font-medium text-navy">Entrar na galeria virtual</Link>
-              <Link href="/galeria" className="rounded px-6 py-3 font-medium text-navy underline underline-offset-4">Acervo completo</Link>
-            </div>
-          </div>
-          <div className="self-end lg:col-span-4">
-            <p className="text-lg text-ink/80">
+    <div className="-mb-24">
+      <PersonaStage>
+        <h1 className="text-6xl leading-[0.95] sm:text-7xl lg:text-8xl xl:text-9xl">Marcio Vitale</h1>
+        <p className="mt-4 max-w-lg font-display text-xl text-dark-ink/85 lg:mt-6 lg:text-2xl">
+          Arte, música, palavras e pensamento. Diferentes formas de criar, conectar e transformar.
+        </p>
+      </PersonaStage>
+
+      <section id="universo" aria-labelledby="universo-titulo" className="scroll-mt-20 border-t border-line py-20">
+        <Container className="grid gap-12 lg:grid-cols-12">
+          <div className="relative lg:col-span-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/media/vitale/autor.webp" alt="Retrato em preto e branco de Marcio Vitale, de óculos pretos" width={800} height={1200} loading="lazy" className="author-photo drift" />
+            <h2 id="universo-titulo" className="text-3xl md:text-4xl">Um só autor</h2>
+            <p className="mt-5 text-lg text-ink/80">
               Sou artista independente, ilustrador, desenhista, compositor, guitarrista, autor e profissional de design, produto e liderança. Este é o espaço em que minhas diferentes linguagens se encontram: das linhas de um desenho à construção de uma ideia, de uma composição musical à reflexão sobre o mundo.
             </p>
+            <p className="mt-6"><Link href="/sobre" className="underline underline-offset-4">Ler o perfil completo</Link></p>
           </div>
-        </Container>
-      </section>
-
-      <section id="universo" aria-labelledby="universo-titulo" className="scroll-mt-20 py-20">
-        <Container>
-          <h2 id="universo-titulo" className="mb-10 text-3xl text-navy md:text-4xl">Universo</h2>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {VERTICALS.map((v, i) => (
-              <li key={v.key}><VerticalCard index={i} code={v.code} title={v.title} description={v.description} href={v.path} /></li>
+          <ul className="grid content-start gap-x-10 lg:self-end sm:grid-cols-2 lg:col-span-7">
+            {MORE.map((m) => (
+              <li key={m.href} className="border-t border-line">
+                <Link href={m.href} className="group block py-5">
+                  <span className="font-display text-2xl group-hover:underline">{m.title}</span>
+                  <span className="mt-1 block text-ink/75">{m.text}</span>
+                </Link>
+              </li>
             ))}
           </ul>
         </Container>
@@ -107,14 +115,16 @@ export default function Home() {
       </Suspense>
 
       <section aria-labelledby="newsletter-home" className="py-20">
-        <Container className="grid gap-8 rounded-sm border border-line bg-surface p-8 md:grid-cols-2 md:p-14">
+        <Container>
+          <div className="drift grid gap-8 rounded-2xl border border-line bg-surface p-6 md:grid-cols-2 md:p-14">
           <div>
             <h2 id="newsletter-home" className="text-3xl text-navy">Newsletter</h2>
             <p className="mt-3 text-ink/75">Novas obras, músicas, textos e eventos. Sem excesso, e você escolhe os temas.</p>
           </div>
           <NewsletterForm showTopics />
+          </div>
         </Container>
       </section>
-    </>
+    </div>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { VERTICALS } from "@/modules/content/verticals";
 import { Suspense } from "react";
 import { NewsletterForm } from "@/components/editorial/NewsletterForm";
+import { MotionToggle } from "@/components/ambient/MotionToggle";
 import { listPublishedPages, pagePlacement } from "@/modules/content/queries";
 
 /** Páginas que o CMS marcou com "Mostrar no rodapé". */
@@ -14,7 +15,7 @@ async function FooterPages() {
 
 export function Footer() {
   return (
-    <footer className="dark-surface mt-24 bg-navy text-dark-ink">
+    <footer className="site-footer mt-24 text-dark-ink">
       <div className="mx-auto grid max-w-site gap-12 px-5 py-16 md:grid-cols-12 md:px-10">
         <div className="md:col-span-5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -51,6 +52,7 @@ export function Footer() {
             ].map(([href, label]) => (
               <li key={href}><Link href={href} className="hover:underline">{label}</Link></li>
             ))}
+            <li><MotionToggle /></li>
           </ul>
         </nav>
       </div>
