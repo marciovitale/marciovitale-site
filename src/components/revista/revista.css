@@ -1,6 +1,9 @@
 /* Revista: medidas em px do tamanho lógico da página (ver paginate.ts). A cor do texto vem das classes de cada página. */
 .mag { position: relative; font-family: var(--font-serif); font-size: 15px; line-height: 1.5; text-align: left; }
 .mag-phone { font-size: 17px; }
+/* Com "reduzir movimento", o CSS global dá a tudo uma transição de 0,01 ms. A altura da página mudaria um instante
+   depois da medição, e o fim do texto sairia cortado. */
+.mag, .mag * { transition: none !important; }
 .mag-body { color: var(--color-ink); column-fill: auto; hyphens: auto; overflow-wrap: anywhere; }
 .mag-body > * { margin: 0; }
 .mag-body p, .mag-banner h2, .mag h1 { text-wrap: wrap; }
