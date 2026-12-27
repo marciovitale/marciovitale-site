@@ -11,7 +11,8 @@ const csp = [
   "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://i.scdn.co",
   "font-src 'self' data:",
   "connect-src 'self'",
-  "frame-src https://open.spotify.com",
+  // Incorporações oficiais: publicações em /nas-redes e players do Spotify.
+  "frame-src https://open.spotify.com https://www.instagram.com https://www.linkedin.com https://www.youtube-nocookie.com",
   "media-src 'self' https://*.public.blob.vercel-storage.com",
   "frame-ancestors 'none'",
   "object-src 'none'",

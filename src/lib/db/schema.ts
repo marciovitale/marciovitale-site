@@ -787,11 +787,28 @@ export const socialAccounts = pgTable(
     confirmed: boolean("confirmed").notNull().default(false),
     isPublic: boolean("is_public").notNull().default(false),
     capabilities: jsonb("capabilities").notNull().default(sql`'{}'::jsonb`),
+    // Feed do próprio perfil, incorporado e atualizado pela rede (Instagram, Spotify, canal do YouTube).
+    showFeed: boolean("show_feed").notNull().default(true),
     sort: integer("sort").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("social_provider_handle_uq").on(t.provider, t.handle)],
+);
+
+/** Publicações já feitas nas redes e escolhidas para aparecer em /nas-redes. Tirar daqui não apaga na rede. */
+export const socialFeedItems = pgTable(
+  "social_feed_items",
+  {
+    id: id(),
+    accountId: uuid("account_id").notNull().references(() => socialAccounts.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    caption: text("caption"),
+    postedAt: tsz("posted_at"),
+    isPublic: boolean("is_public").notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("social_feed_item_uq").on(t.accountId, t.url)],
 );
 
 export const socialPosts = pgTable("social_posts", {
