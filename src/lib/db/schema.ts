@@ -43,6 +43,8 @@ export const contentTypeEnum = pgEnum("content_type", [
   "page",
   "article",
   "poem",
+  "lyric",
+  "song",
   "thought",
   "book",
   "music",

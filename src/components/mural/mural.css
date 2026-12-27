@@ -1,0 +1,91 @@
+/*
+ * Mural: um varal de cordel. As folhas pendem de um fio e o papel diz o que é cada texto:
+ * canção = papel amarelo com pauta musical; letra = folha pautada de caderno; poesia = papel branco liso.
+ */
+.mural-wall { overflow: clip; background: var(--color-navy); color: var(--color-dark-ink); }
+
+.mural-line {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: 3.5rem 2.25rem;
+}
+.mural-hang { position: relative; padding-top: 0.75rem; }
+
+/* Fio de cada fileira: atravessa a parede inteira e passa atrás das folhas. */
+.mural-hang::before {
+  content: "";
+  position: absolute;
+  top: 0.35rem;
+  left: -100vw;
+  right: -100vw;
+  height: 2px;
+  background: #8583a3;
+}
+
+.mural-sheet {
+  position: relative;
+  color: var(--color-ink);
+  background: #fff;
+  box-shadow: 0 14px 22px -12px rgb(8 7 24 / 0.75);
+}
+/* Pregadores. */
+.mural-sheet::before,
+.mural-sheet::after {
+  content: "";
+  position: absolute;
+  top: -0.85rem;
+  width: 0.55rem;
+  height: 1.7rem;
+  border-radius: 2px;
+  background: linear-gradient(#c99a62 48%, #7a5630 48% 54%, #c99a62 54%);
+}
+.mural-sheet::before { left: 14%; }
+.mural-sheet::after { right: 14%; }
+
+.mural-sheet h2, .mural-sheet h1 { color: var(--color-navy); overflow-wrap: anywhere; }
+.mural-card { display: block; padding: 2rem 1.6rem 1.25rem; }
+.mural-card h2 { font-size: 1.6rem; line-height: 1.2; }
+.mural-card a::after { content: ""; position: absolute; inset: 0; }
+.mural-card:hover h2 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.mural-card:has(a:focus-visible) { outline: 3px solid var(--color-accent); outline-offset: 4px; }
+.mural-card a:focus-visible { outline: none; }
+
+.mural-lines { margin-top: 1rem; font-family: var(--font-serif); font-size: 1.08rem; line-height: 1.75rem; }
+.mural-lines p + p { margin-top: 1.75rem; }
+.mural-lines span, .mural-verse {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  /* Verso longo que quebra continua recuado: não se confunde com um verso novo. */
+  padding-left: 1.2em;
+  text-indent: -1.2em;
+}
+.mural-foot { margin-top: 1.5rem; font-size: 0.875rem; color: #4a4a55; }
+
+/* Letra: folha de caderno. As linhas acompanham a altura do verso. */
+.mural-sheet[data-kind="lyric"] { background: #eef3f7; }
+.mural-sheet[data-kind="lyric"] :is(.mural-lines, .mural-text) {
+  background: repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px), #b9cbdc calc(var(--rule) - 1px) var(--rule));
+}
+.mural-sheet[data-kind="lyric"] .mural-lines { --rule: 1.75rem; }
+.mural-sheet[data-kind="lyric"] .mural-text { --rule: 2.2rem; }
+
+/* Canção: cinco linhas de pauta no alto da folha. */
+.mural-sheet[data-kind="song"] { background: #f3d991; }
+.mural-staff { display: none; }
+.mural-sheet[data-kind="song"] .mural-staff {
+  display: block;
+  height: 33px;
+  margin-bottom: 1.1rem;
+  background: repeating-linear-gradient(#7d6426 0 1px, transparent 1px 8px);
+}
+
+.mural-text { font-family: var(--font-serif); font-size: clamp(1.15rem, 1rem + 0.6vw, 1.35rem); line-height: 2.2rem; }
+.mural-text p + p { margin-top: 2.2rem; }
+.mural-mark { display: block; font-family: var(--font-sans); font-size: 0.9rem; font-weight: 600; color: #4a4a55; }
+
+.mural-page { max-width: 46rem; margin-inline: auto; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.4rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.5rem); }
+.mural-player summary { cursor: pointer; display: inline-block; border-radius: 4px; background: var(--color-navy); color: #fff; padding: 0.6rem 1.1rem; font-weight: 500; list-style: none; }
+.mural-player summary::-webkit-details-marker { display: none; }
+.mural-player iframe { display: block; width: 100%; margin-top: 1rem; border: 0; border-radius: 12px; }

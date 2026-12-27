@@ -1,11 +1,12 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { listPublished } from "@/modules/content/queries";
+import { listMuralContents, listPublished } from "@/modules/content/queries";
 import { renderMarkdown } from "@/lib/markdown";
 
 /**
  * Álbuns para o pavimento da música. Fonte: conteúdos publicados do tipo "music" em
- * Música & Composição, com o link do álbum no Spotify em "Link externo" e as letras no corpo.
+ * Música & Composição, com o link do álbum no Spotify em "Link externo" e as letras no corpo. Sem letras no corpo, valem
+ * as canções e letras do mural ligadas ao álbum.
  * Capa e título oficial vêm do oEmbed público do Spotify (sem chave de API).
  */
 export type Album = {
@@ -53,6 +54,7 @@ async function albumOEmbed(id: string): Promise<OEmbed> {
 
 export async function listAlbums(limit = 12): Promise<Album[]> {
   const items = await listPublished({ vertical: "musica-composicao", type: "music", limit: 50 });
+  const mural = (await listMuralContents()).reverse();
   const albums: Album[] = [];
   for (const c of items) {
     const id = spotifyAlbumId(c.meta?.externalUrl);
@@ -60,13 +62,14 @@ export async function listAlbums(limit = 12): Promise<Album[]> {
     // Capa salva no CMS (meta.coverUrl, CDN do Spotify) tem prioridade; senão, oEmbed.
     const saved = scdn(c.meta?.coverUrl);
     const oe = saved ? { thumbnail_url: saved } : await albumOEmbed(id);
+    const lyrics = c.bodyMd.trim() || mural.filter((m) => m.meta?.album === c.slug).map((m) => `### ${m.title}\n\n${m.bodyMd}`).join("\n\n");
     albums.push({
       slug: c.slug,
       title: c.title || oe.title || "Álbum",
       spotifyId: id,
       spotifyUrl: `https://open.spotify.com/album/${id}`,
       cover: oe.thumbnail_url ?? null,
-      lyricsHtml: c.bodyMd.trim() ? renderMarkdown(c.bodyMd, { preserveBreaks: true }) : "",
+      lyricsHtml: lyrics ? renderMarkdown(lyrics, { preserveBreaks: true }) : "",
       href: `/musica-composicao/${c.slug}`,
     });
     if (albums.length >= limit) break;

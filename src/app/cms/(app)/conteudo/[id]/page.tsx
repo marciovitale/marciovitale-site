@@ -13,6 +13,8 @@ import { ContentFields } from "../ContentForm";
 import { narrateAction, restoreAction, saveAction, transitionAction } from "../actions";
 import { findNarration, narrationConfigured } from "@/modules/narration/service";
 import { contentNarrationText } from "@/modules/narration/text";
+import { listMusicAlbums } from "@/modules/mural/cms";
+import { isMuralType } from "@/modules/mural/kinds";
 import { pagePlacement } from "@/modules/content/queries";
 import { verticalByKey } from "@/modules/content/verticals";
 
@@ -36,6 +38,8 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
   const published = versions.find((v) => v.id === c.publishedVersionId);
   const canPublish = can(user.roles, "content:publish");
   const path = publicPathFor(c);
+  const isMural = isMuralType(c.type);
+  const albums = isMural ? await listMusicAlbums() : [];
   const narrationText = published ? contentNarrationText(published) : null;
   const narration = narrationText ? await findNarration(narrationText) : null;
   const placement = pagePlacement((published?.meta ?? draft?.meta) as Record<string, unknown>);
@@ -44,6 +48,8 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
     where.push(`Página própria em ${path}`);
     if (placement.showInFooter) where.push("Rodapé, em Informações");
     if (placement.section) where.push(`Bloco no topo de ${placement.section === "sobre" ? "Sobre" : verticalByKey(placement.section)?.title ?? placement.section}`);
+  } else if (isMural) {
+    where.push(path, "Mural (/mural)", "Publicações recentes da home e busca");
   } else {
     const v = verticalByKey(c.vertical);
     where.push(`${path}`);
@@ -59,9 +65,16 @@ async function Editor({ params, searchParams }: { params: Promise<{ id: string }
       </CmsHeader>
       <Flash searchParams={sp} />
       <div className="grid gap-8 xl:grid-cols-[1fr_320px]">
-        <ActionForm action={saveAction.bind(null, c.id)}>
-          <ContentFields v={draft ?? undefined} type={c.type} />
-          <Button>Salvar nova versão</Button>
+        <ActionForm action={saveAction.bind(null, c.id)} keepValues>
+          <ContentFields v={draft ?? undefined} type={c.type} albums={albums} />
+          {isMural && canPublish ? (
+            <div className="flex flex-wrap gap-3">
+              <Button name="intent" value="publish">Salvar e publicar</Button>
+              <Button name="intent" value="draft" variant="secondary">Salvar sem publicar</Button>
+            </div>
+          ) : (
+            <Button>Salvar nova versão</Button>
+          )}
         </ActionForm>
         <div>
           <Section title="Fluxo editorial">

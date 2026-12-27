@@ -7,7 +7,7 @@ export type VerticalKey =
   | "gestao-lideranca"
   | "nas-redes";
 
-export type ContentType = "page" | "article" | "poem" | "thought" | "book" | "music" | "project" | "case";
+export type ContentType = "page" | "article" | "poem" | "lyric" | "song" | "thought" | "book" | "music" | "project" | "case";
 
 export const VERTICALS: {
   key: VerticalKey;
@@ -32,7 +32,7 @@ export const VERTICALS: {
     title: "Música & Composição",
     description: "Um espaço para composições, guitarra, lançamentos, experimentações e bastidores musicais.",
     path: "/musica-composicao",
-    types: ["music", "article"],
+    types: ["music", "song", "lyric", "article"],
   },
   {
     key: "autor-escritor",
@@ -76,6 +76,8 @@ export const CONTENT_TYPE_LABEL: Record<ContentType, string> = {
   page: "Página",
   article: "Artigo",
   poem: "Poesia",
+  lyric: "Letra",
+  song: "Canção",
   thought: "Pensamento",
   book: "Livro",
   music: "Música",

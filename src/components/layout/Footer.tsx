@@ -30,6 +30,7 @@ export function Footer() {
             {VERTICALS.map((v) => (
               <li key={v.key}><Link href={v.path} className="hover:underline">{v.title}</Link></li>
             ))}
+            <li><Link href="/mural" className="hover:underline">Mural</Link></li>
             <li><Link href="/galeria" className="hover:underline">Galeria</Link></li>
           </ul>
         </nav>
