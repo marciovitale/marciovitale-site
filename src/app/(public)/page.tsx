@@ -75,9 +75,13 @@ export default function Home() {
     <div className="-mb-24">
       <PersonaStage>
         <h1 className="text-6xl leading-[0.95] sm:text-7xl lg:text-8xl xl:text-9xl">Marcio Vitale</h1>
-        <p className="mt-4 max-w-lg font-display text-xl text-dark-ink/85 lg:mt-6 lg:text-2xl">
+        <p className="mt-4 max-w-lg font-display text-xl text-dark-ink/85 lg:text-2xl">
           Arte, música, palavras e pensamento. Diferentes formas de criar, conectar e transformar.
         </p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link href="/visita" className="rounded-full bg-navy px-6 py-3 font-semibold text-white">Entrar na galeria virtual</Link>
+          <Link href="/galeria" className="underline underline-offset-4">Acervo completo</Link>
+        </div>
       </PersonaStage>
 
       <section id="universo" aria-labelledby="universo-titulo" className="scroll-mt-20 border-t border-line py-20">

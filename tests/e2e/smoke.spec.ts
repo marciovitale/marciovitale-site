@@ -53,6 +53,17 @@ test.describe("público", () => {
     await expect(page.getByRole("tabpanel", { name: "Letras e Poesias" }).getByRole("link", { name: "Abrir o mural" })).toHaveAttribute("href", "/mural");
   });
 
+  test("galeria virtual: a abertura da home e o menu levam aos pavimentos", async ({ page, isMobile }) => {
+    await page.goto("/");
+    if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+    const nav = page.getByRole("navigation", { name: isMobile ? "Principal (móvel)" : "Principal", exact: true });
+    await expect(nav.getByRole("link", { name: "Galeria virtual", exact: true })).toHaveAttribute("href", "/visita");
+    if (isMobile) await page.getByRole("button", { name: "Fechar" }).click();
+    await page.getByRole("link", { name: "Entrar na galeria virtual" }).click();
+    await expect(page).toHaveURL(/\/visita$/);
+    await expect(page.getByRole("region", { name: /^Galeria virtual, Térreo/ })).toBeVisible();
+  });
+
   test("sitemap não lista rascunhos", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     expect(xml).not.toContain("patonauta");
