@@ -34,6 +34,7 @@ export function Footer() {
             <li><Link href="/mural" className="hover:underline">Mural</Link></li>
             <li><Link href="/revista" className="hover:underline">Revista [IA]GORA?</Link></li>
             <li><Link href="/galeria" className="hover:underline">Galeria</Link></li>
+            <li><Link href="/visita" className="hover:underline">Galeria virtual</Link></li>
           </ul>
         </nav>
         <nav aria-label="Rodapé — informações" className="md:col-span-4">
