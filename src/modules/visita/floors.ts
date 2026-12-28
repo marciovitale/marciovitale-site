@@ -5,6 +5,7 @@ import { db, schema } from "@/lib/db";
 import { displayTitle } from "@/modules/art/display";
 import { floorVoice, introLocator } from "./voices";
 import { getPublicCollection, listFeaturedArtworks, listShowcaseArtworks, type PublicArtwork } from "@/modules/art/queries";
+import { bookCover, bookQuotes } from "@/modules/content/books";
 import { listMuralContents, listPublished } from "@/modules/content/queries";
 import { publicPathFor } from "@/modules/content/paths";
 import { listAlbums } from "@/modules/music/albums";
@@ -184,7 +185,14 @@ export async function buildFloor(slug: string): Promise<Floor | null> {
         { kind: "link", side: "R", d: 1000, title: "Pensamentos & Poesias", sub: "ensaios curtos, poesias e aforismos", href: "/pensamentos-poesias", dark: true },
       );
       if (mural.length) items.push({ kind: "link", side: "L", d: 1300, title: "Mural", sub: "letras, canções e poesias", href: "/mural", dark: true });
-      [...books, ...poems].forEach((c, i) => items.push({ kind: "link", side: alt(mural.length ? i + 1 : i), d: 1400 + i * 380, title: c.title, sub: c.summary ?? "", href: publicPathFor(c) }));
+      [...books, ...poems].forEach((c, i) => {
+        const side = alt(mural.length ? i + 1 : i);
+        const cover = c.type === "book" ? bookCover(c.meta) : null;
+        const href = publicPathFor(c);
+        // Livro com capa: a capa vai para a parede, com a primeira citação no painel.
+        if (cover) items.push({ kind: "art", side, d: 1400 + i * 380, w: 193, h: 300, title: c.title, caption: c.summary ?? "", href, linkLabel: "Abrir a página do livro", img: { url: cover, alt: `Capa do livro ${c.title}` }, text: bookQuotes(c.bodyMd)[0]?.text ?? null });
+        else items.push({ kind: "link", side, d: 1400 + i * 380, title: c.title, sub: c.summary ?? "", href });
+      });
       break;
     }
     case "gestao":

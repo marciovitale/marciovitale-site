@@ -6,6 +6,8 @@ import { renderMarkdown, readingMinutes } from "@/lib/markdown";
 import { absoluteUrl, formatDate } from "@/lib/site";
 import { Breadcrumbs, Container, EmptyState, PageHeader } from "@/components/ui/States";
 import { EditorialCard } from "@/components/editorial/Cards";
+import { BookCover, BookFeature } from "@/components/editorial/Book";
+import { bookCover } from "@/modules/content/books";
 import { isMuralType } from "@/modules/mural/kinds";
 import { publicPathFor } from "@/modules/content/paths";
 import { contentNarrationText, verticalNarrationText } from "@/modules/narration/text";
@@ -20,12 +22,14 @@ export async function VerticalIndex({ vertical, children }: { vertical: Vertical
   const v = verticalByKey(vertical)!;
   // Letras, canções e poesias ficam no mural; aqui entra o convite para ele.
   const published = await listPublished({ vertical });
-  const items = published.filter((i) => !isMuralType(i.type));
+  const items = published.filter((i) => !isMuralType(i.type) && i.type !== "book");
+  const books = published.filter((i) => i.type === "book");
   const persona = personaFor(vertical);
   const body = (
     <>
       <RelatedPages section={vertical} title="Sobre esta seção" />
       {(vertical === "musica-composicao" || vertical === "pensamentos-poesias") && <MuralTeaser />}
+      {books.map((b) => <BookFeature key={b.id} book={b} />)}
       {children}
       {items.length > 0 ? (
         <section aria-label="Publicações" className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
@@ -59,17 +63,21 @@ export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey;
   const v = verticalByKey(vertical)!;
   const c = await getPublished(vertical, slug);
   if (!c) notFound();
+  const isBook = c.type === "book";
+  const cover = isBook ? bookCover(c.meta) : null;
   const related = (await listPublished({ vertical, limit: 12 })).filter((r) => r.id !== c.id && !isMuralType(r.type)).slice(0, 3);
   const meta = c.meta as { externalUrl?: string; externalLabel?: string; embedUrl?: string };
   return (
     <Container className="py-12 md:py-20">
       <Breadcrumbs items={[{ href: v.path, label: v.title }, { label: c.title }]} />
-      <article className="mx-auto max-w-3xl">
+      <article className={cover ? "mx-auto grid max-w-5xl gap-10 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-14" : "mx-auto max-w-3xl"}>
+        {cover && <div className="mx-auto w-full max-w-64 self-start md:sticky md:top-28 md:max-w-none"><BookCover src={cover} title={c.title} /></div>}
+        <div className="min-w-0">
         <header className="mb-10">
           <p className="text-xs uppercase tracking-widest text-muted">
             {CONTENT_TYPE_LABEL[c.type as ContentType]}
-            {c.publishedAt && <> · <time dateTime={new Date(c.publishedAt).toISOString()}>{formatDate(c.publishedAt)}</time></>}
-            <> · {readingMinutes(c.bodyMd)} min de leitura</>
+            {!isBook && c.publishedAt && <> · <time dateTime={new Date(c.publishedAt).toISOString()}>{formatDate(c.publishedAt)}</time></>}
+            {!isBook && <> · {readingMinutes(c.bodyMd)} min de leitura</>}
           </p>
           <h1 className="mt-3 text-4xl text-navy md:text-5xl">{c.title}</h1>
           {c.summary && <p className="mt-4 text-xl text-ink/75">{c.summary}</p>}
@@ -87,6 +95,7 @@ export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey;
           </ul>
         )}
         <ShareLinks title={c.title} url={absoluteUrl(publicPathFor(c))} className="mt-10 border-t border-line pt-6" />
+        </div>
       </article>
       {related.length > 0 && (
         <section aria-labelledby="relacionados" className="mx-auto mt-20 max-w-5xl">
@@ -99,14 +108,17 @@ export async function ContentDetail({ vertical, slug }: { vertical: VerticalKey;
   );
 }
 
+const absoluteCover = (u: string) => (u.startsWith("/") ? absoluteUrl(u) : u);
+
 export async function contentMetadata(vertical: VerticalKey, slug: string) {
   const c = await getPublished(vertical, slug);
   if (!c) return { title: "Não encontrado" };
   const path = publicPathFor(c);
+  const cover = c.type === "book" ? bookCover(c.meta) : null;
   return {
     title: c.seoTitle ?? c.title,
     description: c.seoDescription ?? c.summary ?? undefined,
     alternates: { canonical: path },
-    openGraph: { type: "article", title: c.title, description: c.summary ?? undefined, url: path, publishedTime: c.publishedAt ? new Date(c.publishedAt).toISOString() : undefined },
+    openGraph: { type: "article", title: c.title, description: c.summary ?? undefined, url: path, publishedTime: c.publishedAt ? new Date(c.publishedAt).toISOString() : undefined, ...(cover ? { images: [{ url: absoluteCover(cover) }] } : {}) },
   };
 }

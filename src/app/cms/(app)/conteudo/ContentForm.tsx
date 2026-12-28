@@ -23,7 +23,7 @@ export function ContentFields({ v, type, albums = [], covers = [] }: { type?: st
         <Field label="Link externo (https)" name="externalUrl" defaultValue={meta.externalUrl} hint="Substack, Spotify, loja do livro… Só links confirmados." />
         <Field label="Rótulo do link" name="externalLabel" defaultValue={meta.externalLabel} />
       </div>
-      <Field label="Capa do álbum (opcional, imagem do Spotify)" name="coverUrl" defaultValue={meta.coverUrl} hint="Música: a capa vem do Spotify automaticamente; preencha só se ela não aparecer." />
+      <Field label="Capa do álbum ou do livro (opcional)" name="coverUrl" defaultValue={meta.coverUrl} hint="Música: a capa vem do Spotify automaticamente; preencha só se ela não aparecer. Livro: endereço da imagem na Mídia do site. As citações do livro são os blocos que começam com > no texto." />
       {(!type || type === "article") && (
         <fieldset className="grid gap-4 rounded border border-line p-4">
           <legend className="px-1 text-sm font-medium">Revista [IA]GORA?</legend>

@@ -140,6 +140,13 @@ Nada foi publicado, nenhum deploy, nenhuma chamada live a Stripe, redes ou e-mai
 - Displays de acrílico: vitrines viram paradas (olhar inclinado para baixo) e, junto com os totens, são percorridas pelo botão "Displays de acrílico (n/N)".
 - Vídeos das TVs: botão "Tela cheia" (Fullscreen API; iOS usa webkitEnterFullscreen); ao sair, a TV continua tocando.
 
+## Livro ORQESTRA em Autor & Escritor (2026-12-24)
+
+- Pedido do autor: capa e citações do livro na área de Palavras. Conteúdo do tipo `book` em `/autor-escritor/orqestra`, em destaque no topo de `/autor-escritor` e na parede do 3º pavimento da galeria virtual.
+- Fonte da capa, das citações e dos dados da edição: site oficial do livro (orqestra.team). `pnpm import:books` publica uma única vez por banco; edições ou arquivamento no CMS são mantidos.
+- Só apresentação e link para o site do livro: sem preço, botão de compra ou link de loja (ADR 0006).
+- CMS: em livros, a capa é uma imagem da Mídia do site e as citações são os blocos `>` do texto.
+
 ## Coleção Procreate importada como rascunho (2026-12-24)
 
 - Fonte: 44 JPEGs da pasta "Coleção Procreate" do Drive do autor. `content-import/procreate`, coleção nova MV-PR, na ordem de envio. Imagens em webp, até 2048 px de largura; o painel Rock'n Roll (P08) fica em 4096 px por causa dos nomes miúdos.
